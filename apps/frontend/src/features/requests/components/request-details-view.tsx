@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAction } from "@/hooks/use-action"
 import { useErrorMessage } from "@/hooks/use-error-message"
+import { useGoBack } from "@/hooks/use-go-back"
 import { cn } from "@/lib/utils"
 
 import { useRequest } from "../hooks/use-request"
@@ -77,17 +78,20 @@ export function RequestDetailsView({ id }: { id: string }) {
   return <Loaded token={token} request={request} />
 }
 
+/** Returns to the previous page (board, drafts, home...), or the board when opened directly. */
 function BackLink() {
   const t = useTranslations("requests.details")
+  const goBack = useGoBack("/requests")
 
   return (
-    <Link
-      href="/requests"
+    <button
+      type="button"
+      onClick={goBack}
       className="inline-flex h-9 w-fit items-center gap-2 rounded-full border border-border bg-(--radar-card) px-3.5 text-[13px] font-bold text-(--radar-heading) shadow-sm transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-(--radar-red)/20"
     >
       <ArrowLeftIcon className="size-4 rtl:rotate-180" />
       {t("back")}
-    </Link>
+    </button>
   )
 }
 

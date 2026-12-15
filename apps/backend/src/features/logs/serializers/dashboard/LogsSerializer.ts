@@ -1,5 +1,6 @@
-import { asRecord, buildChanges, subjectOf } from './auditChanges'
 import type { Log } from '../../types/Log'
+
+import { asRecord, buildChanges, subjectOf } from './auditChanges'
 
 import type { SerializerContext } from '@/core/serializer/types/SerializerContext'
 
@@ -23,7 +24,14 @@ export default class LogsSerializer {
 					}
 				: null,
 			action: this.context.localize('logs', log.action),
+			// Name saved with the log (kept even if the record was renamed or deleted)
 			subject: subjectOf(referenceType, newRecord ?? oldRecord),
+			// Current name of the changed record and the request to open, when there is one
+			record: {
+				id: log.referenceId,
+				label: log.record?.label ?? null,
+				request_id: log.record?.requestId ?? null,
+			},
 			field: log.field,
 			created_at: log.createdAt,
 			updated_at: log.updatedAt,

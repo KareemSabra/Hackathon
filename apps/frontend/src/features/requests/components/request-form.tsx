@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useAction } from "@/hooks/use-action"
+import { useGoBack } from "@/hooks/use-go-back"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { cn } from "@/lib/utils"
 
@@ -96,6 +97,8 @@ const toUploaded = (files: (RequestFile | null)[]): UploadedFile[] =>
       id: file.id,
       name: file.original_file_name,
       size: file.file_size,
+      url: file.file_url,
+      content_type: file.content_type,
     }))
 
 function toFormValues(request?: RequestDetails): RequestFormValues {
@@ -220,6 +223,14 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
   const [uploading, setUploading] = useState({ evidence: false, supporting: false })
   const [showSummary, setShowSummary] = useState(false)
 
+  // Cancel returns to the page the user came from (board, drafts, details, home...)
+  const cancelHref = request
+    ? request.is_draft
+      ? "/requests?tab=drafts"
+      : `/requests/${request.id}`
+    : "/requests"
+  const goBack = useGoBack(cancelHref)
+
   const save = useAction(
     async (values: RequestFormValues, asDraft: boolean) => {
       const payload = toPayload(values, asDraft)
@@ -258,8 +269,10 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
     if (asDraft) {
       setDraftId(response.data.id)
       setNotice(t("draftSaved"))
+      // Replace the form in the history so "back" from the drafts list doesn't reopen it
+      router.replace("/requests?tab=drafts")
     } else if (isEditingSubmitted) {
-      router.push(`/requests/${response.data.id}`)
+      router.replace(`/requests/${response.data.id}`)
     } else {
       setSubmitted(response.data)
     }
@@ -288,11 +301,6 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
       label: tOptions(`${group}.${value}` as Parameters<typeof tOptions>[0]),
     }))
 
-  const cancelHref = request
-    ? request.is_draft
-      ? "/requests?tab=drafts"
-      : `/requests/${request.id}`
-    : "/requests"
 
   return (
     <FormProvider {...methods}>
@@ -663,7 +671,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
             variant="ghost"
             className={ghostButtonClassName}
             disabled={save.isPending}
-            onClick={() => router.push(cancelHref)}
+            onClick={goBack}
           >
             {t("cancel")}
           </Button>

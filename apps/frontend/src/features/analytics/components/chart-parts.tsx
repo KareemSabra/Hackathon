@@ -6,49 +6,83 @@ import { useTranslations } from "next-intl"
 import { surfaceClassName } from "@/lib/radar-styles"
 import { cn } from "@/lib/utils"
 
-/** Series colors. CSS variables so dark mode can swap the blues (see globals.css). */
+/**
+ * Soft Denamo Radar series colors. CSS variables (globals.css, `--radar-viz-*`) so dark mode
+ * swaps in its own validated steps; the eight hues are in a CVD-checked order.
+ */
+const viz = {
+  blue: "var(--radar-viz-blue)",
+  orange: "var(--radar-viz-orange)",
+  teal: "var(--radar-viz-teal)",
+  yellow: "var(--radar-viz-yellow)",
+  pink: "var(--radar-viz-pink)",
+  green: "var(--radar-viz-green)",
+  violet: "var(--radar-viz-violet)",
+  red: "var(--radar-viz-red)",
+  blueSoft: "var(--radar-viz-blue-soft)",
+  greenSoft: "var(--radar-viz-green-soft)",
+  slate: "var(--radar-viz-slate)",
+  gray: "var(--radar-viz-gray)",
+} as const
+
 export const chartColors = {
-  defect: "#c63627",
-  feature: "var(--radar-chart-blue)",
-  completed: "#2f8f5b",
-  soft: "var(--radar-chart-blue-soft)",
+  defect: viz.red,
+  feature: viz.blue,
+  completed: viz.green,
+  neutral: viz.gray,
   grid: "var(--radar-chart-grid)",
   text: "var(--radar-chart-text)",
+  /** 2px gap between touching fills (stacked segments, donut slices). */
+  gap: "var(--radar-card)",
 } as const
 
 /** One color per request status (warm = waiting on people, blue = in delivery, green = shipped). */
 export const statusColors: Record<string, string> = {
-  pending_hod_approval: "#e5b93c",
-  hod_rejection: "#a92b1e",
-  pending_tech_review: "#e07a2f",
-  under_assessment: "#8d94e8",
-  planned: "#5b64d6",
-  in_progress: "#3640c4",
-  testing: "#8a5cc2",
-  pending_uat: "#2b9fb5",
-  ready_for_release: "#5fb37c",
-  released: "#2f8f5b",
-  closed: "#6f8f80",
-  declined_deferred: "#8d8d92",
+  pending_hod_approval: viz.yellow,
+  hod_rejection: viz.red,
+  pending_tech_review: viz.orange,
+  under_assessment: viz.blueSoft,
+  planned: viz.violet,
+  in_progress: viz.blue,
+  testing: viz.pink,
+  pending_uat: viz.teal,
+  ready_for_release: viz.greenSoft,
+  released: viz.green,
+  closed: viz.slate,
+  declined_deferred: viz.gray,
 }
 
 export const impactColors: Record<string, string> = {
-  critical: "#c63627",
-  high: "#e07a2f",
-  medium: "#e5b93c",
-  low: "#5fb37c",
+  critical: viz.red,
+  high: viz.orange,
+  medium: viz.yellow,
+  low: viz.green,
 }
 
-/** Rotating palette for charts without a natural color per item. */
+/** Open-request age: green while fresh, red once it is getting old. */
+export const agingColors: Record<string, string> = {
+  week: viz.green,
+  two_weeks: viz.yellow,
+  month: viz.orange,
+  older: viz.red,
+}
+
+export const workaroundColors: Record<string, string> = {
+  yes: viz.green,
+  no: viz.red,
+  not_sure: viz.gray,
+}
+
+/** Fixed-order palette for charts without a natural color per item (never cycled past 8). */
 export const palette = [
-  "var(--radar-chart-blue)",
-  "#c63627",
-  "#2f8f5b",
-  "#e5b93c",
-  "#8a5cc2",
-  "#2b9fb5",
-  "#e07a2f",
-  "#8d8d92",
+  viz.blue,
+  viz.orange,
+  viz.teal,
+  viz.yellow,
+  viz.pink,
+  viz.green,
+  viz.violet,
+  viz.red,
 ]
 
 export const axisTick = { fill: chartColors.text, fontSize: 12 }

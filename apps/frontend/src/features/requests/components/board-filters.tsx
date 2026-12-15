@@ -47,6 +47,7 @@ export function BoardFilters({
 }: BoardFiltersProps) {
   const t = useTranslations("requests.board")
   const tOptions = useTranslations("requests.options")
+  const tFilters = useTranslations("requests.filters")
   const [search, setSearch] = useState(filters.search ?? "")
 
   // Search waits for a pause in typing; other filters apply immediately.
@@ -72,28 +73,42 @@ export function BoardFilters({
     })
   }
 
-  const typeItems = [
+  // Short labels keep the bar compact; the dropdown adds a line explaining each option.
+  const typeItems: FilterItem[] = [
     { value: ALL, label: t("allTypes") },
-    ...REQUEST_TYPES.map((value) => ({ value, label: tOptions(`type.${value}`) })),
+    ...REQUEST_TYPES.map((value) => ({
+      value,
+      label: tFilters(`type.${value}`),
+      hint: tFilters(`typeHint.${value}`),
+    })),
   ]
-  const moduleItems = [
+  const moduleItems: FilterItem[] = [
     { value: ALL, label: t("allModules") },
     ...REQUEST_MODULES.map((value) => ({
       value,
       label: tOptions(`module.${value}`),
     })),
   ]
-  const impactItems = [
+  const impactItems: FilterItem[] = [
     { value: ALL, label: t("allImpacts") },
     ...BUSINESS_IMPACTS.map((value) => ({
       value,
-      label: tOptions(`impact.${value}`),
+      label: tFilters(`impact.${value}`),
+      hint: tFilters(`impactHint.${value}`),
     })),
   ]
-  const scopeItems: { value: string; label: string }[] = [
-    { value: ALL, label: t("scopeAll") },
-    { value: "mine" satisfies RequestScope, label: t("scopeMine") },
-    { value: "team" satisfies RequestScope, label: t("scopeTeam") },
+  const scopeItems: FilterItem[] = [
+    { value: ALL, label: t("scopeAll"), hint: tFilters("scopeHint.all") },
+    {
+      value: "mine" satisfies RequestScope,
+      label: t("scopeMine"),
+      hint: tFilters("scopeHint.mine"),
+    },
+    {
+      value: "team" satisfies RequestScope,
+      label: t("scopeTeam"),
+      hint: tFilters("scopeHint.team"),
+    },
   ]
 
   return (
@@ -151,16 +166,19 @@ export function BoardFilters({
   )
 }
 
+type FilterItem = { value: string; label: string; hint?: string }
+
 function FilterSelect({
   items,
   value,
   onChange,
 }: {
-  items: { value: string; label: string }[]
+  items: FilterItem[]
   value: string | undefined
   onChange: (value: string | null) => void
 }) {
   const active = value !== undefined && value !== ALL
+  const selected = items.find((item) => item.value === (value ?? ALL))
 
   return (
     <Select
@@ -169,6 +187,7 @@ function FilterSelect({
       items={items}
     >
       <SelectTrigger
+        title={selected?.hint ? `${selected.label}: ${selected.hint}` : selected?.label}
         className={cn(
           selectTriggerClassName,
           "w-full font-semibold sm:w-auto sm:min-w-36",
@@ -178,10 +197,25 @@ function FilterSelect({
       >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false} className={selectPopupClassName}>
+      {/* Wider than the trigger so every option reads in full */}
+      <SelectContent
+        alignItemWithTrigger={false}
+        align="start"
+        className={cn(
+          selectPopupClassName,
+          "w-max max-w-[min(22rem,calc(100vw-2rem))] min-w-(--anchor-width)"
+        )}
+      >
         {items.map((item) => (
-          <SelectItem key={item.value} value={item.value}>
-            {item.label}
+          <SelectItem key={item.value} value={item.value} label={item.label}>
+            <span className="flex min-w-0 flex-col gap-0.5 whitespace-normal">
+              <span>{item.label}</span>
+              {item.hint ? (
+                <span className="text-xs font-normal text-muted-foreground">
+                  {item.hint}
+                </span>
+              ) : null}
+            </span>
           </SelectItem>
         ))}
       </SelectContent>

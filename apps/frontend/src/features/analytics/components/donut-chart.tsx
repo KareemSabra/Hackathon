@@ -2,7 +2,7 @@
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
 
-import { LegendList, palette, tooltipStyle } from "./chart-parts"
+import { chartColors, LegendList, palette, tooltipStyle } from "./chart-parts"
 
 type DonutChartProps = {
   items: { id: string; label: string; total: number }[]
@@ -32,8 +32,8 @@ export function DonutChart({ items, colors, centerLabel }: DonutChartProps) {
               nameKey="label"
               innerRadius="62%"
               outerRadius="100%"
-              paddingAngle={visible.length > 1 ? 2 : 0}
-              stroke="none"
+              stroke={chartColors.gap}
+              strokeWidth={visible.length > 1 ? 2 : 0}
               isAnimationActive={false}
             >
               {visible.map((item) => (

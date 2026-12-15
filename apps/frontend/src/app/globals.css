@@ -213,6 +213,8 @@ html[lang="ar"] .radar {
     }
   html {
     @apply font-sans;
+    /* Slightly zoomed out: every rem-based size (spacing, text) renders at 15px per rem instead of 16px */
+    font-size: 93.75%;
     }
   html[lang="ar"] body {
     font-family: var(--font-arabic), var(--font-sans), sans-serif;
@@ -224,6 +226,20 @@ html[lang="ar"] .radar {
     --radar-chart-blue-soft: #8d94e8;
     --radar-chart-grid: #e1e6ea;
     --radar-chart-text: #5b5a5d;
+    /* Soft categorical series (validated: lightness band, chroma, CVD and normal-vision separation). */
+    --radar-viz-blue: #6b74e0;
+    --radar-viz-orange: #f08a52;
+    --radar-viz-teal: #2fbf9c;
+    --radar-viz-yellow: #e6a823;
+    --radar-viz-pink: #e98ab3;
+    --radar-viz-green: #47a95c;
+    --radar-viz-violet: #9a86ea;
+    --radar-viz-red: #e8605a;
+    /* Quieter companions for the long status list and "not sure" answers. */
+    --radar-viz-blue-soft: #a9aef2;
+    --radar-viz-green-soft: #8fcf9c;
+    --radar-viz-slate: #8fa89b;
+    --radar-viz-gray: #b4b4b9;
 }
 
 .dark .radar {
@@ -231,4 +247,16 @@ html[lang="ar"] .radar {
     --radar-chart-blue-soft: #4a52c9;
     --radar-chart-grid: #333335;
     --radar-chart-text: #adadb0;
+    --radar-viz-blue: #7c84f0;
+    --radar-viz-orange: #e2783f;
+    --radar-viz-teal: #22aa88;
+    --radar-viz-yellow: #c99015;
+    --radar-viz-pink: #d6749f;
+    --radar-viz-green: #3f9f55;
+    --radar-viz-violet: #9784e6;
+    --radar-viz-red: #e65f58;
+    --radar-viz-blue-soft: #555dc4;
+    --radar-viz-green-soft: #2f7d44;
+    --radar-viz-slate: #5f7a6c;
+    --radar-viz-gray: #6b6b70;
 }

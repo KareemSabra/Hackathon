@@ -7,7 +7,6 @@
     "allStatuses": "All statuses",
     "allDepartments": "All departments",
     "allRoles": "All roles",
-    "refresh": "Refresh",
     "create": "New user",
     "retry": "Try again",
     "loading": "Loading users…",
@@ -22,6 +21,10 @@
       "status": "Status",
       "createdAt": "Created",
       "actions": "Actions"
+    },
+    "statusHint": {
+      "active": "Can sign in and use the portal",
+      "inactive": "Blocked from signing in"
     }
   },
   "status": {

@@ -29,6 +29,7 @@ import {
   StatusBadge,
   TypeBadge,
 } from "./request-badges"
+import { EvidenceGallery } from "./evidence-gallery"
 import { RequestField } from "./request-field"
 
 type RequestQuickViewProps = {
@@ -117,7 +118,11 @@ function QuickViewBody({
   const comments = useRequestComments(token, brief.id)
   const empty = tDetails("empty")
   const latest = (comments.comments ?? []).slice(-3).reverse()
-  const evidenceCount = request ? request.evidence.filter(Boolean).length : 0
+  const attachments = request
+    ? [...request.evidence, ...request.supporting_files].filter(
+        (file) => file !== null
+      )
+    : []
   const date = brief.submitted_at ?? brief.created_at
 
   return (
@@ -179,12 +184,21 @@ function QuickViewBody({
       ) : request ? (
         <>
           <Summary request={request} empty={empty} />
-          <Badge
-            variant="secondary"
-            className="h-7 w-fit bg-(--radar-chip) px-3 py-0 text-xs font-semibold text-(--radar-chip-foreground)"
-          >
-            {t("evidenceCount", { count: evidenceCount })}
-          </Badge>
+          {attachments.length > 0 ? (
+            <section className="flex flex-col gap-2.5">
+              <h4 className="text-xs font-bold text-muted-foreground">
+                {t("evidenceCount", { count: attachments.length })}
+              </h4>
+              <EvidenceGallery files={attachments} />
+            </section>
+          ) : (
+            <Badge
+              variant="secondary"
+              className="h-7 w-fit bg-(--radar-chip) px-3 py-0 text-xs font-semibold text-(--radar-chip-foreground)"
+            >
+              {t("evidenceCount", { count: 0 })}
+            </Badge>
+          )}
         </>
       ) : null}
 

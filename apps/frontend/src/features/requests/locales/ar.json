@@ -47,11 +47,9 @@
       "department": "القسم",
       "submitted": "تاريخ التقديم"
     },
-    "noDrafts": "لا توجد مسودات محفوظة.",
     "untitledDraft": "مسودة بدون عنوان",
     "continueDraft": "متابعة",
-    "deleteDraft": "حذف",
-    "deleteDraftConfirm": "هل تريد حذف هذه المسودة؟"
+    "deleteDraft": "حذف"
   },
   "quickView": {
     "openDetails": "فتح التفاصيل",
@@ -278,5 +276,59 @@
     "loadError": "تعذر تحميل التعليقات.",
     "retry": "حاول مرة أخرى",
     "cannotComment": "التعليقات غير متاحة للمسودات."
+  },
+  "filters": {
+    "type": {
+      "defect": "عطل",
+      "feature": "ميزة / تحسين"
+    },
+    "typeHint": {
+      "defect": "شيء معطّل أو لا يعمل كما هو متوقع",
+      "feature": "إمكانية جديدة أو تحسين لإمكانية موجودة"
+    },
+    "impact": {
+      "critical": "حرج",
+      "high": "عالٍ",
+      "medium": "متوسط",
+      "low": "منخفض"
+    },
+    "impactHint": {
+      "critical": "العمليات متوقفة",
+      "high": "تعطّل كبير",
+      "medium": "تأثير جزئي ويوجد حل بديل",
+      "low": "مشكلة أو تحسين بسيط"
+    },
+    "scopeHint": {
+      "all": "كل الطلبات التي يمكنك رؤيتها",
+      "mine": "الطلبات التي قدمتها",
+      "team": "طلبات الأقسام التي ترأسها"
+    },
+    "noResultsTitle": "لا توجد نتائج",
+    "noResultsFiltered": "لا توجد طلبات تطابق هذه الفلاتر. جرّب إزالة فلتر أو تغيير البحث."
+  },
+  "media": {
+    "open": "عرض {name}",
+    "download": "تنزيل",
+    "previous": "السابق",
+    "next": "التالي",
+    "position": "{current} من {total}"
+  },
+  "drafts": {
+    "count": "{count, plural, one {مسودة واحدة} two {مسودتان} few {# مسودات} many {# مسودة} other {# مسودة}}",
+    "hint": "المسودات مرئية لك فقط حتى تقدمها.",
+    "badge": "مسودة",
+    "module": "الوحدة",
+    "noModule": "لم تُحدد وحدة بعد",
+    "lastEdited": "آخر تعديل",
+    "editedAgo": "عُدّلت {time}",
+    "emptyTitle": "لا توجد مسودات بعد",
+    "emptyDescription": "احفظ الطلب كمسودة لإكماله لاحقاً، وستجده هنا.",
+    "startRequest": "بدء طلب جديد",
+    "deleteTitle": "حذف هذه المسودة؟",
+    "deleteDescription": "سيتم حذف \"{title}\". لا يمكن التراجع عن ذلك.",
+    "deleteLabel": "حذف المسودة {title}",
+    "cancel": "إلغاء",
+    "confirmDelete": "حذف المسودة",
+    "deleting": "جارٍ الحذف..."
   }
 }

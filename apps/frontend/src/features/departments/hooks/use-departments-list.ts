@@ -27,7 +27,7 @@ export function useDepartmentsList(params: DepartmentsListParams) {
   })
   const [attempt, setAttempt] = useState(0)
 
-  const { page, per_page, search, is_active, sort_by, order_by } = params
+  const { page, per_page, search, sort_by, order_by } = params
 
   useEffect(() => {
     if (!token) return
@@ -37,7 +37,7 @@ export function useDepartmentsList(params: DepartmentsListParams) {
     departmentsService
       .list(
         token,
-        { page, per_page, search, is_active, sort_by, order_by },
+        { page, per_page, search, sort_by, order_by },
         controller.signal
       )
       .then((response) =>
@@ -55,7 +55,7 @@ export function useDepartmentsList(params: DepartmentsListParams) {
       })
 
     return () => controller.abort()
-  }, [token, page, per_page, search, is_active, sort_by, order_by, attempt])
+  }, [token, page, per_page, search, sort_by, order_by, attempt])
 
   const refresh = useCallback(() => {
     setState((current) => ({ ...current, isLoading: true, error: null }))
