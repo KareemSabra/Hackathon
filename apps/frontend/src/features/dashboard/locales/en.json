@@ -1,0 +1,21 @@
+{
+  "sidebar": {
+    "navigation": "Main navigation",
+    "home": "Home",
+    "users": "Users",
+    "departments": "Departments",
+    "logout": "Logout"
+  },
+  "metadata": {
+    "users": "Users | Portal",
+    "departments": "Departments | Portal"
+  },
+  "users": {
+    "title": "Users",
+    "description": "Manage the users of the portal."
+  },
+  "departments": {
+    "title": "Departments",
+    "description": "Manage the departments of the company."
+  }
+}

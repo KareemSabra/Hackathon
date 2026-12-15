@@ -1,0 +1,21 @@
+{
+  "sidebar": {
+    "navigation": "التنقل الرئيسي",
+    "home": "الرئيسية",
+    "users": "المستخدمون",
+    "departments": "الأقسام",
+    "logout": "تسجيل الخروج"
+  },
+  "metadata": {
+    "users": "المستخدمون | البوابة",
+    "departments": "الأقسام | البوابة"
+  },
+  "users": {
+    "title": "المستخدمون",
+    "description": "إدارة مستخدمي البوابة."
+  },
+  "departments": {
+    "title": "الأقسام",
+    "description": "إدارة أقسام الشركة."
+  }
+}
