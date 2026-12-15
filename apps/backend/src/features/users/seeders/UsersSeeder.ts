@@ -18,6 +18,7 @@ export default class UsersSeeder {
 			email: 'admin@yourparts.com',
 			phone: '+201000000000',
 			username: 'Admin_Denamo_Gear',
+			verifiedAt: new Date(),
 			gender: Gender.MALE,
 			password: hashedPassword,
 			roleId: superAdminRole[0].id,
