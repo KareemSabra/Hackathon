@@ -14,7 +14,6 @@ export function createDepartmentSchema(t: T) {
       .max(200, t("nameTooLong", { max: 200 })),
     // "" means "no head"; converted to `null` before sending.
     head_id: z.string(),
-    is_active: z.boolean(),
   })
 }
 

@@ -1,5 +1,3 @@
-import { eq } from 'drizzle-orm'
-
 import DepartmentsPolicy from '../../policies/DepartmentsPolicy'
 import Departments from '../../repositories/Departments'
 import { departments } from '../../schemas/departments'
@@ -21,7 +19,6 @@ export default class DepartmentsController {
 	// ----------------------------------------------------------------------------------------------------
 	public static async publicIndex({ response, serializer }: HTTPContext) {
 		const fetchedDepartments = await Departments.findAll({
-			filters: [eq(departments.isActive, true)],
 			orderBy: [{ column: 'name', direction: OrderBy.Asc }],
 			withBasePreload: false,
 		})
@@ -37,10 +34,8 @@ export default class DepartmentsController {
 	public static async index({ response, validator, serializer, bouncer }: HTTPContext) {
 		await bouncer.authorize(DepartmentsPolicy, 'canList')
 		const query = await validator.validateQuery(DepartmentsValidator, 'list')
-		const isActive = query.is_active
 
 		const fetchedDepartments: PaginatedResults<Department> = await Departments.paginateAll({
-			filters: [isActive === undefined ? undefined : eq(departments.isActive, isActive)],
 			orderBy: [
 				{
 					column: query.sort_by ?? appConfig.database.sortBy,
@@ -78,7 +73,6 @@ export default class DepartmentsController {
 
 		const department = await Departments.create({
 			name: body.name,
-			isActive: body.is_active,
 			headId: body.head_id,
 		})
 
@@ -107,7 +101,6 @@ export default class DepartmentsController {
 
 		const department: Department = await Departments.update(params.id, {
 			name: body.name,
-			isActive: body.is_active,
 			headId: body.head_id,
 		})
 
@@ -146,55 +139,4 @@ export default class DepartmentsController {
 		return response.ok({ message: i18n.t('departments.Department_Deleted_Successfully_Message') })
 	}
 
-	// ------------------------------------------------------------
-	// MARK: Deactivate Department
-	// ------------------------------------------------------------
-	public static async deactivate({ response, validator, authUser, bouncer, i18n }: HTTPContext) {
-		await bouncer.authorize(DepartmentsPolicy, 'canDeactivate')
-		const params = await validator.validateParam(DepartmentsValidator, 'show')
-
-		const department: Department = await Departments.findOrFail(params.id, {})
-
-		if (!department.isActive) {
-			return response.badRequest({ message: i18n.t('departments.Department_Already_Deactivated_Message') })
-		}
-
-		const updatedDepartment = await Departments.update(department.id, { isActive: false })
-
-		await LogService.logUpdate<Department>({
-			referenceId: department.id,
-			referenceType: LogReferenceType.Department,
-			userId: await authUser.userId,
-			oldValue: department,
-			newValue: updatedDepartment,
-		})
-
-		return response.ok({ message: i18n.t('departments.Department_Deactivated_Successfully_Message') })
-	}
-
-	// ------------------------------------------------------------
-	// MARK: Activate Department
-	// ------------------------------------------------------------
-	public static async activate({ response, validator, authUser, bouncer, i18n }: HTTPContext) {
-		await bouncer.authorize(DepartmentsPolicy, 'canActivate')
-		const params = await validator.validateParam(DepartmentsValidator, 'show')
-
-		const department: Department = await Departments.findOrFail(params.id, {})
-
-		if (department.isActive) {
-			return response.badRequest({ message: i18n.t('departments.Department_Already_Activated_Message') })
-		}
-
-		const updatedDepartment = await Departments.update(department.id, { isActive: true })
-
-		await LogService.logUpdate<Department>({
-			referenceId: department.id,
-			referenceType: LogReferenceType.Department,
-			userId: await authUser.userId,
-			oldValue: department,
-			newValue: updatedDepartment,
-		})
-
-		return response.ok({ message: i18n.t('departments.Department_Activated_Successfully_Message') })
-	}
 }

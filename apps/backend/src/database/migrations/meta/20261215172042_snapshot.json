@@ -1,6 +1,6 @@
 {
   "id": "981c3ec3-f8e7-4636-ac62-a3e01be1bf0a",
-  "prevId": "25ee66e0-98f9-48fc-8203-347838432128",
+  "prevId": "80b4a9a6-919b-4d87-a67c-4732f842d6f0",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -244,13 +244,6 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         },
         "head_id": {
           "name": "head_id",

@@ -1,5 +1,5 @@
 import { relations } from 'drizzle-orm'
-import { type AnyPgColumn, boolean, index, pgTable, uuid, varchar } from 'drizzle-orm/pg-core'
+import { type AnyPgColumn, index, pgTable, uuid, varchar } from 'drizzle-orm/pg-core'
 
 import { timestampsColumns, uuidPrimaryColumn } from '@/core/drizzle/columns'
 import { departmentHeads } from '@/features/departmentHeads/schemas/departmentHeads'
@@ -10,7 +10,6 @@ export const departments = pgTable(
 	{
 		...uuidPrimaryColumn,
 		name: varchar().notNull(),
-		isActive: boolean().notNull().default(true),
 		headId: uuid().references((): AnyPgColumn => users.id),
 		...timestampsColumns,
 	},

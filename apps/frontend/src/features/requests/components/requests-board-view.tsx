@@ -3,10 +3,11 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Columns3Icon, TableIcon } from "lucide-react"
+import { Columns3Icon, SearchXIcon, TableIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { PageBanner } from "@/components/page-banner"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { cn } from "@/lib/utils"
@@ -23,7 +24,6 @@ import { DraftsList } from "./drafts-list"
 import {
   errorAlertClassName,
   outlineButtonClassName,
-  pageTitleClassName,
 } from "./radar-styles"
 import { RequestQuickView } from "./request-quick-view"
 import { RequestsTable } from "./requests-table"
@@ -40,21 +40,17 @@ export function RequestsBoardView({ tab }: { tab: BoardTab }) {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex max-w-2xl flex-col gap-2">
-          <h1 className={pageTitleClassName}>{t("title")}</h1>
-          <p className="text-[15px] leading-[1.55] text-muted-foreground">
-            {t("description")}
-          </p>
-        </div>
-
+      <PageBanner
+        title={t("title")}
+        description={<p>{t("description")}</p>}
+        actions={
         <Tabs
           value={tab}
           onValueChange={(value) =>
             router.replace(value === "drafts" ? "/requests?tab=drafts" : "/requests")
           }
         >
-          <TabsList className="h-12 gap-1 rounded-xl border border-border bg-(--radar-card) p-1 shadow-sm">
+          <TabsList className="h-12 gap-1 rounded-xl border border-white/20 bg-white/10 p-1">
             {[
               { value: "board", label: t("tabBoard") },
               { value: "drafts", label: t("tabDrafts") },
@@ -62,14 +58,15 @@ export function RequestsBoardView({ tab }: { tab: BoardTab }) {
               <TabsTrigger
                 key={item.value}
                 value={item.value}
-                className="h-full rounded-lg px-4 text-sm font-bold text-muted-foreground hover:text-foreground data-active:bg-(--radar-blue) data-active:text-white data-active:shadow-sm dark:data-active:border-transparent dark:data-active:bg-(--radar-blue) dark:data-active:text-white"
+                className="h-full rounded-lg px-4 text-sm font-bold text-white/80 hover:text-white data-active:bg-white data-active:text-(--radar-blue) data-active:shadow-sm dark:text-white/80 dark:hover:text-white dark:data-active:border-transparent dark:data-active:bg-white dark:data-active:text-(--radar-blue)"
               >
                 {item.label}
               </TabsTrigger>
             ))}
           </TabsList>
         </Tabs>
-      </div>
+        }
+      />
 
       {tab === "drafts" ? (
         <DraftsList token={token} />
@@ -84,6 +81,8 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
   const t = useTranslations("requests.board")
   const errorMessage = useErrorMessage()
   const [filters, setFilters] = useState<RequestFilters>({})
+  // Remounts the filter bar so its search box empties too
+  const [filtersKey, setFiltersKey] = useState(0)
   const [selected, setSelected] = useState<RequestBrief | null>(null)
   const [view, setView] = useState<BoardView>("kanban")
   const [pickedStatus, setMobileStatus] = useState<RequestStatus>(
@@ -108,10 +107,13 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
   const mobileStatus = columns.some((column) => column.status.id === pickedStatus)
     ? pickedStatus
     : (columns[0]?.status.id ?? pickedStatus)
+  // Without filters the status columns always show, each with its own empty state
+  const isFiltered = Object.values(filters).some(Boolean)
 
   return (
     <>
       <BoardFilters
+        key={filtersKey}
         filters={filters}
         onChange={setFilters}
         showScope={showScope}
@@ -141,8 +143,15 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
             {t("retry")}
           </Button>
         </div>
-      ) : isLoading || columns.length === 0 ? (
+      ) : isLoading ? (
         view === "table" ? <TableSkeleton /> : <BoardSkeleton />
+      ) : isFiltered && columns.every((column) => column.count === 0) ? (
+        <NoResults
+          onClear={() => {
+            setFilters({})
+            setFiltersKey((current) => current + 1)
+          }}
+        />
       ) : view === "table" ? (
         <RequestsTable
           columns={columns}
@@ -234,6 +243,40 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
         }}
       />
     </>
+  )
+}
+
+/** Shown when no request matches the filters (an empty board keeps its status columns). */
+function NoResults({ onClear }: { onClear: () => void }) {
+  const t = useTranslations("requests.filters")
+  const tBoard = useTranslations("requests.board")
+
+  return (
+    <div
+      role="status"
+      className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-(--radar-field-border) bg-(--radar-card) px-6 py-16 text-center"
+    >
+      <span
+        aria-hidden
+        className="flex size-14 items-center justify-center rounded-full bg-(--radar-chip) text-(--radar-chip-foreground)"
+      >
+        <SearchXIcon className="size-6" />
+      </span>
+      <p className="text-lg font-extrabold text-(--radar-heading)">
+        {t("noResultsTitle")}
+      </p>
+      <p className="max-w-md text-sm text-muted-foreground">
+        {t("noResultsFiltered")}
+      </p>
+      <Button
+          variant="outline"
+          onClick={onClear}
+          className={cn(outlineButtonClassName, "mt-1 h-10 px-4 text-[13px]")}
+        >
+          <XIcon data-icon="inline-start" />
+          {tBoard("clearFilters")}
+        </Button>
+    </div>
   )
 }
 

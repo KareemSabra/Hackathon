@@ -1,11 +1,10 @@
 {
   "list": {
-    "searchPlaceholder": "Search by person or id…",
+    "searchPlaceholder": "Search by person, record name, code or id…",
     "filterAction": "Filter by action",
     "filterType": "Filter by record type",
     "allActions": "All actions",
     "allTypes": "All record types",
-    "refresh": "Refresh",
     "retry": "Try again",
     "loading": "Loading audit logs…",
     "empty": "No audit logs yet.",
@@ -16,9 +15,11 @@
       "when": "When",
       "actor": "Who",
       "action": "Action",
-      "record": "Record",
-      "subject": "Subject"
-    }
+      "record": "Changed record"
+    },
+    "searchLabel": "Search audit logs",
+    "searchHint": "Matches who made the change (name or email), the changed record's name, request code or title, and any part of a log or record id.",
+    "unnamedRecord": "Unnamed record"
   },
   "actions": {
     "create": "Create",
@@ -45,7 +46,15 @@
     "noChanges": "No field changes were recorded.",
     "from": "From",
     "to": "To",
-    "openRecord": "Open record"
+    "summary": "{action} · {type}",
+    "record": "Record",
+    "recordId": "Record id",
+    "savedAs": "Named “{name}” when this change was made",
+    "actor": "Changed by",
+    "when": "When",
+    "logId": "Log id",
+    "changes": "{count, plural, =0 {Changes} one {# change} other {# changes}}",
+    "openRequest": "Open request"
   },
   "fields": {
     "full_name": "Full name",

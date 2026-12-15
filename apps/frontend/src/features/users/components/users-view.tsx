@@ -7,7 +7,6 @@ import {
   Plus,
   Power,
   PowerOff,
-  RefreshCw,
   Search,
   Trash2,
 } from "lucide-react"
@@ -29,7 +28,6 @@ import { useAuthSession } from "@/features/auth"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { cn } from "@/lib/utils"
 import {
-  iconButtonClassName,
   inputClassName,
   primaryButtonClassName,
   surfaceClassName,
@@ -163,13 +161,14 @@ export function UsersView() {
           value={status}
           onChange={(value) => changeFilter(() => setStatus(value as StatusFilter))}
           options={[
-            { value: "active", label: t("status.active") },
-            { value: "inactive", label: t("status.inactive") },
+            { value: "active", label: t("status.active"), hint: t("list.statusHint.active") },
+            { value: "inactive", label: t("status.inactive"), hint: t("list.statusHint.inactive") },
           ]}
           emptyLabel={t("list.allStatuses")}
           placeholder={t("list.allStatuses")}
           aria-label={t("list.filterStatus")}
-          className="w-36"
+          variant="filter"
+          className="w-full sm:w-auto sm:min-w-36 sm:max-w-56"
         />
 
         <OptionSelect
@@ -179,7 +178,8 @@ export function UsersView() {
           emptyLabel={t("list.allDepartments")}
           placeholder={t("list.allDepartments")}
           aria-label={t("list.filterDepartment")}
-          className="w-44"
+          variant="filter"
+          className="w-full sm:w-auto sm:min-w-44 sm:max-w-64"
         />
 
         <OptionSelect
@@ -189,19 +189,9 @@ export function UsersView() {
           emptyLabel={t("list.allRoles")}
           placeholder={t("list.allRoles")}
           aria-label={t("list.filterRole")}
-          className="w-40"
+          variant="filter"
+          className="w-full sm:w-auto sm:min-w-40 sm:max-w-56"
         />
-
-        <Button
-          variant="outline"
-          size="icon"
-          className={iconButtonClassName}
-          onClick={list.refresh}
-          aria-label={t("list.refresh")}
-          disabled={list.isLoading}
-        >
-          <RefreshCw className={list.isLoading ? "animate-spin" : undefined} />
-        </Button>
 
         <Button className={cn(primaryButtonClassName, "ms-auto")} onClick={openCreate}>
           <Plus data-icon="inline-start" />
