@@ -24,4 +24,5 @@ export const envSchema = z.object({
 	VERIFICATION_DAYS: z.preprocess((val) => Number(val), z.number().int().positive()),
 	SENDER_EMAIL: z.string(),
 	SENDER_NAME: z.string(),
+	FRONTEND_URL: z.string().default('http://localhost:3001'),
 })

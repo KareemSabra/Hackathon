@@ -1,4 +1,5 @@
 import { attachments, attachmentsRelations } from '@/features/attachments/schemas/attachments'
+import { departments, departmentsRelations } from '@/features/departments/schemas/departments'
 import { logFields, logFieldsRelations } from '@/features/logFields/schemas/logFields'
 import { logs, logsRelations } from '@/features/logs/schemas/logs'
 import { permissions, permissionsRelations } from '@/features/permissions/schemas/permissions'
@@ -10,6 +11,8 @@ import { verificationCodes, verificationCodesRelations } from '@/features/verifi
 export const databaseSchema = {
 	users,
 	usersRelations,
+	departments,
+	departmentsRelations,
 	verificationCodes,
 	verificationCodesRelations,
 	attachments,

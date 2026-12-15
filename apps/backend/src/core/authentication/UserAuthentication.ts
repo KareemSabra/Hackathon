@@ -72,9 +72,15 @@ export default class UserAuthentication {
         password: string,
         { name = authConfig.users.tokenName, expireIn = authConfig.users.accessTokenTTL }: AuthenticationOptions = {}
     ): Promise<Token | undefined> {
-        const hashedPassword = user.password
+        // Portal users have no password until they verify their email and create it
+        if (!user.password || !user.verifiedAt) {
+            throw new BadRequestException({
+                message: this.context.i18n.t('auth.Account_Not_Verified_Message'),
+                error: undefined,
+            })
+        }
 
-        const isValidPassword = await Bun.password.verify(password, hashedPassword)
+        const isValidPassword = await Bun.password.verify(password, user.password)
 
         if (!isValidPassword) {
             throw new BadRequestException({

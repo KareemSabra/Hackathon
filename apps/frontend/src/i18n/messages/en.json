@@ -1,0 +1,13 @@
+{
+  "common": {
+    "appName": "Portal"
+  },
+  "toolbar": {
+    "language": "Language",
+    "toggleTheme": "Toggle light / dark mode"
+  },
+  "errors": {
+    "network": "Unable to reach the server. Please check your connection and try again.",
+    "unknown": "Something went wrong. Please try again."
+  }
+}

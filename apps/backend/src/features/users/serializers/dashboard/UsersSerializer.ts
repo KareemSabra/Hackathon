@@ -4,6 +4,7 @@ import { env } from '@/core/env'
 import type { SerializerContext } from '@/core/serializer/types/SerializerContext'
 import { AttachmentReferenceType } from '@/features/attachments/enums/AttachmentReferenceType'
 import AttachmentsSerializer from '@/features/attachments/serializers/dashboard/AttachmentsSerializer'
+import DepartmentsSerializer from '@/features/departments/serializers/dashboard/DepartmentsSerializer'
 import RolesSerializer from '@/features/roles/serializers/dashboard/RolesSerializer'
 import { convertTime } from '@/helpers'
 
@@ -38,6 +39,7 @@ export default class UsersSerializer {
 			can_activate: !user.isActive,
 			can_deactivate: user.isActive,
 			job_title: user.jobTitle,
+			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
 		}
 	}
 
@@ -64,6 +66,7 @@ export default class UsersSerializer {
 			gender: this.context.localize('users', user.gender),
 			role: await new RolesSerializer(this.context).summary(user.role ?? null),
 			job_title: user.jobTitle,
+			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
 			created_at: user.createdAt,
 			updated_at: user.updatedAt,
 			is_editable: true,
@@ -96,6 +99,7 @@ export default class UsersSerializer {
 			require_verification: requireVerification,
 			role: await new RolesSerializer(this.context).summary(user.role ?? null),
 			job_title: user.jobTitle,
+			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
 			created_at: user.createdAt,
 			updated_at: user.updatedAt,
 			is_editable: true,
@@ -123,6 +127,7 @@ export default class UsersSerializer {
 			require_verification: requireVerification,
 			role_id: user.roleId,
 			job_title: user.jobTitle,
+			department_id: user.departmentId,
 			created_at: user.createdAt,
 			updated_at: user.updatedAt,
 		}

@@ -21,7 +21,14 @@ export default class EmailService {
 		subject,
 		content,
 	}: SendEmailParams) {
-		const resend = new Resend(env.get('RESEND_API_KEY'))
+		const apiKey = env.get('RESEND_API_KEY')
+
+		if (!apiKey) {
+			logger.warn(`RESEND_API_KEY is not configured, skipping email "${subject}" to ${to}`)
+			return
+		}
+
+		const resend = new Resend(apiKey)
 
 		await resend.emails
 			.send({

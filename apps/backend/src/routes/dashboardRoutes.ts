@@ -5,6 +5,7 @@ import type { HTTPContext } from '@/core/http/types/HTTPContext'
 import { attachmentsRoutes } from '@/features/attachments/routes/dashboardRoutes'
 import AuthMiddleware from '@/features/authentication/middlewares/dashboard/AuthMiddleware'
 import { authenticationRoutes } from '@/features/authentication/routes/dashboardRoutes'
+import { departmentsRoutes } from '@/features/departments/routes/dashboardRoutes'
 import { logsRoutes } from '@/features/logs/routes/dashboardRoutes'
 import { permissionsRoutes } from '@/features/permissions/routes/dashboardRoutes'
 import { profileRoutes } from '@/features/profile/routes/dashboardRoutes'
@@ -17,6 +18,7 @@ export const dashboardRoutes = new Elysia({ prefix: '/dashboard' })
 	.get('/health', async () => await Health.check())
 	.use(systemEnumsRoutes)
 	.use(authenticationRoutes)
+	.use(departmentsRoutes)
 	.guard(
 		{
 			beforeHandle: async (context) => {

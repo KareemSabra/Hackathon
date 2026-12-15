@@ -1,8 +1,11 @@
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import type { NextConfig } from "next"
+import createNextIntlPlugin from "next-intl/plugin"
 
 const appRoot = path.dirname(fileURLToPath(import.meta.url))
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
 
 const nextConfig: NextConfig = {
   // Pin the root to this app so it builds the same standalone or inside the monorepo.
@@ -10,4 +13,4 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: appRoot,
 }
 
-export default nextConfig
+export default withNextIntl(nextConfig)

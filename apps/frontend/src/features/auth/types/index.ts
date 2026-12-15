@@ -1,0 +1,69 @@
+export type Department = {
+  id: string
+  name: string
+}
+
+export type AuthUser = {
+  id: string
+  full_name: string
+  email: string
+  is_verified: boolean
+  is_active: boolean
+  department: Department | null
+}
+
+export type AuthToken = {
+  type: string
+  access_token: string
+  expires_at: string
+  expires_in: number
+}
+
+export type AuthSession = {
+  user: AuthUser
+  token: AuthToken
+}
+
+// Requests
+export type RegisterPayload = {
+  department_id: string
+  email: string
+}
+
+export type VerifyLinkPayload = {
+  token: string
+}
+
+export type SetPasswordPayload = {
+  token: string
+  password: string
+  password_confirmation: string
+}
+
+export type LoginPayload = {
+  identifier: string
+  password: string
+  remember_me?: boolean
+}
+
+// Responses
+export type DepartmentsResponse = {
+  data: Department[]
+}
+
+export type RegisterResponse = {
+  message: string
+  email: string
+}
+
+export type VerifyLinkResponse = {
+  message: string
+  email: string
+  department: Department | null
+}
+
+export type SetPasswordResponse = AuthSession & {
+  message: string
+}
+
+export type LoginResponse = AuthSession

@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "register": "Get access | Portal",
+    "verify": "Create password | Portal",
+    "login": "Login | Portal",
+    "dashboard": "Dashboard | Portal"
+  },
+  "register": {
+    "title": "Get access to the portal",
+    "description": "Select your department and enter your company email. We will send you a verification link to create your password.",
+    "departmentLabel": "Department",
+    "departmentPlaceholder": "Select your department",
+    "departmentLoading": "Loading departments...",
+    "retry": "Try again",
+    "emailLabel": "Company email",
+    "emailPlaceholder": "first.last",
+    "emailHint": "Only {domain} emails can access the portal.",
+    "submit": "Send verification link",
+    "submitting": "Sending link...",
+    "haveAccount": "Already have an account?",
+    "login": "Login"
+  },
+  "checkEmail": {
+    "title": "Check your email",
+    "description": "We sent a verification link to <strong>{email}</strong>. Open it to create your password and log in. The link expires in {hours} hours.",
+    "resend": "Resend verification link",
+    "resending": "Sending...",
+    "resent": "A new link has been sent.",
+    "changeEmail": "Use a different email"
+  },
+  "verify": {
+    "loadingTitle": "Verifying your link",
+    "loadingDescription": "Please wait while we check your verification link...",
+    "invalidTitle": "Link not valid",
+    "missingToken": "This verification link is missing its token. Please sign up again.",
+    "signUpAgain": "Sign up again",
+    "goToLogin": "Go to login",
+    "title": "Create your password",
+    "description": "Your email <strong>{email}</strong> is verified. Choose a password to finish setting up your account.",
+    "descriptionWithDepartment": "Your email <strong>{email}</strong> ({department}) is verified. Choose a password to finish setting up your account."
+  },
+  "password": {
+    "label": "Password",
+    "hint": "8-32 characters with an uppercase letter, a lowercase letter, a number and a special character.",
+    "confirmLabel": "Confirm password",
+    "submit": "Create password & login",
+    "submitting": "Creating password..."
+  },
+  "login": {
+    "title": "Login",
+    "description": "Enter your company email and password.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "first.last@yourparts.com",
+    "passwordLabel": "Password",
+    "submit": "Login",
+    "submitting": "Logging in...",
+    "firstTime": "First time here?",
+    "getAccess": "Get access"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {name}",
+    "subtitle": "You are logged in to the portal.",
+    "email": "Email",
+    "department": "Department",
+    "logout": "Logout"
+  },
+  "validation": {
+    "departmentRequired": "Please select your department.",
+    "emailRequired": "Please enter your company email.",
+    "emailInvalid": "Use only letters, numbers and . _ + - in your email.",
+    "passwordRequired": "Please enter a password.",
+    "passwordInvalid": "Password must be 8-32 characters with an uppercase letter, a lowercase letter, a number and a special character.",
+    "confirmRequired": "Please confirm your password.",
+    "passwordMismatch": "Passwords do not match.",
+    "loginEmailRequired": "Please enter your email.",
+    "loginPasswordRequired": "Please enter your password."
+  }
+}

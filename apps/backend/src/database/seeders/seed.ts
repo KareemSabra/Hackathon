@@ -1,3 +1,4 @@
+import DepartmentsSeeder from '@/features/departments/seeders/DepartmentsSeeder'
 import PermissionsSeeder from '@/features/permissions/seeders/PermissionsSeeder'
 import RolesSeeder from '@/features/roles/seeders/RolesSeeder'
 import UsersSeeder from '@/features/users/seeders/UsersSeeder'
@@ -5,6 +6,10 @@ import UsersSeeder from '@/features/users/seeders/UsersSeeder'
 export default async function seed(seeders: string[] = []) {
 	for (const seeder of seeders) {
 		switch (seeder) {
+			case 'departments': {
+				await DepartmentsSeeder.seed()
+				break
+			}
 			case 'roles': {
 				await RolesSeeder.seed()
 				break

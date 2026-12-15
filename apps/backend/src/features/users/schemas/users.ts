@@ -4,6 +4,7 @@ import { boolean, index, pgEnum, pgTable, timestamp, uuid, varchar } from 'drizz
 import { timestampsColumns, uuidPrimaryColumn } from '@/core/drizzle/columns'
 import { Gender } from '@/enums/Gender'
 import { attachments } from '@/features/attachments/schemas/attachments'
+import { departments } from '@/features/departments/schemas/departments'
 import { logs } from '@/features/logs/schemas/logs'
 import { roles } from '@/features/roles/schemas/roles'
 import { verificationCodes } from '@/features/verificationCodes/schemas/verificationCodes'
@@ -17,12 +18,14 @@ export const users = pgTable(
 		fullName: varchar().notNull(),
 		email: varchar().notNull(),
 		username: varchar(),
-		phone: varchar().notNull(),
-		password: varchar().notNull(),
-		gender: genderEnum().notNull(),
+		phone: varchar(),
+		// Nullable: portal users are created pending (without a password) until they verify their email
+		password: varchar(),
+		gender: genderEnum(),
 		verifiedAt: timestamp({ withTimezone: true }),
 		isActive: boolean().default(true),
 		roleId: uuid().references(() => roles.id),
+		departmentId: uuid().references(() => departments.id),
 		jobTitle: varchar(),
 		...timestampsColumns,
 	},
@@ -31,6 +34,7 @@ export const users = pgTable(
 		index('users_username_idx').on(table.username),
 		index('users_phone_idx').on(table.phone),
 		index('users_is_active_idx').on(table.isActive),
+		index('users_department_id_idx').on(table.departmentId),
 	]
 )
 
@@ -38,6 +42,10 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 	role: one(roles, {
 		fields: [users.roleId],
 		references: [roles.id],
+	}),
+	department: one(departments, {
+		fields: [users.departmentId],
+		references: [departments.id],
 	}),
 	logs: many(logs),
 	verificationCodes: many(verificationCodes),

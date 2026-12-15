@@ -9,6 +9,7 @@ export default class Users extends BaseRepository {
 	static get basePreload(): DBQueryConfig['with'] {
 		return {
 			role: true,
+			department: true,
 			attachments: true,
 		}
 	}

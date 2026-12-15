@@ -1,1 +1,1 @@
-export const seedersList: string[] = ['roles', 'users', 'permissions']
+export const seedersList: string[] = ['departments', 'roles', 'users', 'permissions']

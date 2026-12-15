@@ -64,7 +64,7 @@ export default class AuthenticationController {
 
 		const user = await authUser.getUser()
 
-		const isValidPassword = await Bun.password.verify(body.current_password, user!.password)
+		const isValidPassword = await Bun.password.verify(body.current_password, user!.password ?? '')
 
 		if (!isValidPassword) {
 			return response.badRequest({
