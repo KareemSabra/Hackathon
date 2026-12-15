@@ -24,11 +24,12 @@
 		"Comment_Body_Required": "Write a comment before sending."
 	},
 	"Email": {
+		"Your_Team": "your team",
 		"Receipt_Subject": "Your request {code} was submitted",
 		"Receipt_Content": "<p>Hello {name},</p><p>Your request <strong>{code}</strong> - {title} was submitted successfully.</p><p>Status: <strong>{status}</strong>. Next owner: <strong>{owner}</strong>.</p><p><a href=\"{link}\">View request</a></p>",
 		"Hod_Approval_Subject": "Approval needed: {code}",
-		"Hod_Approval_Content": "<p>Hello {name},</p><p>{requester} from your team submitted the request <strong>{code}</strong> - {title}. It is waiting for your approval.</p><p><a href=\"{link}\">Review request</a></p>",
+		"Hod_Approval_Content": "<p>Hello {name},</p><p>{requester} from {department} submitted the request <strong>{code}</strong> - {title}. It is waiting for your approval.</p><p><a href=\"{link}\">Review request</a></p>",
 		"Hod_Critical_Subject": "Critical defect sent to Technology: {code}",
-		"Hod_Critical_Content": "<p>Hello {name},</p><p>{requester} from your team reported the critical defect <strong>{code}</strong> - {title}. It was sent directly to Technology for immediate triage.</p><p><a href=\"{link}\">View request</a></p>"
+		"Hod_Critical_Content": "<p>Hello {name},</p><p>{requester} from {department} reported the critical defect <strong>{code}</strong> - {title}. It was sent directly to Technology for immediate triage.</p><p><a href=\"{link}\">View request</a></p>"
 	}
 }

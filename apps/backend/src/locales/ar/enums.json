@@ -3,10 +3,6 @@
 		"asc": "تصاعدي",
 		"desc": "تنازلي"
 	},
-	"gender": {
-		"male": "ذكر",
-		"female": "أنثى"
-	},
 	"reference_type": {
 		"users": "مستخدم",
 		"avatars": "الصور الرمزية",

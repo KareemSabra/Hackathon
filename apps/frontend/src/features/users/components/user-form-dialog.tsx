@@ -37,7 +37,6 @@ import { useCreateUser, useUpdateUser } from "../hooks/use-user-actions"
 import { useDepartmentOptions } from "../hooks/use-user-options"
 import type {
   CreateUserPayload,
-  Gender,
   UpdateUserPayload,
   User,
 } from "../types"
@@ -89,7 +88,6 @@ const FIELDS: (keyof UserFormValues)[] = [
   "email",
   "phone",
   "password",
-  "gender",
   "is_super_admin",
   "department_id",
 ]
@@ -102,7 +100,6 @@ type UserFormProps = {
 
 function UserForm({ user, onCancel, onSaved }: UserFormProps) {
   const t = useTranslations("users.form")
-  const tGender = useTranslations("users.gender")
   const tValidation = useTranslations("users.validation")
   const errorMessage = useErrorMessage()
   const isEdit = !!user
@@ -132,7 +129,6 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
       email: user?.email ?? "",
       phone: user?.phone ?? "",
       password: "",
-      gender: (user?.gender?.id as Gender | undefined) ?? "",
       is_super_admin: user?.role?.has_full_access ?? false,
       department_id: user?.department?.id ?? "",
       is_active: user?.is_active ?? true,
@@ -160,11 +156,6 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
       : departments.options
   }, [departments.options, user])
 
-  const genderOptions = [
-    { value: "male", label: tGender("male") },
-    { value: "female", label: tGender("female") },
-  ]
-
   const onSubmit = handleSubmit(async (values) => {
     const common = {
       full_name: values.full_name,
@@ -178,7 +169,6 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
         ...common,
         ...(values.phone ? { phone: values.phone } : {}),
         ...(values.password ? { password: values.password } : {}),
-        ...(values.gender ? { gender: values.gender } : {}),
         // Only sent when toggled, so a user's other (non super admin) role is kept otherwise.
         ...(dirtyFields.is_super_admin
           ? { is_super_admin: values.is_super_admin }
@@ -193,7 +183,6 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
       ...common,
       phone: values.phone,
       password: values.password,
-      gender: values.gender as Gender,
       is_super_admin: values.is_super_admin,
       is_active: values.is_active,
     }
@@ -261,26 +250,6 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
               <FieldDescription>{t("passwordKeep")}</FieldDescription>
             ) : null}
             <FieldError errors={[errors.password]} />
-          </Field>
-
-          <Field data-invalid={!!errors.gender}>
-            <FieldLabel htmlFor="user-gender">{t("gender")}</FieldLabel>
-            <Controller
-              name="gender"
-              control={control}
-              render={({ field }) => (
-                <OptionSelect
-                  id="user-gender"
-                  name={field.name}
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={genderOptions}
-                  placeholder={t("genderPlaceholder")}
-                  invalid={!!errors.gender}
-                />
-              )}
-            />
-            <FieldError errors={[errors.gender]} />
           </Field>
 
           <Field data-invalid={!!errors.department_id}>

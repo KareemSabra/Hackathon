@@ -1,16 +1,13 @@
 import { relations } from 'drizzle-orm'
-import { type AnyPgColumn, boolean, index, pgEnum, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
+import { type AnyPgColumn, boolean, index, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
 
 import { timestampsColumns, uuidPrimaryColumn } from '@/core/drizzle/columns'
-import { Gender } from '@/enums/Gender'
 import { attachments } from '@/features/attachments/schemas/attachments'
 import { departmentHeads } from '@/features/departmentHeads/schemas/departmentHeads'
 import { departments } from '@/features/departments/schemas/departments'
 import { logs } from '@/features/logs/schemas/logs'
 import { roles } from '@/features/roles/schemas/roles'
 import { verificationCodes } from '@/features/verificationCodes/schemas/verificationCodes'
-
-export const genderEnum = pgEnum('gender', Gender)
 
 export const users = pgTable(
 	'users',
@@ -22,7 +19,6 @@ export const users = pgTable(
 		phone: varchar(),
 		// Nullable: portal users are created pending (without a password) until they verify their email
 		password: varchar(),
-		gender: genderEnum(),
 		verifiedAt: timestamp({ withTimezone: true }),
 		isActive: boolean().default(true),
 		roleId: uuid().references(() => roles.id),

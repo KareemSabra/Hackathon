@@ -22,6 +22,8 @@ import Attachments from '@/features/attachments/repositories/Attachments'
 import { attachments } from '@/features/attachments/schemas/attachments'
 import DepartmentHeads from '@/features/departmentHeads/repositories/DepartmentHeads'
 import { departmentHeads } from '@/features/departmentHeads/schemas/departmentHeads'
+import Departments from '@/features/departments/repositories/Departments'
+import type { Department } from '@/features/departments/types/Department'
 import RequestStatusHistories from '@/features/requestStatusHistory/repositories/RequestStatusHistories'
 import type { User } from '@/features/users/types/User'
 
@@ -202,9 +204,15 @@ export default class RequestsService {
 		}
 	}
 
-	/** The HOD of the requester's department (someone other than the requester when possible). */
+	/**
+	 * Head of the requester's department. The person assigned on the department comes first, then any other
+	 * heads of that department. Prefers someone other than the requester when more than one head exists.
+	 */
 	static async resolveApprovingHod(departmentId: string | null, requesterId: string): Promise<User | null> {
 		if (!departmentId) return null
+
+		const department = (await Departments.find(departmentId)) as Department | null
+		const designatedHead = department?.head && department.head.isActive !== false ? department.head : null
 
 		const heads = await DepartmentHeads.findAll({
 			filters: [eq(departmentHeads.departmentId, departmentId)],
@@ -212,9 +220,21 @@ export default class RequestsService {
 			preload: { user: true },
 		})
 
-		const candidates = heads
-			.map((head) => (head as typeof head & { user?: User | null }).user)
-			.filter((candidate): candidate is User => Boolean(candidate && candidate.isActive))
+		const byId = new Map<string, User>()
+
+		if (designatedHead) {
+			byId.set(designatedHead.id, designatedHead)
+		}
+
+		for (const head of heads) {
+			const candidate = (head as typeof head & { user?: User | null }).user
+
+			if (candidate && candidate.isActive !== false && !byId.has(candidate.id)) {
+				byId.set(candidate.id, candidate)
+			}
+		}
+
+		const candidates = [...byId.values()]
 
 		return candidates.find((candidate) => candidate.id !== requesterId) ?? candidates[0] ?? null
 	}

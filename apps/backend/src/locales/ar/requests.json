@@ -24,11 +24,12 @@
 		"Comment_Body_Required": "اكتب تعليقاً قبل الإرسال."
 	},
 	"Email": {
+		"Your_Team": "فريقك",
 		"Receipt_Subject": "تم إرسال طلبك {code}",
 		"Receipt_Content": "<p>مرحباً {name}،</p><p>تم إرسال طلبك <strong>{code}</strong> - {title} بنجاح.</p><p>الحالة: <strong>{status}</strong>. المسؤول التالي: <strong>{owner}</strong>.</p><p><a href=\"{link}\">عرض الطلب</a></p>",
 		"Hod_Approval_Subject": "مطلوب موافقتك: {code}",
-		"Hod_Approval_Content": "<p>مرحباً {name}،</p><p>قام {requester} من فريقك بإرسال الطلب <strong>{code}</strong> - {title}، وهو بانتظار موافقتك.</p><p><a href=\"{link}\">مراجعة الطلب</a></p>",
+		"Hod_Approval_Content": "<p>مرحباً {name}،</p><p>قام {requester} من قسم {department} بإرسال الطلب <strong>{code}</strong> - {title}، وهو بانتظار موافقتك.</p><p><a href=\"{link}\">مراجعة الطلب</a></p>",
 		"Hod_Critical_Subject": "تم إرسال عطل حرج إلى فريق التقنية: {code}",
-		"Hod_Critical_Content": "<p>مرحباً {name}،</p><p>أبلغ {requester} من فريقك عن العطل الحرج <strong>{code}</strong> - {title}، وتم إرساله مباشرة إلى فريق التقنية للفرز العاجل.</p><p><a href=\"{link}\">عرض الطلب</a></p>"
+		"Hod_Critical_Content": "<p>مرحباً {name}،</p><p>أبلغ {requester} من قسم {department} عن العطل الحرج <strong>{code}</strong> - {title}، وتم إرساله مباشرة إلى فريق التقنية للفرز العاجل.</p><p><a href=\"{link}\">عرض الطلب</a></p>"
 	}
 }

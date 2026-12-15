@@ -12,6 +12,7 @@ export const departmentNames = [
 	'Commercial - Procurement',
 	'Master Data Management',
 	'Finance',
+	'IT',
 ]
 
 export default class DepartmentsSeeder {

@@ -3,10 +3,6 @@
 		"asc": "Ascending",
 		"desc": "Descending"
 	},
-	"gender": {
-		"male": "Male",
-		"female": "Female"
-	},
 	"reference_type": {
 		"users": "User",
 		"avatars": "Avatars",

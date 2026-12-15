@@ -95,7 +95,6 @@ export default class UsersController {
 			isActive: body.is_active,
 			roleId,
 			departmentId: body.department_id,
-			gender: body.gender,
 		})
 
 		if (body.avatar_id) {
@@ -150,7 +149,6 @@ export default class UsersController {
 			password: hashedPassword,
 			roleId,
 			departmentId: body.department_id,
-			gender: body.gender,
 		})
 
 		if (body.avatar_id) {

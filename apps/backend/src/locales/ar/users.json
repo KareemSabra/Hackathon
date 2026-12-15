@@ -8,8 +8,6 @@
 	"Super_Admin_Role_Not_Found_Message": "لا يوجد دور مسؤول عام مفعّل. يرجى إنشاؤه أولاً.",
 	"User_Already_Activated_Message": "المستخدم مفعل بالفعل",
 	"User_Already_Deactivated_Message": "تم إلغاء تفعيل المستخدم بالفعل",
-	"male": "ذكر",
-	"female": "أنثى",
 	"Validation": {
 		"Full_Name_Min_Length_Error": "يجب أن يكون الاسم الكامل على الأقل حرفين",
 		"Full_Name_Max_Length_Error": "يجب أن يكون الاسم الكامل أقل من 100 حرف",
@@ -29,7 +27,6 @@
 		"Contract_Renew_At_Future_Error": "يجب أن يكون تاريخ تجديد العقد في المستقبل.",
 		"License_Renew_At_Future_Error": "يجب أن يكون تاريخ تجديد الترخيص في المستقبل.",
 		"Job_Title_Min_Length_Error": "يجب أن يكون المسمى الوظيفي على الأقل حرفين.",
-		"Job_Title_Max_Length_Error": "يجب أن يكون المسمى الوظيفي أقل من 100 حرف.",
-		"Gender_Invalid_Error": "يجب أن يكون الجنس صالحاً."
+		"Job_Title_Max_Length_Error": "يجب أن يكون المسمى الوظيفي أقل من 100 حرف."
 	}
 }

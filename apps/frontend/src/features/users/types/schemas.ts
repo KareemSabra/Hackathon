@@ -30,9 +30,6 @@ export function createUserSchema(t: T, mode: "create" | "edit") {
     password: optionalOnEdit(
       z.string().min(8, t("passwordMin")).max(32, t("passwordMax"))
     ),
-    gender: isCreate
-      ? z.enum(["male", "female"], t("genderRequired"))
-      : z.enum(["male", "female", ""]),
     is_super_admin: z.boolean(),
     // "" means "no department".
     department_id: z.string(),
@@ -45,7 +42,6 @@ export type UserFormValues = {
   email: string
   phone: string
   password: string
-  gender: "male" | "female" | ""
   is_super_admin: boolean
   department_id: string
   is_active: boolean

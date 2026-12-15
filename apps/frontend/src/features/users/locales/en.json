@@ -29,10 +29,6 @@
     "inactive": "Inactive",
     "unverified": "Unverified"
   },
-  "gender": {
-    "male": "Male",
-    "female": "Female"
-  },
   "actions": {
     "edit": "Edit",
     "activate": "Activate",
@@ -53,8 +49,6 @@
     "phone": "Phone (with country code)",
     "password": "Password",
     "passwordKeep": "Leave empty to keep the current password.",
-    "gender": "Gender",
-    "genderPlaceholder": "Select gender",
     "superAdmin": "Super admin",
     "superAdminDescription": "Gives this user full access to every feature of the dashboard.",
     "superAdminSelf": "You cannot remove your own super admin access.",
@@ -82,7 +76,6 @@
     "emailInvalid": "Enter a valid email address.",
     "phoneInvalid": "Enter the phone with country code, e.g. +201234567890.",
     "passwordMin": "Password must be at least 8 characters.",
-    "passwordMax": "Password must be at most 32 characters.",
-    "genderRequired": "Select a gender."
+    "passwordMax": "Password must be at most 32 characters."
   }
 }

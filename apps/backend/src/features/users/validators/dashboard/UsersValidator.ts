@@ -10,7 +10,6 @@ import { OrderBy } from '@/core/database/enums/OrderBy'
 import Utilities from '@/core/utilities'
 import { exists, distinct, unique } from '@/core/validator/rules'
 import type { ValidatorContext } from '@/core/validator/types/ValidatorContext'
-import { Gender } from '@/enums/Gender'
 import { attachments } from '@/features/attachments/schemas/attachments'
 import { departments } from '@/features/departments/schemas/departments'
 
@@ -120,9 +119,6 @@ export default class UsersValidator {
 					})
 				)
 				.optional(),
-			gender: z.enum(Gender, {
-				message: this.context.i18n.t('users.Validation.Gender_Invalid_Error'),
-			}),
 			head_department_ids: z
 				.array(z.uuidv7().check(exists({ table: departments, column: departments.id })))
 				.check(distinct({ message: this.context.i18n.t('validation.array.distinct') }))
@@ -202,11 +198,6 @@ export default class UsersValidator {
 						)
 				)
 				.check(distinct({ message: this.context.i18n.t('validation.array.distinct') }))
-				.optional(),
-			gender: z
-				.enum(Gender, {
-					message: this.context.i18n.t('users.Validation.Gender_Invalid_Error'),
-				})
 				.optional(),
 			head_department_ids: z
 				.array(z.uuidv7().check(exists({ table: departments, column: departments.id })))

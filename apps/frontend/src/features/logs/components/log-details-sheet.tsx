@@ -21,7 +21,6 @@ const FIELD_MESSAGE = {
   email: "fields.email",
   phone: "fields.phone",
   username: "fields.username",
-  gender: "fields.gender",
   is_active: "fields.is_active",
   job_title: "fields.job_title",
   title: "fields.title",

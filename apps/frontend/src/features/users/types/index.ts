@@ -1,13 +1,6 @@
 // Shapes mirror the backend `UsersSerializer` and `UsersValidator` (dashboard).
 import type { SortDirection } from "@/types/api"
 
-export type Gender = "male" | "female"
-
-export type LocalizedEnum = {
-  id: string
-  title: string
-}
-
 export type UserRole = {
   id: string
   title: string
@@ -34,7 +27,6 @@ export type User = {
   username: string | null
   phone: string | null
   avatar: UserAvatar | null
-  gender: LocalizedEnum | null
   is_verified: boolean
   is_active: boolean
   require_verification: boolean
@@ -56,7 +48,6 @@ export type UpsertedUser = {
   email: string
   username: string | null
   phone: string | null
-  gender: Gender | null
   is_verified: boolean
   is_active: boolean
   role_id: string | null
@@ -87,7 +78,6 @@ export type CreateUserPayload = {
   email: string
   phone: string
   password: string
-  gender: Gender
   /** true = the full-access (super admin) role, false = no role. */
   is_super_admin?: boolean
   department_id?: string | null
