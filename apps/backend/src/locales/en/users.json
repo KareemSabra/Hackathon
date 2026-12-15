@@ -4,6 +4,8 @@
 	"User_Activated_Successfully_Message": "The user has been activated successfully",
 	"User_Deactivated_Successfully_Message": "The user has been deactivated successfully",
 	"You_Cannot_Deactivate_Yourself_Message": "You cannot deactivate yourself",
+	"You_Cannot_Remove_Your_Own_Admin_Access_Message": "You cannot remove your own super admin access",
+	"Super_Admin_Role_Not_Found_Message": "No active super admin role exists. Please create one first.",
 	"User_Already_Activated_Message": "The user is already activated",
 	"User_Already_Deactivated_Message": "The user is already deactivated",
 	"male": "Male",

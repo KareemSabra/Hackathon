@@ -1,6 +1,6 @@
 {
   "id": "d0ff4b1b-036e-499e-8f59-8cfde7dbb0ff",
-  "prevId": "2e573171-87f2-4a7d-868e-b3b269adc64c",
+  "prevId": "efc3b3d2-521e-4111-95b5-a7c6cc4cdbaa",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -252,6 +252,12 @@
           "notNull": true,
           "default": true
         },
+        "head_id": {
+          "name": "head_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp (0) with time zone",
@@ -272,8 +278,38 @@
           "notNull": false
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
+      "indexes": {
+        "departments_head_id_idx": {
+          "name": "departments_head_id_idx",
+          "columns": [
+            {
+              "expression": "head_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "departments_head_id_users_id_fk": {
+          "name": "departments_head_id_users_id_fk",
+          "tableFrom": "departments",
+          "tableTo": "users",
+          "columnsFrom": [
+            "head_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -1524,6 +1560,7 @@
         "user",
         "role",
         "role_permission",
+        "department",
         "request",
         "request_comment"
       ]
@@ -1562,7 +1599,8 @@
         "attachments",
         "logs",
         "roles",
-        "log_fields"
+        "log_fields",
+        "departments"
       ]
     },
     "public.request_comment_kind": {

@@ -14,21 +14,11 @@ export default class UsersSeeder {
 		const superAdminRole = await database.select().from(roles).where(eq(roles.title, 'Super Admin'))
 
 		await database.insert(users).values({
-			fullName: 'Kareem Sabra',
-			email: 'kareem20sabra@gmail.com',
-			phone: '+201288326175',
-			username: 'Kareem_Sabra',
+			fullName: 'Admin Denamo Gear',
+			email: 'admin@yourparts.com',
+			phone: '+201000000000',
+			username: 'Admin_Denamo_Gear',
 			gender: Gender.MALE,
-			password: hashedPassword,
-			roleId: superAdminRole[0].id,
-		})
-
-		await database.insert(users).values({
-			fullName: 'Malak Ahmed',
-			email: 'askmechannel561@gmail.com',
-			phone: '+201050019402',
-			username: 'Malak_Ahmed',
-			gender: Gender.FEMALE,
 			password: hashedPassword,
 			roleId: superAdminRole[0].id,
 		})

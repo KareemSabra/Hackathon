@@ -1,0 +1,109 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useTranslations } from "next-intl"
+import {
+  Building2,
+  ClipboardList,
+  Home,
+  LogOut,
+  Users,
+  type LucideIcon,
+} from "lucide-react"
+
+import { RadarSpeedLines } from "@/components/radar-speed-lines"
+import { cn } from "@/lib/utils"
+
+type NavItem = {
+  href: string
+  label: "home" | "requests" | "users" | "departments"
+  icon: LucideIcon
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/dashboard", label: "home", icon: Home },
+  { href: "/requests", label: "requests", icon: ClipboardList },
+  { href: "/dashboard/users", label: "users", icon: Users },
+  { href: "/dashboard/departments", label: "departments", icon: Building2 },
+]
+
+type DashboardSidebarProps = {
+  onLogout: () => void
+}
+
+/** Blue Denamo Radar brand sidebar; collapses to icons on small screens. */
+export function DashboardSidebar({ onLogout }: DashboardSidebarProps) {
+  const t = useTranslations("dashboard.sidebar")
+  const pathname = usePathname()
+
+  const isActive = (href: string) =>
+    href === "/dashboard"
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`)
+
+  return (
+    <aside className="sticky top-0 flex h-svh w-16 shrink-0 flex-col overflow-hidden bg-(--radar-blue) text-white md:w-60">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -start-24 -bottom-32 size-72 rounded-full border border-white/10 bg-white/[.03]"
+      />
+
+      <Link
+        href="/dashboard"
+        aria-label="Denamo Radar"
+        className="relative flex items-center justify-center border-b border-white/15 px-3 py-5 outline-none focus-visible:ring-4 focus-visible:ring-white/30 md:justify-start md:px-5"
+      >
+        <span
+          dir="ltr"
+          className="flex items-center gap-2.5 font-(family-name:--font-display) text-xl leading-none font-black tracking-[-.01em] uppercase italic"
+        >
+          <RadarSpeedLines className="h-[0.62em]" />
+          <span className="hidden md:inline">Denamo Radar</span>
+        </span>
+      </Link>
+
+      <nav
+        aria-label={t("navigation")}
+        className="relative flex-1 overflow-y-auto p-2.5 md:p-3"
+      >
+        <ul className="flex flex-col gap-1">
+          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+            const active = isActive(href)
+
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  title={t(label)}
+                  className={cn(
+                    "relative flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-4 focus-visible:ring-white/30 md:justify-start",
+                    active
+                      ? "bg-white/15 text-white before:absolute before:inset-y-2 before:start-0 before:w-1 before:rounded-full before:bg-(--radar-red)"
+                      : "text-white/75 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span className="hidden md:inline">{t(label)}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+
+      <div className="relative border-t border-white/15 p-2.5 md:p-3">
+        <button
+          type="button"
+          onClick={onLogout}
+          title={t("logout")}
+          className="flex w-full items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/75 transition-colors outline-none hover:bg-white/10 hover:text-white focus-visible:ring-4 focus-visible:ring-white/30 md:justify-start"
+        >
+          <LogOut className="size-4 shrink-0 rtl:rotate-180" />
+          <span className="hidden md:inline">{t("logout")}</span>
+        </button>
+      </div>
+    </aside>
+  )
+}

@@ -9,5 +9,10 @@
   "errors": {
     "network": "Unable to reach the server. Please check your connection and try again.",
     "unknown": "Something went wrong. Please try again."
+  },
+  "pagination": {
+    "pageInfo": "Page {page} of {lastPage} · {total} results",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

@@ -1,0 +1,8 @@
+{
+	"Department_Not_Found_Message": "القسم غير موجود",
+	"Department_Deleted_Successfully_Message": "تم حذف القسم بنجاح",
+	"Department_Already_Deactivated_Message": "القسم معطل بالفعل",
+	"Department_Already_Activated_Message": "القسم مفعل بالفعل",
+	"Department_Deactivated_Successfully_Message": "تم تعطيل القسم بنجاح",
+	"Department_Activated_Successfully_Message": "تم تفعيل القسم بنجاح"
+}

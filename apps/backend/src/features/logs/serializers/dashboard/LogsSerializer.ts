@@ -6,6 +6,8 @@ import RolePermissionsSerializer from '@/features/rolePermissions/serializers/da
 import type { RolePermission } from '@/features/rolePermissions/types/RolePermission'
 import RolesSerializer from '@/features/roles/serializers/dashboard/RolesSerializer'
 import type { Role } from '@/features/roles/types/Role'
+import DepartmentsSerializer from '@/features/departments/serializers/dashboard/DepartmentsSerializer'
+import type { Department } from '@/features/departments/types/Department'
 import UsersSerializer from '@/features/users/serializers/dashboard/UsersSerializer'
 import type { User } from '@/features/users/types/User'
 
@@ -25,6 +27,10 @@ export default class LogsSerializer {
 			case LogReferenceType.RolePermission: {
 				const rolePermission = value as RolePermission
 				return await new RolePermissionsSerializer(this.context).summary(rolePermission)
+			}
+			case LogReferenceType.Department: {
+				const department = value as Department
+				return await new DepartmentsSerializer(this.context).summary(department)
 			}
 		}
 	}

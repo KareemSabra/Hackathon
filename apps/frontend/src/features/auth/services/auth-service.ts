@@ -19,7 +19,7 @@ import type {
 
 export const authService = {
   getDepartments: (signal?: AbortSignal) =>
-    apiRequest<DepartmentsResponse>("/departments", { signal }),
+    apiRequest<DepartmentsResponse>("/auth/departments", { signal }),
 
   /** Sends (or re-sends) the verification link to the company email. */
   register: (payload: RegisterPayload) =>

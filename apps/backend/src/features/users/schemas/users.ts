@@ -1,5 +1,5 @@
 import { relations } from 'drizzle-orm'
-import { boolean, index, pgEnum, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
+import { type AnyPgColumn, boolean, index, pgEnum, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
 
 import { timestampsColumns, uuidPrimaryColumn } from '@/core/drizzle/columns'
 import { Gender } from '@/enums/Gender'
@@ -26,7 +26,7 @@ export const users = pgTable(
 		verifiedAt: timestamp({ withTimezone: true }),
 		isActive: boolean().default(true),
 		roleId: uuid().references(() => roles.id),
-		departmentId: uuid().references(() => departments.id),
+		departmentId: uuid().references((): AnyPgColumn => departments.id),
 		jobTitle: varchar(),
 		...timestampsColumns,
 	},
@@ -47,7 +47,9 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 	department: one(departments, {
 		fields: [users.departmentId],
 		references: [departments.id],
+		relationName: 'departmentMembers',
 	}),
+	headedDepartments: many(departments, { relationName: 'departmentHead' }),
 	logs: many(logs),
 	verificationCodes: many(verificationCodes),
 	attachments: many(attachments),

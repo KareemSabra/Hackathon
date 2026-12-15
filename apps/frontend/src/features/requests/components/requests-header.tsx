@@ -2,9 +2,8 @@
 
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { LogOutIcon, PlusIcon } from "lucide-react"
+import { PlusIcon } from "lucide-react"
 
-import { RadarSpeedLines } from "@/components/radar-speed-lines"
 import { Button } from "@/components/ui/button"
 
 import { useSessionToken } from "../hooks/use-session-token"
@@ -23,7 +22,7 @@ function initials(name: string) {
 /** Blue brand bar of every requests page; leaves room for the fixed language / theme toolbar. */
 export function RequestsHeader() {
   const t = useTranslations("requests.header")
-  const { logout, user } = useSessionToken()
+  const { user } = useSessionToken()
 
   return (
     <header className="relative overflow-hidden bg-(--radar-blue) text-white">
@@ -39,22 +38,9 @@ export function RequestsHeader() {
       <div className="relative mx-auto flex w-full max-w-[1800px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 pe-44 sm:px-6 sm:pe-44 lg:px-8 lg:pe-44">
         <Link
           href="/requests"
-          className="flex items-center gap-3 rounded-lg outline-none focus-visible:ring-4 focus-visible:ring-white/30"
+          className="rounded-lg text-base font-extrabold outline-none focus-visible:ring-4 focus-visible:ring-white/30"
         >
-          <span
-            dir="ltr"
-            className="flex items-center gap-2.5 font-(family-name:--font-display) text-xl leading-none font-black tracking-[-.01em] uppercase italic"
-          >
-            <RadarSpeedLines className="h-[0.62em]" />
-            Denamo Radar
-          </span>
-          <span
-            aria-hidden
-            className="hidden h-5 w-px bg-white/25 sm:block"
-          />
-          <span className="hidden text-sm font-semibold text-white/80 sm:inline">
-            {t("title")}
-          </span>
+          {t("title")}
         </Link>
 
         <div className="ms-auto flex items-center gap-2">
@@ -76,15 +62,6 @@ export function RequestsHeader() {
           >
             <PlusIcon data-icon="inline-start" />
             {t("newRequest")}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={logout}
-            aria-label={t("logout")}
-            className="h-9 gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-[13px] font-semibold text-white hover:bg-white/20 hover:text-white dark:hover:bg-white/20"
-          >
-            <LogOutIcon data-icon="inline-start" className="rtl:rotate-180" />
-            <span className="hidden sm:inline">{t("logout")}</span>
           </Button>
         </div>
       </div>

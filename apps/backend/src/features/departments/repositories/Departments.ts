@@ -7,6 +7,8 @@ import BaseRepository from '@/core/drizzle/BaseRepository'
 export default class Departments extends BaseRepository {
 	static table = departments
 	static get basePreload(): DBQueryConfig['with'] {
-		return {}
+		return {
+			head: true,
+		}
 	}
 }
