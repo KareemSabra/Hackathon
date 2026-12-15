@@ -4,13 +4,13 @@ import LogsPolicy from '../../policies/LogsPolicy'
 import Logs from '../../repositories/Logs'
 import { logs } from '../../schemas/logs'
 import LogsSerializer from '../../serializers/dashboard/LogsSerializer'
+import LogRecordsService from '../../services/LogRecordsService'
 import type { Log } from '../../types/Log'
 import LogsValidator from '../../validators/dashboard/LogsValidator'
 
 import { appConfig } from '@/config/appConfig'
 import type { PaginatedResults } from '@/core/drizzle/types/PaginatedResults'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
-import { users } from '@/features/users/schemas/users'
 
 export default class LogsController {
 	// ----------------------------------------------------------------------------------------------------
@@ -30,6 +30,7 @@ export default class LogsController {
 				referenceType ? eq(logs.referenceType, referenceType) : undefined,
 				userId ? eq(logs.userId, userId) : undefined,
 				action ? eq(logs.action, action) : undefined,
+				query.search ? LogRecordsService.searchCondition(query.search) : undefined,
 			],
 			orderBy: [
 				{
@@ -37,20 +38,14 @@ export default class LogsController {
 					direction: query.order_by ?? appConfig.database.orderBy,
 				},
 			],
-			search: {
-				columns: [
-					{ column: logs.id },
-					{ column: logs.referenceId },
-					{ column: users.fullName, relation: { table: users, foreignKey: logs.userId } },
-					{ column: users.email, relation: { table: users, foreignKey: logs.userId } },
-				],
-				value: query.search,
-			},
 			page: query.page,
 			perPage: query.per_page,
 		})
 
-		const serializedLogs = await serializer.serializePaginated(LogsSerializer, 'brief', fetchedLogs)
+		const serializedLogs = await serializer.serializePaginated(LogsSerializer, 'brief', {
+			...fetchedLogs,
+			data: await LogRecordsService.withRecords(fetchedLogs.data),
+		})
 		return response.ok(serializedLogs)
 	}
 
@@ -72,7 +67,8 @@ export default class LogsController {
 			},
 		})
 
-		const serializedLog = await serializer.serializeOne(LogsSerializer, 'full', log)
+		const [logWithRecord] = await LogRecordsService.withRecords([log])
+		const serializedLog = await serializer.serializeOne(LogsSerializer, 'full', logWithRecord ?? log)
 		return response.ok(serializedLog)
 	}
 }

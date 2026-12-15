@@ -44,18 +44,3 @@ export function useDeleteDepartment() {
 
   return useAction(remove)
 }
-
-/** Activates an inactive department or deactivates an active one. */
-export function useToggleDepartmentStatus() {
-  const getToken = useToken()
-
-  const toggle = useCallback(
-    (id: string, activate: boolean) =>
-      activate
-        ? departmentsService.activate(getToken(), id)
-        : departmentsService.deactivate(getToken(), id),
-    [getToken]
-  )
-
-  return useAction(toggle)
-}

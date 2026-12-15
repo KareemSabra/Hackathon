@@ -10,6 +10,9 @@ export const uploadedFileSchema = z.object({
   id: z.string(),
   name: z.string(),
   size: z.number(),
+  /** Known once uploaded; used to preview screenshots and recordings. */
+  url: z.string().optional(),
+  content_type: z.string().optional(),
 })
 
 export type UploadedFile = z.infer<typeof uploadedFileSchema>

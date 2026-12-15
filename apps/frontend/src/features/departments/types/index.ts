@@ -9,7 +9,6 @@ export type DepartmentHead = {
 export type Department = {
   id: string
   name: string
-  is_active: boolean
   head_id: string | null
   head: DepartmentHead | null
   created_at: string
@@ -33,14 +32,12 @@ export type DepartmentsListParams = {
   page?: number
   per_page?: number
   search?: string
-  is_active?: boolean
-  sort_by?: "name" | "created_at" | "updated_at" | "is_active"
+  sort_by?: "name" | "created_at" | "updated_at"
   order_by?: SortDirection
 }
 
 export type DepartmentPayload = {
   name: string
-  is_active?: boolean
   head_id?: string | null
 }
 

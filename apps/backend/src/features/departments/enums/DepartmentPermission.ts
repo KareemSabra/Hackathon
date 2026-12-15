@@ -4,6 +4,4 @@ export enum DepartmentPermission {
 	Create = 'create_departments',
 	Update = 'update_departments',
 	Delete = 'delete_departments',
-	Deactivate = 'deactivate_departments',
-	Activate = 'activate_departments',
 }

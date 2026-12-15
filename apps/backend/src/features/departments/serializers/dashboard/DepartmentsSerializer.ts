@@ -30,7 +30,6 @@ export default class DepartmentsSerializer {
 		return {
 			id: department.id,
 			name: department.name,
-			is_active: department.isActive,
 			head_id: department.headId,
 			head: this.head(department),
 			created_at: department.createdAt,
@@ -44,7 +43,6 @@ export default class DepartmentsSerializer {
 		return {
 			id: department.id,
 			name: department.name,
-			is_active: department.isActive,
 			head_id: department.headId,
 			head: this.head(department),
 			created_at: department.createdAt,
@@ -58,7 +56,6 @@ export default class DepartmentsSerializer {
 		return {
 			id: department.id,
 			name: department.name,
-			is_active: department.isActive,
 			head_id: department.headId,
 			head: this.head(department),
 			created_at: department.createdAt,

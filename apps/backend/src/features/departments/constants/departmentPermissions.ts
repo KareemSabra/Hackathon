@@ -43,20 +43,4 @@ export const departmentPermissions = [
 			ar: 'حذف القسم',
 		},
 	},
-	{
-		key: DepartmentPermission.Activate,
-		feature: PermissionGroups.Departments,
-		title: {
-			en: 'Activate Department',
-			ar: 'تفعيل القسم',
-		},
-	},
-	{
-		key: DepartmentPermission.Deactivate,
-		feature: PermissionGroups.Departments,
-		title: {
-			en: 'Deactivate Department',
-			ar: 'تعطيل القسم',
-		},
-	},
 ]

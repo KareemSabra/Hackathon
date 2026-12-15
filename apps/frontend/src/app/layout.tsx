@@ -10,6 +10,7 @@ import { getLocale } from "next-intl/server"
 
 import "./globals.css"
 import { AppToolbar } from "@/components/app-toolbar"
+import { NavigationTracker } from "@/components/navigation-tracker"
 import { ThemeProvider } from "@/components/theme-provider"
 import { getDirection } from "@/i18n/config"
 import { cn } from "@/lib/utils"
@@ -66,6 +67,7 @@ export default async function RootLayout({
       <body>
         <NextIntlClientProvider>
           <ThemeProvider>
+            <NavigationTracker />
             <AppToolbar />
             {children}
           </ThemeProvider>

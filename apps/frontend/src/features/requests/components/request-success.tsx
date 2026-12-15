@@ -70,7 +70,7 @@ export function RequestSuccess({
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
         <Button
           nativeButton={false}
-          render={<Link href={`/requests/${request.id}`} />}
+          render={<Link href={`/requests/${request.id}`} replace />}
           className={primaryButtonClassName}
         >
           {t("viewRequest")}
@@ -81,7 +81,7 @@ export function RequestSuccess({
         <Button
           variant="ghost"
           nativeButton={false}
-          render={<Link href="/requests" />}
+          render={<Link href="/requests" replace />}
           className={ghostButtonClassName}
         >
           {t("backToBoard")}

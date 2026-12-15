@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
-import { RefreshCwIcon } from "lucide-react"
 
 import { InlineAlert } from "@/components/inline-alert"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -23,8 +22,10 @@ import {
 import {
   ChartCard,
   chartColors,
+  agingColors,
   impactColors,
   statusColors,
+  workaroundColors,
 } from "./chart-parts"
 import { DonutChart } from "./donut-chart"
 import { KpiGrid } from "./kpi-grid"
@@ -83,16 +84,6 @@ export function AnalyticsDashboard() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={reload}
-            aria-label={t("refresh")}
-            title={t("refresh")}
-            disabled={isLoading}
-            className="flex size-9 items-center justify-center rounded-xl border-[1.5px] border-(--radar-field-border) bg-(--radar-card) text-(--radar-heading) transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-(--radar-red)/20 disabled:opacity-50"
-          >
-            <RefreshCwIcon className={cn("size-4", isLoading && "animate-spin")} />
-          </button>
         </div>
       </div>
 
@@ -226,12 +217,7 @@ function AnalyticsContent({
         >
           <HorizontalBars
             items={aging}
-            colors={{
-              week: "#5fb37c",
-              two_weeks: "#e5b93c",
-              month: "#e07a2f",
-              older: "#c63627",
-            }}
+            colors={agingColors}
             labelWidth={110}
           />
         </ChartCard>
@@ -283,7 +269,7 @@ function AnalyticsContent({
           >
             <DonutChart
               items={defectRows.workaround}
-              colors={{ yes: "#2f8f5b", no: "#c63627", not_sure: "#8d8d92" }}
+              colors={workaroundColors}
             />
           </ChartCard>
           <ChartCard
@@ -298,7 +284,6 @@ function AnalyticsContent({
       <ChartCard
         title={t("activity.title")}
         description={t("activity.description")}
-        isEmpty={overview.recent_activity.length === 0}
       >
         <ActivityFeed items={overview.recent_activity} />
       </ChartCard>

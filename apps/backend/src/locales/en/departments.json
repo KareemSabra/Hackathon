@@ -1,8 +1,4 @@
 {
 	"Department_Not_Found_Message": "Department not found",
-	"Department_Deleted_Successfully_Message": "Department has been successfully deleted",
-	"Department_Already_Deactivated_Message": "Department is already deactivated",
-	"Department_Already_Activated_Message": "Department is already activated",
-	"Department_Deactivated_Successfully_Message": "Department has been successfully deactivated",
-	"Department_Activated_Successfully_Message": "Department has been successfully activated"
+	"Department_Deleted_Successfully_Message": "Department has been successfully deleted"
 }

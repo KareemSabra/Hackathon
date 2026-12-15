@@ -19,6 +19,13 @@ export type AuditChange = {
   to: AuditChangeValue
 }
 
+/** The changed record: its id, current name and the request to open (if any). */
+export type AuditRecord = {
+  id: string | null
+  label: string | null
+  request_id: string | null
+}
+
 /** `GET /logs` row. */
 export type AuditLog = {
   id: string
@@ -26,7 +33,9 @@ export type AuditLog = {
   reference_type: LocalizedEnum | null
   user: AuditActor | null
   action: LocalizedEnum | null
+  /** Name saved with the log (kept after the record is renamed or deleted). */
   subject: string | null
+  record: AuditRecord
   field: string | null
   created_at: string
   updated_at: string | null

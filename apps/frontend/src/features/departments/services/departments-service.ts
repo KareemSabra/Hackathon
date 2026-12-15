@@ -52,18 +52,6 @@ export const departmentsService = {
       token,
     }),
 
-  activate: (token: string, id: string) =>
-    apiRequest<MessageResponse>(`/departments/${id}/activate`, {
-      method: "POST",
-      token,
-    }),
-
-  deactivate: (token: string, id: string) =>
-    apiRequest<MessageResponse>(`/departments/${id}/deactivate`, {
-      method: "POST",
-      token,
-    }),
-
   /** Users that can be assigned as department head. */
   headCandidates: (token: string, search?: string, signal?: AbortSignal) =>
     apiRequest<HeadCandidatesResponse>(

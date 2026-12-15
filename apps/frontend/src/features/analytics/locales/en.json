@@ -2,7 +2,6 @@
   "title": "Analytics",
   "description": "Numbers and charts for your requests.",
   "rangeLabel": "Time range",
-  "refresh": "Refresh",
   "retry": "Retry",
   "empty": "No data for this period yet.",
   "scope": {
@@ -102,9 +101,13 @@
   },
   "activity": {
     "title": "Recent activity",
-    "description": "Latest status changes.",
+    "description": "Latest status changes on the requests you can see.",
     "untitled": "Untitled request",
-    "by": "by {name}"
+    "submitted": "<actor>{name}</actor> submitted a request",
+    "changed": "<actor>{name}</actor> updated a request",
+    "draft": "Draft",
+    "emptyTitle": "No activity yet",
+    "emptyDescription": "Status changes on your requests will show up here."
   },
   "organization": {
     "title": "Organization",
