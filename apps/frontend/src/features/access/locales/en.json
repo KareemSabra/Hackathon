@@ -48,7 +48,6 @@
     "searchPlaceholder": "Search by name or email…",
     "filterLevel": "Filter by access level",
     "allLevels": "All levels",
-    "refresh": "Refresh",
     "empty": "No users match your filters.",
     "change": "Change level",
     "columns": {

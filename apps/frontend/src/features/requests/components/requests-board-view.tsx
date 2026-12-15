@@ -1,9 +1,16 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Columns3Icon, SearchXIcon, TableIcon, XIcon } from "lucide-react"
+import {
+  Columns3Icon,
+  PlusIcon,
+  SearchXIcon,
+  TableIcon,
+  XIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -26,6 +33,7 @@ import { DraftsList } from "./drafts-list"
 import {
   errorAlertClassName,
   outlineButtonClassName,
+  primaryButtonClassName,
 } from "./radar-styles"
 import { RequestQuickView } from "./request-quick-view"
 import { RequestsTable } from "./requests-table"
@@ -53,27 +61,42 @@ export function RequestsBoardView({
         title={t("title")}
         description={<p>{t("description")}</p>}
         actions={
-        <Tabs
-          value={tab}
-          onValueChange={(value) =>
-            router.replace(value === "drafts" ? "/requests?tab=drafts" : "/requests")
-          }
-        >
-          <TabsList className="h-12 gap-1 rounded-xl border border-white/20 bg-white/10 p-1">
-            {[
-              { value: "board", label: t("tabBoard") },
-              { value: "drafts", label: t("tabDrafts") },
-            ].map((item) => (
-              <TabsTrigger
-                key={item.value}
-                value={item.value}
-                className="h-full rounded-lg px-4 text-sm font-bold text-white/80 hover:text-white data-active:bg-white data-active:text-(--radar-blue) data-active:shadow-sm dark:text-white/80 dark:hover:text-white dark:data-active:border-transparent dark:data-active:bg-white dark:data-active:text-(--radar-blue)"
-              >
-                {item.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+          <div className="flex flex-col items-stretch gap-2.5">
+            <Button
+              nativeButton={false}
+              render={<Link href="/requests/new" />}
+              className={cn(
+                primaryButtonClassName,
+                "h-9 gap-1.5 px-3.5 text-[13px] shadow-sm"
+              )}
+            >
+              <PlusIcon data-icon="inline-start" />
+              {t("newRequest")}
+            </Button>
+            <Tabs
+              value={tab}
+              onValueChange={(value) =>
+                router.replace(
+                  value === "drafts" ? "/requests?tab=drafts" : "/requests"
+                )
+              }
+            >
+              <TabsList className="h-11 gap-1 rounded-xl border border-white/20 bg-white/10 p-1">
+                {[
+                  { value: "board", label: t("tabBoard") },
+                  { value: "drafts", label: t("tabDrafts") },
+                ].map((item) => (
+                  <TabsTrigger
+                    key={item.value}
+                    value={item.value}
+                    className="h-full rounded-lg px-4 text-sm font-bold text-white/80 hover:text-white dark:text-white/80 dark:hover:text-white data-active:bg-white data-active:text-(--radar-blue) data-active:shadow-sm dark:data-active:border-transparent dark:data-active:bg-white dark:data-active:text-(--radar-blue)"
+                  >
+                    {item.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
         }
       />
 
@@ -123,7 +146,9 @@ function Board({
     column.items.some((item) => item.move_targets.length > 0)
   )
   // The backend only sends the columns the user can see, so fall back to the first one
-  const mobileStatus = columns.some((column) => column.status.id === pickedStatus)
+  const mobileStatus = columns.some(
+    (column) => column.status.id === pickedStatus
+  )
     ? pickedStatus
     : (columns[0]?.status.id ?? pickedStatus)
   // Without filters the status columns always show, each with its own empty state
@@ -150,7 +175,10 @@ function Board({
       ) : null}
 
       {error ? (
-        <div role="alert" className={cn(errorAlertClassName, "flex-col items-start")}>
+        <div
+          role="alert"
+          className={cn(errorAlertClassName, "flex-col items-start")}
+        >
           <p className="font-semibold">
             {t("loadError")} {errorMessage(error)}
           </p>
@@ -163,7 +191,11 @@ function Board({
           </Button>
         </div>
       ) : isLoading ? (
-        view === "table" ? <TableSkeleton /> : <BoardSkeleton />
+        view === "table" ? (
+          <TableSkeleton />
+        ) : (
+          <BoardSkeleton />
+        )
       ) : isFiltered && columns.every((column) => column.count === 0) ? (
         <NoResults
           onClear={() => {
@@ -210,7 +242,9 @@ function Board({
                     )}
                   />
                   {column.status.title}
-                  <span className="tabular-nums opacity-80">{column.count}</span>
+                  <span className="tabular-nums opacity-80">
+                    {column.count}
+                  </span>
                 </button>
               )
             })}
@@ -288,13 +322,13 @@ function NoResults({ onClear }: { onClear: () => void }) {
         {t("noResultsFiltered")}
       </p>
       <Button
-          variant="outline"
-          onClick={onClear}
-          className={cn(outlineButtonClassName, "mt-1 h-10 px-4 text-[13px]")}
-        >
-          <XIcon data-icon="inline-start" />
-          {tBoard("clearFilters")}
-        </Button>
+        variant="outline"
+        onClick={onClear}
+        className={cn(outlineButtonClassName, "mt-1 h-10 px-4 text-[13px]")}
+      >
+        <XIcon data-icon="inline-start" />
+        {tBoard("clearFilters")}
+      </Button>
     </div>
   )
 }

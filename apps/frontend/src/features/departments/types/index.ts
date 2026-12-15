@@ -34,6 +34,8 @@ export type DepartmentsListParams = {
   search?: string
   sort_by?: "name" | "created_at" | "updated_at"
   order_by?: SortDirection
+  /** Departments with / without at least one head. */
+  head?: "with" | "without"
 }
 
 export type DepartmentPayload = {

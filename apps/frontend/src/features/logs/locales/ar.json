@@ -47,7 +47,6 @@
     "noChanges": "لم يُسجَّل أي تغيير في الحقول.",
     "from": "من",
     "to": "إلى",
-    "summary": "{action} · {type}",
     "record": "السجل",
     "recordId": "معرّف السجل",
     "savedAs": "كان اسمه «{name}» عند إجراء هذا التغيير",
@@ -55,7 +54,13 @@
     "when": "الوقت",
     "logId": "معرّف سجل التدقيق",
     "changes": "{count, plural, =0 {التغييرات} one {تغيير واحد} two {تغييران} few {# تغييرات} many {# تغييرًا} other {# تغيير}}",
-    "openRequest": "فتح الطلب"
+    "openRequest": "فتح الطلب",
+    "close": "إغلاق",
+    "headline": "بواسطة {actor}، {when}",
+    "recordSection": "السجل",
+    "whoWhen": "من ومتى",
+    "changesTitle": "التغييرات",
+    "action": "الإجراء"
   },
   "fields": {
     "full_name": "الاسم الكامل",

@@ -12,6 +12,7 @@ import {
 } from "react-hook-form"
 import { AlertTriangleIcon } from "lucide-react"
 
+import { PageBanner } from "@/components/page-banner"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -55,7 +56,6 @@ import {
   errorAlertClassName,
   ghostButtonClassName,
   outlineButtonClassName,
-  pageTitleClassName,
   primaryButtonClassName,
 } from "./radar-styles"
 import { RequestField } from "./request-field"
@@ -306,7 +306,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
     <FormProvider {...methods}>
       <form
         noValidate
-        className="mx-auto flex w-full max-w-3xl flex-col gap-6"
+        className="flex w-full flex-col gap-6"
         onSubmit={handleSubmit(
           (values) => {
             setShowSummary(false)
@@ -316,21 +316,21 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
           () => setShowSummary(true)
         )}
       >
-        <header className="flex flex-col gap-2">
-          <h1 className={pageTitleClassName}>
-            {request
+        <PageBanner
+          title={
+            request
               ? request.is_draft
                 ? t("editDraftTitle")
                 : t("editTitle", { code: request.code ?? "" })
-              : t("newTitle")}
-          </h1>
-          <p className="text-[15px] leading-[1.55] text-muted-foreground">
-            {request ? t("editDescription") : t("newDescription")}
-          </p>
-          <p className="text-xs font-semibold text-muted-foreground">
-            {t("requiredHint")}
-          </p>
-        </header>
+              : t("newTitle")
+          }
+          description={
+            <div className="flex flex-col gap-1">
+              <p>{request ? t("editDescription") : t("newDescription")}</p>
+              <p className="text-xs font-semibold text-white/70">{t("requiredHint")}</p>
+            </div>
+          }
+        />
 
         {showSummary && Object.keys(formState.errors).length > 0 ? (
           <div role="alert" className={errorAlertClassName}>
@@ -338,6 +338,9 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
           </div>
         ) : null}
 
+        {/* Full width: the sections on the main side, a sticky summary with the actions beside them */}
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-6">
         <Section title={t("sectionGeneral")}>
           <FieldGroup>
             <Field>
@@ -366,17 +369,6 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
               />
             </Field>
 
-            <dl className="grid gap-4 rounded-xl border border-border bg-(--radar-footer) p-4 sm:grid-cols-3">
-              <RequestField label={t("requesterReadOnly")} empty="-">
-                {requester?.full_name}
-              </RequestField>
-              <RequestField label={t("departmentReadOnly")} empty="-">
-                {department?.name}
-              </RequestField>
-              <RequestField label={t("approvingHodReadOnly")} empty={t("noHod")}>
-                {hod?.full_name}
-              </RequestField>
-            </dl>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormSelect
@@ -454,7 +446,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
                   placeholder={t("expectedPlaceholder")}
                 />
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                 <FormSelect
                   name="issue_frequency"
                   label={tLabels("issueFrequency")}
@@ -560,7 +552,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
                         *
                       </span>
                     </FieldLabel>
-                    <div className="grid gap-2 sm:grid-cols-3">
+                    <div className="grid gap-2 sm:grid-cols-3 2xl:grid-cols-5">
                       {AFFECTED_DEPARTMENTS.map((department) => (
                         <label
                           key={department}
@@ -639,6 +631,23 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
           </Section>
         )}
 
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-6">
+          <Section title={t("sectionSummary")}>
+            <dl className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
+              <RequestField label={t("requesterReadOnly")} empty="-">
+                {requester?.full_name}
+              </RequestField>
+              <RequestField label={t("departmentReadOnly")} empty="-">
+                {department?.name}
+              </RequestField>
+              <RequestField label={t("approvingHodReadOnly")} empty={t("noHod")}>
+                {hod?.full_name}
+              </RequestField>
+            </dl>
+          </Section>
+
         {type === "defect" && impact === "critical" ? (
           <div
             role="status"
@@ -665,7 +674,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
           </p>
         ) : null}
 
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end xl:flex-col-reverse xl:items-stretch">
           <Button
             type="button"
             variant="ghost"
@@ -701,6 +710,8 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
                 ? t("submitting")
                 : t("submit")}
           </Button>
+        </div>
+        </aside>
         </div>
       </form>
     </FormProvider>

@@ -80,7 +80,7 @@ export default class DepartmentHeadsSeeder {
 				let [user] = await database.select().from(users).where(eq(users.email, devUser.email))
 
 				if (!user) {
-					;[user] = await database
+					[user] = await database
 						.insert(users)
 						.values({
 							fullName: devUser.fullName,
@@ -98,7 +98,7 @@ export default class DepartmentHeadsSeeder {
 					user.isTechHead !== devUser.isTechHead ||
 					user.isTech !== devUser.isTech
 				) {
-					;[user] = await database
+					[user] = await database
 						.update(users)
 						.set({
 							...(group.resetPassword

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
-import { Eye, Search } from "lucide-react"
+import { ChevronRight, Search } from "lucide-react"
 
 import { InlineAlert } from "@/components/inline-alert"
 import { PaginationBar } from "@/components/pagination-bar"
@@ -36,22 +36,11 @@ import {
 
 import { useLogsList } from "../hooks/use-logs-list"
 import { LOG_ACTIONS, LOG_REFERENCE_TYPES } from "../types"
-import { recordName, shortId } from "../utils"
+import { actionVariant, recordName, shortId } from "../utils"
 
 import { LogDetailsSheet } from "./log-details-sheet"
 
 const PER_PAGE = 10
-
-const ACTION_VARIANT = {
-  create: "secondary",
-  delete: "destructive",
-  deactivate: "destructive",
-  activate: "default",
-  update: "outline",
-  assign: "outline",
-  close: "outline",
-  reopen: "outline",
-} as const
 
 /**
  * Filter selects size to their longest option (instead of clipping it to the trigger width);
@@ -204,7 +193,7 @@ function LogsList({ scoped }: { scoped: boolean }) {
               <TableHead className="w-[24%]">{t("list.columns.actor")}</TableHead>
               <TableHead className="w-[13%]">{t("list.columns.action")}</TableHead>
               <TableHead>{t("list.columns.record")}</TableHead>
-              <TableHead className="w-14">
+              <TableHead className="w-36 text-end">
                 <span className="sr-only">{t("list.view")}</span>
               </TableHead>
             </TableRow>
@@ -224,11 +213,7 @@ function LogsList({ scoped }: { scoped: boolean }) {
               </TableRow>
             ) : (
               list.logs.map((log) => {
-                const actionId = log.action?.id
-                const variant =
-                  actionId && actionId in ACTION_VARIANT
-                    ? ACTION_VARIANT[actionId as keyof typeof ACTION_VARIANT]
-                    : "outline"
+                const variant = actionVariant(log.action?.id)
                 const name = recordName(log)
 
                 return (
@@ -287,18 +272,19 @@ function LogsList({ scoped }: { scoped: boolean }) {
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="text-end">
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
+                        variant="outline"
+                        size="sm"
                         onClick={(event) => {
                           event.stopPropagation()
                           setOpenId(log.id)
                         }}
-                        aria-label={t("list.view")}
                         title={t("list.view")}
+                        className="h-8 gap-1 rounded-lg border-[1.5px] border-(--radar-field-border) bg-(--radar-card) px-2.5 text-xs font-bold text-(--radar-heading) hover:bg-(--radar-chip) dark:bg-(--radar-card) dark:hover:bg-(--radar-chip)"
                       >
-                        <Eye />
+                        {t("list.view")}
+                        <ChevronRight data-icon="inline-end" className="rtl:rotate-180" />
                       </Button>
                     </TableCell>
                   </TableRow>

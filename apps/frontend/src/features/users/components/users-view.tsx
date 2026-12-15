@@ -41,7 +41,7 @@ import { useUsersList } from "../hooks/use-users-list"
 import type { User } from "../types"
 
 import { DeleteUserDialog } from "./delete-user-dialog"
-import { OptionSelect } from "./option-select"
+import { OptionSelect } from "@/components/option-select"
 import { UserFormDialog } from "./user-form-dialog"
 
 const PER_PAGE = 10

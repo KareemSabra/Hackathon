@@ -25,6 +25,8 @@ export default class DepartmentsValidator {
 			page: z.preprocess((val) => Number(val), z.number().int().positive()).optional(),
 			per_page: z.preprocess((val) => Number(val), z.number().int().positive().min(1)).optional(),
 			search: z.string().min(1).max(255).optional(),
+			/** `with`: departments that have at least one head, `without`: none. */
+			head: z.enum(['with', 'without']).optional(),
 		})
 	}
 

@@ -9,8 +9,10 @@ import {
   Plus,
   Search,
   Trash2,
+  X,
 } from "lucide-react"
 
+import { OptionSelect } from "@/components/option-select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -25,7 +27,7 @@ import { useAccess } from "@/features/access"
 import { useErrorMessage } from "@/hooks/use-error-message"
 
 import { useDepartmentsList } from "../hooks/use-departments-list"
-import type { Department } from "../types"
+import type { Department, DepartmentsListParams } from "../types"
 
 import { DeleteDepartmentDialog } from "./delete-department-dialog"
 import { DepartmentFormDialog } from "./department-form-dialog"
@@ -33,6 +35,7 @@ import { DepartmentRowEditor } from "./department-row-editor"
 import { InlineAlert } from "@/components/inline-alert"
 import { cn } from "@/lib/utils"
 import {
+  ghostButtonClassName,
   inputClassName,
   primaryButtonClassName,
   smallOutlineButtonClassName,
@@ -40,6 +43,16 @@ import {
 } from "@/lib/radar-styles"
 
 const PER_PAGE = 10
+
+type HeadFilter = "" | "with" | "without"
+type SortKey = "newest" | "oldest" | "name_asc" | "name_desc"
+
+const SORTS: Record<SortKey, Pick<DepartmentsListParams, "sort_by" | "order_by">> = {
+  newest: { sort_by: "created_at", order_by: "desc" },
+  oldest: { sort_by: "created_at", order_by: "asc" },
+  name_asc: { sort_by: "name", order_by: "asc" },
+  name_desc: { sort_by: "name", order_by: "desc" },
+}
 
 type Notice = { tone: "success" | "error"; message: string } | null
 
@@ -54,6 +67,8 @@ export function DepartmentsView() {
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(1)
+  const [head, setHead] = useState<HeadFilter>("")
+  const [sort, setSort] = useState<SortKey>("newest")
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -74,9 +89,18 @@ export function DepartmentsView() {
     page,
     per_page: PER_PAGE,
     search: search || undefined,
-    sort_by: "created_at",
-    order_by: "desc",
+    head: head || undefined,
+    ...SORTS[sort],
   })
+
+  const hasFilters = !!(searchInput || head || sort !== "newest")
+  const clearFilters = () => {
+    setSearchInput("")
+    setSearch("")
+    setHead("")
+    setSort("newest")
+    setPage(1)
+  }
 
   const formatDate = (value: string) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(value))
@@ -116,6 +140,48 @@ export function DepartmentsView() {
             className={cn(inputClassName, "ps-8")}
           />
         </div>
+
+        <OptionSelect
+          value={head}
+          onChange={(value) => {
+            setHead(value as HeadFilter)
+            setPage(1)
+          }}
+          options={[
+            { value: "with", label: t("filters.withHead"), hint: t("filters.withHeadHint") },
+            { value: "without", label: t("filters.withoutHead"), hint: t("filters.withoutHeadHint") },
+          ]}
+          emptyLabel={t("filters.allHeads")}
+          placeholder={t("filters.allHeads")}
+          aria-label={t("filters.headLabel")}
+          variant="filter"
+          className="w-full sm:w-auto sm:min-w-44 sm:max-w-64"
+        />
+
+        <OptionSelect
+          value={sort === "newest" ? "" : sort}
+          onChange={(value) => {
+            setSort((value || "newest") as SortKey)
+            setPage(1)
+          }}
+          options={[
+            { value: "oldest", label: t("filters.sort.oldest") },
+            { value: "name_asc", label: t("filters.sort.name_asc") },
+            { value: "name_desc", label: t("filters.sort.name_desc") },
+          ]}
+          emptyLabel={t("filters.sort.newest")}
+          placeholder={t("filters.sort.newest")}
+          aria-label={t("filters.sortLabel")}
+          variant="filter"
+          className="w-full sm:w-auto sm:min-w-40 sm:max-w-56"
+        />
+
+        {hasFilters ? (
+          <Button variant="ghost" className={ghostButtonClassName} onClick={clearFilters}>
+            <X data-icon="inline-start" />
+            {t("filters.clear")}
+          </Button>
+        ) : null}
 
         {canManage ? (
           <Button className={cn(primaryButtonClassName, "ms-auto")} onClick={openCreate}>
@@ -160,7 +226,7 @@ export function DepartmentsView() {
             ) : list.departments.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={canManage ? 4 : 3} className="py-10 text-center text-muted-foreground">
-                  {search ? t("list.noResults") : t("list.empty")}
+                  {search || head ? t("list.noResults") : t("list.empty")}
                 </TableCell>
               </TableRow>
             ) : (

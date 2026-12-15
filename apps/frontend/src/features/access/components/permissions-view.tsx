@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
-import { Lock, RefreshCw, Search, ShieldCheck, User, UsersRound } from "lucide-react"
+import { Lock, Search, ShieldCheck, User, UsersRound } from "lucide-react"
 
 import { InlineAlert } from "@/components/inline-alert"
 import { PaginationBar } from "@/components/pagination-bar"
@@ -25,7 +25,6 @@ import {
 } from "@/components/ui/table"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import {
-  iconButtonClassName,
   inputClassName,
   outlineButtonClassName,
   sectionTitleClassName,
@@ -237,16 +236,6 @@ function PermissionsManager({
             </SelectContent>
           </Select>
 
-          <Button
-            variant="outline"
-            size="icon"
-            className={iconButtonClassName}
-            onClick={refreshAll}
-            aria-label={t("users.refresh")}
-            disabled={list.isLoading}
-          >
-            <RefreshCw className={list.isLoading ? "animate-spin" : undefined} />
-          </Button>
         </div>
 
         {list.error ? <InlineAlert>{errorMessage(list.error)}</InlineAlert> : null}

@@ -52,5 +52,21 @@
   "validation": {
     "nameRequired": "أدخل اسم القسم.",
     "nameTooLong": "يجب ألا يزيد الاسم عن {max} حرفًا."
+  },
+  "filters": {
+    "headLabel": "التصفية حسب رئيس القسم",
+    "allHeads": "كل الأقسام",
+    "withHead": "لها رئيس",
+    "withHeadHint": "تم تعيين رئيس قسم واحد على الأقل",
+    "withoutHead": "بدون رئيس",
+    "withoutHeadHint": "لم يتم تعيين رئيس قسم بعد",
+    "sortLabel": "الترتيب",
+    "sort": {
+      "newest": "الأحدث أولاً",
+      "oldest": "الأقدم أولاً",
+      "name_asc": "الاسم أ–ي",
+      "name_desc": "الاسم ي–أ"
+    },
+    "clear": "مسح الفلاتر"
   }
 }

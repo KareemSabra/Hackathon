@@ -47,7 +47,6 @@
     "noChanges": "No field changes were recorded.",
     "from": "From",
     "to": "To",
-    "summary": "{action} · {type}",
     "record": "Record",
     "recordId": "Record id",
     "savedAs": "Named “{name}” when this change was made",
@@ -55,7 +54,13 @@
     "when": "When",
     "logId": "Log id",
     "changes": "{count, plural, =0 {Changes} one {# change} other {# changes}}",
-    "openRequest": "Open request"
+    "openRequest": "Open request",
+    "close": "Close",
+    "headline": "By {actor}, {when}",
+    "recordSection": "Record",
+    "whoWhen": "Who and when",
+    "changesTitle": "Changes",
+    "action": "Action"
   },
   "fields": {
     "full_name": "Full name",

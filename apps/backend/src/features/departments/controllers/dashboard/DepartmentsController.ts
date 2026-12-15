@@ -1,3 +1,5 @@
+import { and, eq, exists, isNull, not } from 'drizzle-orm'
+
 import DepartmentsPolicy from '../../policies/DepartmentsPolicy'
 import Departments from '../../repositories/Departments'
 import { departments } from '../../schemas/departments'
@@ -6,16 +8,32 @@ import type { Department } from '../../types/Department'
 import DepartmentsValidator from '../../validators/dashboard/DepartmentsValidator'
 
 import { appConfig } from '@/config/appConfig'
+import database from '@/core/database'
 import { OrderBy } from '@/core/database/enums/OrderBy'
 import type { PaginatedResults } from '@/core/drizzle/types/PaginatedResults'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
 import { LogAction } from '@/enums/Action'
 import AccessService from '@/features/access/services/AccessService'
+import { departmentHeads } from '@/features/departmentHeads/schemas/departmentHeads'
 import DepartmentHeadsService from '@/features/departmentHeads/services/DepartmentHeadsService'
 import { LogReferenceType } from '@/features/logs/enums/LogReferenceType'
 import LogService from '@/features/logs/services/LogService'
 
 export default class DepartmentsController {
+	/** Departments with / without at least one (not deleted) head. */
+	private static headFilter(head: 'with' | 'without' | undefined) {
+		if (!head) return
+
+		const hasHead = exists(
+			database
+				.select({ id: departmentHeads.id })
+				.from(departmentHeads)
+				.where(and(eq(departmentHeads.departmentId, departments.id), isNull(departmentHeads.deletedAt)))
+		)
+
+		return head === 'with' ? hasHead : not(hasHead)
+	}
+
 	// ----------------------------------------------------------------------------------------------------
 	// MARK: List Departments (public, used by the portal sign up form)
 	// ----------------------------------------------------------------------------------------------------
@@ -40,12 +58,14 @@ export default class DepartmentsController {
 
 		const fetchedDepartments: PaginatedResults<Department> = await Departments.paginateAll({
 			// Super admins see every department, heads the ones they head plus their own, users their own.
-			filters: [AccessService.departmentsScope(access)],
+			filters: [AccessService.departmentsScope(access), DepartmentsController.headFilter(query.head)],
 			orderBy: [
 				{
 					column: query.sort_by ?? appConfig.database.sortBy,
 					direction: query.order_by ?? appConfig.database.orderBy,
 				},
+				// Tie-breaker: many departments share a created_at, so without it an update reshuffles them
+				{ column: 'id', direction: OrderBy.Asc },
 			],
 			search: { columns: [{ column: departments.name }], value: query.search },
 			page: query.page,
