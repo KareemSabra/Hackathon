@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 
+import { SlaOverview } from "@/features/analytics"
 import { ModulePage } from "@/features/dashboard"
 import { SlaSettingsView } from "@/features/sla"
 
@@ -15,7 +16,7 @@ export default async function SlaPage() {
 
   return (
     <ModulePage title={t("title")} description={t("description")}>
-      <SlaSettingsView />
+      <SlaSettingsView overview={<SlaOverview />} />
     </ModulePage>
   )
 }

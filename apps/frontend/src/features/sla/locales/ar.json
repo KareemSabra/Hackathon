@@ -27,8 +27,12 @@
     "ended": "انتهى {date}",
     "barLabel": "{stage}: تم استهلاك {time} من {target}"
   },
+  "page": {
+    "departmentHeadScope": "أوقات الاستجابة لطلبات الأقسام التي ترأسها. للعرض فقط."
+  },
   "settings": {
     "tabs": {
+      "overview": "نظرة عامة",
       "targets": "الأهداف",
       "hours": "ساعات العمل",
       "holidays": "الإجازات"

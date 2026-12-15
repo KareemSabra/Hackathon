@@ -4,6 +4,7 @@ import { z } from 'zod/v4'
 import { SlaStage } from '../../enums/SlaStage'
 
 import type { ValidatorContext } from '@/core/validator/types/ValidatorContext'
+import { analyticsRanges } from '@/features/analytics/constants/analyticsRanges'
 import { BusinessImpact } from '@/features/requests/enums/BusinessImpact'
 
 const time = /^([01]\d|2[0-3]):([0-5]\d)$/
@@ -18,6 +19,12 @@ const translate = (context: ValidatorContext, key: string) => context.i18n.t(`sl
 
 export default class SlaValidator {
 	constructor(protected context: ValidatorContext) {}
+
+	overview() {
+		return z.object({
+			range: z.enum(Object.keys(analyticsRanges) as [keyof typeof analyticsRanges]).optional(),
+		})
+	}
 
 	updateSettings() {
 		const t = translate.bind(null, this.context)

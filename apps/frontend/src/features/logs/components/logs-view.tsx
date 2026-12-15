@@ -24,6 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { AccessRestricted, useAccess } from "@/features/access"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { cn } from "@/lib/utils"
 import {
@@ -62,7 +63,26 @@ const filterPopupClassName = cn(
   "w-auto min-w-(--anchor-width) max-w-[min(20rem,var(--available-width))] [&_[data-slot=select-item]>span]:whitespace-normal"
 )
 
+/** Super admins see every entry, department heads those about their departments, users none. */
 export function LogsView() {
+  const tAccess = useTranslations("access")
+  const { level, isLoading } = useAccess()
+
+  if (isLoading) {
+    return <p className="text-sm text-muted-foreground">{tAccess("loading")}</p>
+  }
+
+  if (level !== "super_admin" && level !== "department_head") {
+    return <AccessRestricted />
+  }
+
+  return <LogsList scoped={level === "department_head"} />
+}
+
+/** Roles and their permissions are not part of any department, so department heads never see them. */
+const SUPER_ADMIN_ONLY_TYPES = ["role", "role_permission"]
+
+function LogsList({ scoped }: { scoped: boolean }) {
   const t = useTranslations("logs")
   const format = useFormatter()
   const errorMessage = useErrorMessage()
@@ -101,11 +121,17 @@ export function LogsView() {
   ]
   const typeItems = [
     { value: "all", label: t("list.allTypes") },
-    ...LOG_REFERENCE_TYPES.map((item) => ({ value: item, label: t(`types.${item}`) })),
+    ...LOG_REFERENCE_TYPES.filter(
+      (item) => !scoped || !SUPER_ADMIN_ONLY_TYPES.includes(item)
+    ).map((item) => ({ value: item, label: t(`types.${item}`) })),
   ]
 
   return (
     <div className="flex flex-col gap-4">
+      {scoped ? (
+        <p className="text-sm text-muted-foreground">{t("list.departmentHeadScope")}</p>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1 sm:max-w-md">
           <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />

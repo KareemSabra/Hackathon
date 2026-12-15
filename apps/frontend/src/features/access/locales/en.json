@@ -4,11 +4,11 @@
   "levels": {
     "super_admin": {
       "name": "Super admin",
-      "description": "Sees and edits everything: all users, departments and requests."
+      "description": "Sees and edits everything: all users, departments, requests, SLA settings and audit logs."
     },
     "department_head": {
       "name": "Department head",
-      "description": "Sees the users, requests and data of the departments they head. View only."
+      "description": "Sees the users, requests, SLA overview and audit logs of the departments they head. View only."
     },
     "user": {
       "name": "User",
@@ -18,6 +18,30 @@
   "forbidden": {
     "title": "Super admins only",
     "description": "Only super admins can view and change access levels."
+  },
+  "noAccess": {
+    "title": "No access",
+    "description": "Only super admins and department heads can open this page."
+  },
+  "matrix": {
+    "title": "What each level can see",
+    "description": "Department heads only ever see the data of the departments they head.",
+    "feature": "Area",
+    "features": {
+      "users": "Users",
+      "departments": "Departments",
+      "requests": "Requests",
+      "slaOverview": "Response times (SLA) overview",
+      "slaSettings": "SLA targets, hours and holidays",
+      "auditLogs": "Audit logs"
+    },
+    "values": {
+      "manage": "See and edit all",
+      "all": "See all",
+      "departments": "Their departments only",
+      "own": "Their own only",
+      "none": "No access"
+    }
   },
   "users": {
     "title": "Users and access levels",

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, notInArray, or, type SQL, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, notInArray, or, type SQL, type SQLWrapper, sql } from 'drizzle-orm'
 
 import { AccessLevel } from '../enums/AccessLevel'
 import type { AccessContext } from '../types/AccessContext'
@@ -10,6 +10,10 @@ import ForbiddenException from '@/core/exceptions/classes/ForbiddenException'
 import type I18N from '@/core/i18n'
 import { departmentHeads } from '@/features/departmentHeads/schemas/departmentHeads'
 import { departments } from '@/features/departments/schemas/departments'
+import { LogReferenceType } from '@/features/logs/enums/LogReferenceType'
+import { logs } from '@/features/logs/schemas/logs'
+import { requestComments } from '@/features/requestComments/schemas/requestComments'
+import { requests } from '@/features/requests/schemas/requests'
 import { roles } from '@/features/roles/schemas/roles'
 import { users } from '@/features/users/schemas/users'
 import type { User } from '@/features/users/types/User'
@@ -114,6 +118,50 @@ export default class AccessService {
 		if (access.user.departmentId) ids.add(access.user.departmentId)
 
 		return ids.size > 0 ? inArray(departments.id, [...ids]) : nothing
+	}
+
+	/**
+	 * Audit log entries visible to `access`: all (super admin), those about the headed departments (head), none (user).
+	 * "About a department" means the department itself, its members and its requests (with their comments).
+	 */
+	static logsScope(access: AccessContext): SQL | undefined {
+		switch (access.level) {
+			case AccessLevel.SuperAdmin: {
+				return undefined
+			}
+			case AccessLevel.DepartmentHead: {
+				const departmentIds = access.headedDepartmentIds
+
+				if (departmentIds.length === 0) return nothing
+
+				const of = (type: LogReferenceType, ids: string[] | SQLWrapper) =>
+					and(eq(logs.referenceType, type), inArray(logs.referenceId, ids as never))
+
+				const departmentRequests = database
+					.select({ id: requests.id })
+					.from(requests)
+					.where(inArray(requests.departmentId, departmentIds))
+
+				return or(
+					of(LogReferenceType.Department, departmentIds),
+					of(
+						LogReferenceType.User,
+						database.select({ id: users.id }).from(users).where(inArray(users.departmentId, departmentIds))
+					),
+					of(LogReferenceType.Request, departmentRequests),
+					of(
+						LogReferenceType.RequestComment,
+						database
+							.select({ id: requestComments.id })
+							.from(requestComments)
+							.where(inArray(requestComments.requestId, departmentRequests))
+					)
+				)
+			}
+			default: {
+				return nothing
+			}
+		}
 	}
 
 	/** Filters users by access level (used by the users list `access_level` filter). */

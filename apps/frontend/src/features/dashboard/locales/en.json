@@ -31,11 +31,11 @@
   },
   "logs": {
     "title": "Audit logs",
-    "description": "See who created, updated, or deleted records."
+    "description": "See who created, updated, or deleted records. Department heads see the entries about their departments."
   },
   "newRequest": "New request",
   "sla": {
     "title": "Response times (SLA)",
-    "description": "Set how fast each stage must respond, the working hours that count and the holidays."
+    "description": "How requests perform against their response times. Super admins also set the targets, working hours and holidays."
   }
 }

@@ -55,9 +55,16 @@ const NAV_ITEMS: NavItem[] = [
     href: "/dashboard/sla",
     label: "sla",
     icon: Timer,
-    levels: ["super_admin"],
+    // Super admins manage the SLA; department heads view their departments' response times.
+    levels: ["super_admin", "department_head"],
   },
-  { href: "/dashboard/logs", label: "logs", icon: ScrollText },
+  {
+    href: "/dashboard/logs",
+    label: "logs",
+    icon: ScrollText,
+    // Super admins see every entry, department heads those about their departments.
+    levels: ["super_admin", "department_head"],
+  },
 ]
 
 function initials(name: string) {

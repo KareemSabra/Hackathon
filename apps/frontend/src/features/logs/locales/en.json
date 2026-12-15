@@ -5,6 +5,7 @@
     "filterType": "Filter by record type",
     "allActions": "All actions",
     "allTypes": "All record types",
+    "departmentHeadScope": "Entries about the departments you head: their requests, comments, members and the departments themselves.",
     "retry": "Try again",
     "loading": "Loading audit logs…",
     "empty": "No audit logs yet.",

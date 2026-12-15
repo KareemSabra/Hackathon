@@ -50,6 +50,20 @@ const LEVEL_ICONS = {
 
 const ALL = "all"
 
+type MatrixValue = "manage" | "all" | "departments" | "own" | "none"
+
+/** What each access level may see per area; mirrors the scoping done by the API (`AccessService`). */
+const ACCESS_MATRIX: ({
+  feature: "users" | "departments" | "requests" | "slaOverview" | "slaSettings" | "auditLogs"
+} & Record<AccessLevel, MatrixValue>)[] = [
+  { feature: "users", super_admin: "manage", department_head: "departments", user: "own" },
+  { feature: "departments", super_admin: "manage", department_head: "departments", user: "own" },
+  { feature: "requests", super_admin: "manage", department_head: "departments", user: "own" },
+  { feature: "slaOverview", super_admin: "all", department_head: "departments", user: "none" },
+  { feature: "slaSettings", super_admin: "manage", department_head: "none", user: "none" },
+  { feature: "auditLogs", super_admin: "all", department_head: "departments", user: "none" },
+]
+
 /** Super admins see who is at each access level and change it. */
 export function PermissionsView() {
   const t = useTranslations("access")
@@ -138,6 +152,39 @@ function PermissionsManager({
             </div>
           )
         })}
+      </section>
+
+      {/* What each level can see */}
+      <section className="flex flex-col gap-3">
+        <h2 className={sectionTitleClassName}>{t("matrix.title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("matrix.description")}</p>
+        <div className={cn("overflow-x-auto", surfaceClassName)}>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("matrix.feature")}</TableHead>
+                {ACCESS_LEVELS.map((option) => (
+                  <TableHead key={option}>{t(`levels.${option}.name`)}</TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {ACCESS_MATRIX.map((row) => (
+                <TableRow key={row.feature}>
+                  <TableCell className="font-medium">{t(`matrix.features.${row.feature}`)}</TableCell>
+                  {ACCESS_LEVELS.map((option) => (
+                    <TableCell
+                      key={option}
+                      className={cn(row[option] === "none" && "text-muted-foreground")}
+                    >
+                      {t(`matrix.values.${row[option]}`)}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </section>
 
       {notice ? <InlineAlert tone="success">{notice}</InlineAlert> : null}

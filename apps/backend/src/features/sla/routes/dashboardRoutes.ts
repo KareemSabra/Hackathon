@@ -3,6 +3,7 @@ import { Elysia } from 'elysia'
 import SlaController from '../controllers/dashboard/SlaController'
 
 export const slaRoutes = new Elysia({ prefix: '/sla' })
+	.get('/overview', SlaController.overview)
 	.get('/settings', SlaController.settings)
 	.put('/settings', SlaController.updateSettings)
 	.get('/holidays', SlaController.holidays)

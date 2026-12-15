@@ -1,12 +1,12 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { useTranslations } from "next-intl"
-import { Lock } from "lucide-react"
 
 import { InlineAlert } from "@/components/inline-alert"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useAccess } from "@/features/access"
+import { AccessRestricted, useAccess } from "@/features/access"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { surfaceClassName } from "@/lib/radar-styles"
 import { cn } from "@/lib/utils"
@@ -17,29 +17,37 @@ import { SlaHolidaysEditor } from "./sla-holidays-editor"
 import { SlaHoursEditor } from "./sla-hours-editor"
 import { SlaTargetsEditor } from "./sla-targets-editor"
 
-/** Response time targets, working hours and holidays. Full access roles only. */
-export function SlaSettingsView() {
+/**
+ * The SLA page. Super admins see the overview and manage targets, working hours and holidays;
+ * department heads only get the (read-only) overview of their departments; users get nothing.
+ * `overview` is rendered as the first tab and only mounted for users who may see it.
+ */
+export function SlaSettingsView({ overview }: { overview: ReactNode }) {
   const tAccess = useTranslations("access")
-  const { isSuperAdmin, isLoading } = useAccess()
+  const t = useTranslations("sla.page")
+  const { isSuperAdmin, level, isLoading } = useAccess()
 
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">{tAccess("loading")}</p>
   }
 
-  if (!isSuperAdmin) {
+  if (isSuperAdmin) {
+    return <SlaManager overview={overview} />
+  }
+
+  if (level === "department_head") {
     return (
-      <div className={cn("flex flex-col items-center gap-3 p-10 text-center", surfaceClassName)}>
-        <Lock className="size-8 text-muted-foreground" aria-hidden />
-        <p className="font-semibold">{tAccess("forbidden.title")}</p>
-        <p className="text-sm text-muted-foreground">{tAccess("forbidden.description")}</p>
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-muted-foreground">{t("departmentHeadScope")}</p>
+        {overview}
       </div>
     )
   }
 
-  return <SlaManager />
+  return <AccessRestricted />
 }
 
-function SlaManager() {
+function SlaManager({ overview }: { overview: ReactNode }) {
   const t = useTranslations("sla.settings")
   const errorMessage = useErrorMessage()
   const { settings, holidays, targets } = useSlaConfig()
@@ -78,8 +86,11 @@ function SlaManager() {
   const dayMinutes = endHours * 60 + endMinutes - (startHours * 60 + startMinutes)
 
   return (
-    <Tabs defaultValue="targets" className={cn("gap-4 p-5", surfaceClassName)}>
+    <Tabs defaultValue="overview" className={cn("gap-4 p-5", surfaceClassName)}>
       <TabsList className="h-auto flex-wrap">
+        <TabsTrigger value="overview" className="px-3 py-2">
+          {t("tabs.overview")}
+        </TabsTrigger>
         <TabsTrigger value="targets" className="px-3 py-2">
           {t("tabs.targets")}
         </TabsTrigger>
@@ -91,6 +102,7 @@ function SlaManager() {
         </TabsTrigger>
       </TabsList>
 
+      <TabsContent value="overview">{overview}</TabsContent>
       <TabsContent value="targets">
         <SlaTargetsEditor
           targets={targets.data!}

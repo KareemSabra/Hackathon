@@ -78,6 +78,24 @@ export default class AnalyticsService {
 	}
 
 	// ----------------------------------------------------------------------------------------------------
+	// MARK: SLA overview (the response times block alone, for the SLA page)
+	// ----------------------------------------------------------------------------------------------------
+	static async slaOverview(access: RequestAccess, range: AnalyticsRange, t: Translate) {
+		const { days, bucket } = analyticsRanges[range]
+		const since = days ? new Date(Date.now() - days * DAY) : null
+
+		const overview = await SlaAnalyticsService.overview(
+			access,
+			RequestsService.visibilityFilter(access),
+			since,
+			(column) => this.bucketExpression(column, bucket),
+			t
+		)
+
+		return overview.sla
+	}
+
+	// ----------------------------------------------------------------------------------------------------
 	// MARK: Overview
 	// ----------------------------------------------------------------------------------------------------
 	static async overview(access: RequestAccess, range: AnalyticsRange, t: Translate) {

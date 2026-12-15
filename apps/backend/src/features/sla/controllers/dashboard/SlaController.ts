@@ -10,13 +10,39 @@ import SlaValidator, { timeToMinutes } from '../../validators/dashboard/SlaValid
 
 import database from '@/core/database'
 import BadRequestException from '@/core/exceptions/classes/BadRequestException'
+import ForbiddenException from '@/core/exceptions/classes/ForbiddenException'
 import ResourceNotFoundException from '@/core/exceptions/classes/ResourceNotFoundException'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
+import { AccessLevel } from '@/features/access/enums/AccessLevel'
 import AccessService from '@/features/access/services/AccessService'
+import { defaultAnalyticsRange } from '@/features/analytics/constants/analyticsRanges'
+import AnalyticsService from '@/features/analytics/services/AnalyticsService'
 import { BusinessImpact } from '@/features/requests/enums/BusinessImpact'
 
-/** Every endpoint here is for full access roles (Super Admin) only. */
+/**
+ * The configuration endpoints (settings, holidays, targets) are for full access roles (Super Admin) only.
+ * The overview is also open to department heads, scoped to their departments.
+ */
 export default class SlaController {
+	// ----------------------------------------------------------------------------------------------------
+	// MARK: Overview (response times for the requests the user may see)
+	// ----------------------------------------------------------------------------------------------------
+	public static async overview({ response, validator, authUser, i18n }: HTTPContext) {
+		const access = await AccessService.resolve(authUser)
+
+		if (access.level === AccessLevel.User) {
+			throw new ForbiddenException({
+				message: i18n.t('exceptions.Forbidden_Exception_Message'),
+				error: 'ERROR_ACCESS_FORBIDDEN',
+			})
+		}
+
+		const query = await validator.validateQuery(SlaValidator, 'overview')
+		const data = await AnalyticsService.slaOverview(access, query.range ?? defaultAnalyticsRange, (key) => i18n.t(key))
+
+		return response.ok({ data })
+	}
+
 	// ----------------------------------------------------------------------------------------------------
 	// MARK: Settings (working hours, time zone, at-risk threshold)
 	// ----------------------------------------------------------------------------------------------------

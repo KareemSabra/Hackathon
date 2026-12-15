@@ -11,13 +11,15 @@ import LogsValidator from '../../validators/dashboard/LogsValidator'
 import { appConfig } from '@/config/appConfig'
 import type { PaginatedResults } from '@/core/drizzle/types/PaginatedResults'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
+import AccessService from '@/features/access/services/AccessService'
 
 export default class LogsController {
 	// ----------------------------------------------------------------------------------------------------
 	// MARK: List Logs
 	// ----------------------------------------------------------------------------------------------------
-	public static async index({ response, validator, serializer, bouncer }: HTTPContext) {
+	public static async index({ response, validator, serializer, bouncer, authUser }: HTTPContext) {
 		await bouncer.authorize(LogsPolicy, 'canList')
+		const access = await AccessService.resolve(authUser)
 		const query = await validator.validateQuery(LogsValidator, 'list')
 		const userId = query.user_id
 		const referenceId = query.reference_id
@@ -26,6 +28,7 @@ export default class LogsController {
 
 		const fetchedLogs: PaginatedResults<Log> = await Logs.paginateAll({
 			filters: [
+				AccessService.logsScope(access),
 				referenceId ? eq(logs.referenceId, referenceId) : undefined,
 				referenceType ? eq(logs.referenceType, referenceType) : undefined,
 				userId ? eq(logs.userId, userId) : undefined,
@@ -52,11 +55,14 @@ export default class LogsController {
 	// ----------------------------------------------------------------------------------------------------
 	// MARK: Show Logs
 	// ----------------------------------------------------------------------------------------------------
-	public static async show({ response, validator, serializer, i18n, bouncer }: HTTPContext) {
+	public static async show({ response, validator, serializer, i18n, bouncer, authUser }: HTTPContext) {
 		await bouncer.authorize(LogsPolicy, 'canShow')
+		const access = await AccessService.resolve(authUser)
 		const params = await validator.validateParam(LogsValidator, 'show')
 
+		// A log outside the user's scope is reported as not found, so ids cannot be probed
 		const log: Log = await Logs.findOrFail(params.id, {
+			filters: [AccessService.logsScope(access)],
 			message: i18n.t('logs.Log_Not_Found_Message'),
 			preload: {
 				user: {

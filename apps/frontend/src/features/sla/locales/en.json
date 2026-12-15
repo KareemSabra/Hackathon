@@ -27,8 +27,12 @@
     "ended": "Finished {date}",
     "barLabel": "{stage}: {time} used of {target}"
   },
+  "page": {
+    "departmentHeadScope": "Response times of the requests in the departments you head. View only."
+  },
   "settings": {
     "tabs": {
+      "overview": "Overview",
       "targets": "Targets",
       "hours": "Working hours",
       "holidays": "Holidays"
