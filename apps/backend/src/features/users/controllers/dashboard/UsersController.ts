@@ -9,12 +9,14 @@ import UsersValidator from '../../validators/dashboard/UsersValidator'
 
 import { appConfig } from '@/config/appConfig'
 import type { PaginatedResults } from '@/core/drizzle/types/PaginatedResults'
+import BadRequestException from '@/core/exceptions/classes/BadRequestException'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
 import { LogAction } from '@/enums/Action'
 import { AttachmentReferenceType } from '@/features/attachments/enums/AttachmentReferenceType'
 import Attachments from '@/features/attachments/repositories/Attachments'
 import { LogReferenceType } from '@/features/logs/enums/LogReferenceType'
 import LogService from '@/features/logs/services/LogService'
+import Roles from '@/features/roles/repositories/Roles'
 import { roles } from '@/features/roles/schemas/roles'
 
 export default class UsersController {
@@ -76,22 +78,22 @@ export default class UsersController {
 	// ------------------------------------------------------------
 	// MARK: Create User
 	// ------------------------------------------------------------
-	public static async create({ response, validator, serializer, authUser, bouncer }: HTTPContext) {
+	public static async create({ response, validator, serializer, authUser, bouncer, i18n }: HTTPContext) {
 		await bouncer.authorize(UsersPolicy, 'canCreate')
 
 		const body = await validator.validateBody(UsersValidator, 'create')
 
 		const hashedPassword = await Bun.password.hash(body.password)
+		const roleId = await UsersController.resolveRoleId(body.is_super_admin ?? false, i18n)
 
 		const user = await Users.create({
 			fullName: body.full_name,
 			email: body.email,
-			username: body.username,
 			phone: body.phone,
 			password: hashedPassword,
 			isActive: body.is_active,
-			roleId: body.role_id,
-			jobTitle: body.job_title,
+			roleId,
+			departmentId: body.department_id,
 			gender: body.gender,
 		})
 
@@ -116,7 +118,7 @@ export default class UsersController {
 	// ------------------------------------------------------------
 	// MARK: Update User
 	// ------------------------------------------------------------
-	public static async update({ response, validator, serializer, authUser, bouncer }: HTTPContext) {
+	public static async update({ response, validator, serializer, authUser, bouncer, i18n }: HTTPContext) {
 		await bouncer.authorize(UsersPolicy, 'canUpdate')
 
 		const params = await validator.validateParam(UsersValidator, 'show')
@@ -126,14 +128,23 @@ export default class UsersController {
 
 		const oldUser = await Users.findOrFail(params.id)
 
+		// Admins cannot remove their own full access and lock themselves out.
+		if (body.is_super_admin === false && params.id === (await authUser.userId)) {
+			return response.badRequest({ message: i18n.t('users.You_Cannot_Remove_Your_Own_Admin_Access_Message') })
+		}
+
+		const roleId =
+			body.is_super_admin === undefined
+				? undefined
+				: await UsersController.resolveRoleId(body.is_super_admin, i18n)
+
 		const user = await Users.update(params.id, {
 			fullName: body.full_name,
 			email: body.email,
-			username: body.username,
 			phone: body.phone,
 			password: hashedPassword,
-			roleId: body.role_id,
-			jobTitle: body.job_title,
+			roleId,
+			departmentId: body.department_id,
 			gender: body.gender,
 		})
 
@@ -237,5 +248,24 @@ export default class UsersController {
 		})
 
 		return response.ok({ message: i18n.t('users.User_Activated_Successfully_Message') })
+	}
+
+	// ------------------------------------------------------------
+	// MARK: Helpers
+	// ------------------------------------------------------------
+	/** The full-access (super admin) role for super admins, `null` (no role) for everyone else. */
+	private static async resolveRoleId(isSuperAdmin: boolean, i18n: HTTPContext['i18n']): Promise<string | null> {
+		if (!isSuperAdmin) return null
+
+		const superAdminRole = await Roles.findFirst({
+			filters: [eq(roles.hasFullAccess, true), eq(roles.isActive, true)],
+			withBasePreload: false,
+		})
+
+		if (!superAdminRole) {
+			throw new BadRequestException({ message: i18n.t('users.Super_Admin_Role_Not_Found_Message'), error: undefined })
+		}
+
+		return superAdminRole.id
 	}
 }

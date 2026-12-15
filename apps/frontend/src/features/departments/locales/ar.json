@@ -1,0 +1,68 @@
+{
+  "list": {
+    "searchPlaceholder": "ابحث في الأقسام…",
+    "filterLabel": "التصفية حسب الحالة",
+    "filterAll": "كل الحالات",
+    "filterActive": "مفعّل",
+    "filterInactive": "معطّل",
+    "refresh": "تحديث",
+    "create": "قسم جديد",
+    "retry": "إعادة المحاولة",
+    "loading": "جارٍ تحميل الأقسام…",
+    "empty": "لا توجد أقسام بعد. أنشئ القسم الأول.",
+    "noResults": "لا توجد أقسام تطابق عوامل التصفية.",
+    "noHead": "بدون رئيس",
+    "pageInfo": "صفحة {page} من {lastPage} · {total} قسم",
+    "previous": "السابق",
+    "next": "التالي",
+    "columns": {
+      "name": "الاسم",
+      "head": "رئيس القسم",
+      "status": "الحالة",
+      "createdAt": "تاريخ الإنشاء",
+      "actions": "الإجراءات"
+    }
+  },
+  "status": {
+    "active": "مفعّل",
+    "inactive": "معطّل"
+  },
+  "actions": {
+    "edit": "تعديل",
+    "activate": "تفعيل",
+    "deactivate": "تعطيل",
+    "delete": "حذف"
+  },
+  "notices": {
+    "created": "تم إنشاء القسم بنجاح.",
+    "updated": "تم تحديث القسم بنجاح."
+  },
+  "form": {
+    "createTitle": "قسم جديد",
+    "createDescription": "أضف قسمًا وحدد رئيسه إن أردت.",
+    "editTitle": "تعديل القسم",
+    "editDescription": "حدّث بيانات القسم.",
+    "nameLabel": "الاسم",
+    "namePlaceholder": "مثال: الهندسة",
+    "headLabel": "رئيس القسم",
+    "headLoading": "جارٍ تحميل المستخدمين…",
+    "headLoadError": "تعذّر تحميل قائمة المستخدمين.",
+    "noHead": "بدون رئيس",
+    "activeLabel": "مفعّل",
+    "cancel": "إلغاء",
+    "create": "إنشاء",
+    "save": "حفظ التغييرات",
+    "saving": "جارٍ الحفظ…"
+  },
+  "delete": {
+    "title": "حذف القسم؟",
+    "description": "سيتم حذف \"{name}\". لا يمكن التراجع عن هذا الإجراء.",
+    "cancel": "إلغاء",
+    "confirm": "حذف",
+    "deleting": "جارٍ الحذف…"
+  },
+  "validation": {
+    "nameRequired": "أدخل اسم القسم.",
+    "nameTooLong": "يجب ألا يزيد الاسم عن {max} حرفًا."
+  }
+}

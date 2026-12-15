@@ -1,0 +1,68 @@
+{
+  "list": {
+    "searchPlaceholder": "Search departments…",
+    "filterLabel": "Filter by status",
+    "filterAll": "All statuses",
+    "filterActive": "Active",
+    "filterInactive": "Inactive",
+    "refresh": "Refresh",
+    "create": "New department",
+    "retry": "Try again",
+    "loading": "Loading departments…",
+    "empty": "No departments yet. Create the first one.",
+    "noResults": "No departments match your filters.",
+    "noHead": "No head",
+    "pageInfo": "Page {page} of {lastPage} · {total} departments",
+    "previous": "Previous",
+    "next": "Next",
+    "columns": {
+      "name": "Name",
+      "head": "Head",
+      "status": "Status",
+      "createdAt": "Created",
+      "actions": "Actions"
+    }
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "actions": {
+    "edit": "Edit",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete": "Delete"
+  },
+  "notices": {
+    "created": "Department created successfully.",
+    "updated": "Department updated successfully."
+  },
+  "form": {
+    "createTitle": "New department",
+    "createDescription": "Add a department and optionally assign its head.",
+    "editTitle": "Edit department",
+    "editDescription": "Update the department details.",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. Engineering",
+    "headLabel": "Department head",
+    "headLoading": "Loading users…",
+    "headLoadError": "Could not load the users list.",
+    "noHead": "No head",
+    "activeLabel": "Active",
+    "cancel": "Cancel",
+    "create": "Create",
+    "save": "Save changes",
+    "saving": "Saving…"
+  },
+  "delete": {
+    "title": "Delete department?",
+    "description": "\"{name}\" will be removed. This action cannot be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "deleting": "Deleting…"
+  },
+  "validation": {
+    "nameRequired": "Enter the department name.",
+    "nameTooLong": "The name must be at most {max} characters."
+  }
+}

@@ -13,7 +13,6 @@ import type { ValidatorContext } from '@/core/validator/types/ValidatorContext'
 import { Gender } from '@/enums/Gender'
 import { attachments } from '@/features/attachments/schemas/attachments'
 import { departments } from '@/features/departments/schemas/departments'
-import { roles } from '@/features/roles/schemas/roles'
 
 export default class UsersValidator {
 	constructor(protected context: ValidatorContext) {}
@@ -64,14 +63,6 @@ export default class UsersValidator {
 				.min(6, { message: this.context.i18n.t('users.Validation.Email_Min_Length_Error') })
 				.max(255, { message: this.context.i18n.t('users.Validation.Email_Max_Length_Error') })
 				.check(unique({ table: users, column: users.email })),
-			username: z
-				.string()
-				.min(4, { message: this.context.i18n.t('users.Validation.Username_Min_Length_Error') })
-				.max(40, { message: this.context.i18n.t('users.Validation.Username_Max_Length_Error') })
-				.regex(userRegexPatterns.username, {
-					message: this.context.i18n.t('users.Validation.Username_Invalid_Error'),
-				})
-				.check(unique({ table: users, column: users.username })),
 			phone: z
 				.string()
 				.regex(userRegexPatterns.phoneWithCountryCode, {
@@ -90,12 +81,13 @@ export default class UsersValidator {
 					message: this.context.i18n.t('users.Validation.Password_Max_Length_Error'),
 				}),
 			is_active: z.boolean().optional(),
-			role_id: z.uuidv7().check(
-				exists({
-					table: roles,
-					column: roles.id,
-				})
-			),
+			// Super admins get the full-access role; other users get no role.
+			is_super_admin: z.boolean().optional(),
+			department_id: z
+				.uuidv7()
+				.check(exists({ table: departments, column: departments.id }))
+				.nullable()
+				.optional(),
 			avatar_id: z
 				.uuidv7()
 				.check(
@@ -106,11 +98,6 @@ export default class UsersValidator {
 					})
 				)
 				.optional(),
-			job_title: z
-				.string()
-				.min(1, { message: this.context.i18n.t('users.Validation.Job_Title_Min_Length_Error') })
-				.max(100, { message: this.context.i18n.t('users.Validation.Job_Title_Max_Length_Error') })
-				.nullish(),
 			attachment_ids: z
 				.array(
 					z
@@ -159,21 +146,6 @@ export default class UsersValidator {
 					})
 				)
 				.optional(),
-			username: z
-				.string()
-				.min(4, { message: this.context.i18n.t('users.Validation.Username_Min_Length_Error') })
-				.max(40, { message: this.context.i18n.t('users.Validation.Username_Max_Length_Error') })
-				.regex(userRegexPatterns.username, {
-					message: this.context.i18n.t('users.Validation.Username_Invalid_Error'),
-				})
-				.check(
-					unique({
-						table: users,
-						column: users.username,
-						filters: [not(eq(users.id, this.context.params.id as string))],
-					})
-				)
-				.optional(),
 			phone: z
 				.string()
 				.regex(userRegexPatterns.phoneWithCountryCode, {
@@ -195,14 +167,12 @@ export default class UsersValidator {
 				})
 				.nullish(),
 			is_active: z.boolean().optional(),
-			role_id: z
+			// Omit to keep the current role; true = full-access role, false = no role.
+			is_super_admin: z.boolean().optional(),
+			department_id: z
 				.uuidv7()
-				.check(
-					exists({
-						table: roles,
-						column: roles.id,
-					})
-				)
+				.check(exists({ table: departments, column: departments.id }))
+				.nullable()
 				.optional(),
 			avatar_id: z
 				.uuidv7()
@@ -214,11 +184,6 @@ export default class UsersValidator {
 					})
 				)
 				.optional(),
-			job_title: z
-				.string()
-				.min(1, { message: this.context.i18n.t('users.Validation.Job_Title_Min_Length_Error') })
-				.max(100, { message: this.context.i18n.t('users.Validation.Job_Title_Max_Length_Error') })
-				.nullish(),
 			attachment_ids: z
 				.array(
 					z

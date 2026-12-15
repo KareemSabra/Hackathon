@@ -1,0 +1,88 @@
+{
+  "list": {
+    "searchPlaceholder": "ابحث بالاسم أو البريد أو الهاتف…",
+    "filterStatus": "التصفية حسب الحالة",
+    "filterDepartment": "التصفية حسب القسم",
+    "filterRole": "التصفية حسب الدور",
+    "allStatuses": "كل الحالات",
+    "allDepartments": "كل الأقسام",
+    "allRoles": "كل الأدوار",
+    "refresh": "تحديث",
+    "create": "مستخدم جديد",
+    "retry": "إعادة المحاولة",
+    "loading": "جارٍ تحميل المستخدمين…",
+    "empty": "لا يوجد مستخدمون بعد. أنشئ المستخدم الأول.",
+    "noResults": "لا يوجد مستخدمون يطابقون عوامل التصفية.",
+    "noRole": "بدون دور",
+    "noDepartment": "بدون قسم",
+    "columns": {
+      "user": "المستخدم",
+      "role": "الدور",
+      "department": "القسم",
+      "status": "الحالة",
+      "createdAt": "تاريخ الإنشاء",
+      "actions": "الإجراءات"
+    }
+  },
+  "status": {
+    "active": "مفعّل",
+    "inactive": "معطّل",
+    "unverified": "غير موثّق"
+  },
+  "gender": {
+    "male": "ذكر",
+    "female": "أنثى"
+  },
+  "actions": {
+    "edit": "تعديل",
+    "activate": "تفعيل",
+    "deactivate": "تعطيل",
+    "delete": "حذف"
+  },
+  "notices": {
+    "created": "تم إنشاء المستخدم بنجاح.",
+    "updated": "تم تحديث المستخدم بنجاح."
+  },
+  "form": {
+    "createTitle": "مستخدم جديد",
+    "createDescription": "أنشئ حساب مستخدم وحدد قسمه وصلاحياته.",
+    "editTitle": "تعديل المستخدم",
+    "editDescription": "حدّث بيانات المستخدم.",
+    "fullName": "الاسم الكامل",
+    "email": "البريد الإلكتروني",
+    "phone": "الهاتف (مع رمز الدولة)",
+    "password": "كلمة المرور",
+    "passwordKeep": "اتركها فارغة للإبقاء على كلمة المرور الحالية.",
+    "gender": "النوع",
+    "genderPlaceholder": "اختر النوع",
+    "superAdmin": "مسؤول عام",
+    "superAdminDescription": "يمنح هذا المستخدم صلاحية كاملة لكل خصائص لوحة التحكم.",
+    "superAdminSelf": "لا يمكنك إزالة صلاحية المسؤول العام عن نفسك.",
+    "department": "القسم",
+    "noDepartment": "بدون قسم",
+    "departmentsLoadError": "تعذّر تحميل قائمة الأقسام.",
+    "activate": "تفعيل المستخدم",
+    "activateDescription": "يمكن للمستخدم تسجيل الدخول فور إنشاء الحساب.",
+    "loading": "جارٍ التحميل…",
+    "cancel": "إلغاء",
+    "create": "إنشاء",
+    "save": "حفظ التغييرات",
+    "saving": "جارٍ الحفظ…"
+  },
+  "delete": {
+    "title": "حذف المستخدم؟",
+    "description": "سيتم حذف \"{name}\" ولن يتمكن من تسجيل الدخول. لا يمكن التراجع عن هذا الإجراء.",
+    "cancel": "إلغاء",
+    "confirm": "حذف",
+    "deleting": "جارٍ الحذف…"
+  },
+  "validation": {
+    "fullNameMin": "يجب ألا يقل الاسم الكامل عن حرفين.",
+    "fullNameMax": "يجب ألا يزيد الاسم الكامل عن 100 حرف.",
+    "emailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا.",
+    "phoneInvalid": "أدخل الهاتف مع رمز الدولة، مثل ‎+201234567890.",
+    "passwordMin": "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+    "passwordMax": "يجب ألا تزيد كلمة المرور عن 32 حرفًا.",
+    "genderRequired": "اختر النوع."
+  }
+}

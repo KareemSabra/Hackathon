@@ -1,0 +1,88 @@
+{
+  "list": {
+    "searchPlaceholder": "Search by name, email, phone…",
+    "filterStatus": "Filter by status",
+    "filterDepartment": "Filter by department",
+    "filterRole": "Filter by role",
+    "allStatuses": "All statuses",
+    "allDepartments": "All departments",
+    "allRoles": "All roles",
+    "refresh": "Refresh",
+    "create": "New user",
+    "retry": "Try again",
+    "loading": "Loading users…",
+    "empty": "No users yet. Create the first one.",
+    "noResults": "No users match your filters.",
+    "noRole": "No role",
+    "noDepartment": "No department",
+    "columns": {
+      "user": "User",
+      "role": "Role",
+      "department": "Department",
+      "status": "Status",
+      "createdAt": "Created",
+      "actions": "Actions"
+    }
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "unverified": "Unverified"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "actions": {
+    "edit": "Edit",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete": "Delete"
+  },
+  "notices": {
+    "created": "User created successfully.",
+    "updated": "User updated successfully."
+  },
+  "form": {
+    "createTitle": "New user",
+    "createDescription": "Create a user account and assign its department and access.",
+    "editTitle": "Edit user",
+    "editDescription": "Update the user details.",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone (with country code)",
+    "password": "Password",
+    "passwordKeep": "Leave empty to keep the current password.",
+    "gender": "Gender",
+    "genderPlaceholder": "Select gender",
+    "superAdmin": "Super admin",
+    "superAdminDescription": "Gives this user full access to every feature of the dashboard.",
+    "superAdminSelf": "You cannot remove your own super admin access.",
+    "department": "Department",
+    "noDepartment": "No department",
+    "departmentsLoadError": "Could not load the departments list.",
+    "activate": "Activate user",
+    "activateDescription": "The user can sign in as soon as the account is created.",
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "create": "Create",
+    "save": "Save changes",
+    "saving": "Saving…"
+  },
+  "delete": {
+    "title": "Delete user?",
+    "description": "\"{name}\" will be removed and can no longer sign in. This action cannot be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "deleting": "Deleting…"
+  },
+  "validation": {
+    "fullNameMin": "Full name must be at least 2 characters.",
+    "fullNameMax": "Full name must be at most 100 characters.",
+    "emailInvalid": "Enter a valid email address.",
+    "phoneInvalid": "Enter the phone with country code, e.g. +201234567890.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "passwordMax": "Password must be at most 32 characters.",
+    "genderRequired": "Select a gender."
+  }
+}

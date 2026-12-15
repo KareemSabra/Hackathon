@@ -4,6 +4,8 @@
 	"User_Activated_Successfully_Message": "تم تفعيل المستخدم بنجاح",
 	"User_Deactivated_Successfully_Message": "تم إلغاء تفعيل المستخدم بنجاح",
 	"You_Cannot_Deactivate_Yourself_Message": "لا يمكنك إلغاء تفعيل نفسك",
+	"You_Cannot_Remove_Your_Own_Admin_Access_Message": "لا يمكنك إزالة صلاحية المسؤول العام عن نفسك",
+	"Super_Admin_Role_Not_Found_Message": "لا يوجد دور مسؤول عام مفعّل. يرجى إنشاؤه أولاً.",
 	"User_Already_Activated_Message": "المستخدم مفعل بالفعل",
 	"User_Already_Deactivated_Message": "تم إلغاء تفعيل المستخدم بالفعل",
 	"male": "ذكر",
