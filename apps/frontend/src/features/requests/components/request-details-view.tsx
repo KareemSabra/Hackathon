@@ -3,9 +3,9 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
-import { ArrowLeftIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { ArrowLeftIcon, LockIcon, PencilIcon, Trash2Icon } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
+import { PageBanner } from "@/components/page-banner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAction } from "@/hooks/use-action"
@@ -25,7 +25,6 @@ import { EvidenceGallery } from "./evidence-gallery"
 import {
   errorAlertClassName,
   outlineButtonClassName,
-  pageTitleClassName,
   primaryButtonClassName,
 } from "./radar-styles"
 import {
@@ -52,7 +51,9 @@ export function RequestDetailsView({ id }: { id: string }) {
       <div className="flex flex-col items-start gap-4">
         <BackLink />
         <p role="alert" className={errorAlertClassName}>
-          {notFound ? t("notFound") : `${t("loadError")} ${errorMessage(error)}`}
+          {notFound
+            ? t("notFound")
+            : `${t("loadError")} ${errorMessage(error)}`}
         </p>
         {notFound ? null : (
           <Button
@@ -70,10 +71,11 @@ export function RequestDetailsView({ id }: { id: string }) {
   if (isLoading || !request) {
     return (
       <div className="flex flex-col gap-5">
-        <BackLink />
-        <Skeleton className="h-10 w-2/3 bg-(--radar-card)/70" />
-        <Skeleton className="h-44 w-full rounded-2xl bg-(--radar-card)/70" />
-        <Skeleton className="h-64 w-full rounded-2xl bg-(--radar-card)/70" />
+        <Skeleton className="h-32 w-full rounded-[22px] bg-(--radar-blue)/25" />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <Skeleton className="h-80 w-full rounded-2xl bg-(--radar-card)/70" />
+          <Skeleton className="h-64 w-full rounded-2xl bg-(--radar-card)/70" />
+        </div>
       </div>
     )
   }
@@ -82,7 +84,7 @@ export function RequestDetailsView({ id }: { id: string }) {
 }
 
 /** Returns to the previous page (board, drafts, home...), or the board when opened directly. */
-function BackLink() {
+function BackLink({ onBanner = false }: { onBanner?: boolean }) {
   const t = useTranslations("requests.details")
   const goBack = useGoBack("/requests")
 
@@ -90,13 +92,21 @@ function BackLink() {
     <button
       type="button"
       onClick={goBack}
-      className="inline-flex h-9 w-fit items-center gap-2 rounded-full border border-border bg-(--radar-card) px-3.5 text-[13px] font-bold text-(--radar-heading) shadow-sm transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-(--radar-red)/20"
+      className={
+        onBanner
+          ? cn(bannerGhostButtonClassName, "inline-flex items-center")
+          : "inline-flex h-9 w-fit items-center gap-2 rounded-full border border-border bg-(--radar-card) px-3.5 text-[13px] font-bold text-(--radar-heading) shadow-sm transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-(--radar-red)/20"
+      }
     >
       <ArrowLeftIcon className="size-4 rtl:rotate-180" />
       {t("back")}
     </button>
   )
 }
+
+/** White outlined button that sits on the blue banner. */
+const bannerGhostButtonClassName =
+  "h-11 gap-2 rounded-xl border border-white/30 px-4 text-sm font-bold text-white outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-4 focus-visible:ring-white/30 dark:hover:bg-white/10"
 
 function Loaded({
   token,
@@ -121,103 +131,115 @@ function Loaded({
 
   return (
     <div className="flex flex-col gap-6">
-      <BackLink />
-
-      <header className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            dir="ltr"
-            className="rounded-md border border-(--radar-field-border)/60 bg-(--radar-card) px-2.5 py-1.5 text-xs leading-none font-bold tracking-[.04em] text-(--radar-chip-foreground)"
-          >
-            {request.code ?? "-"}
-          </span>
-          {request.is_draft ? (
-            <Badge
-              variant="secondary"
-              className="h-6 border border-(--radar-field-border)/60 bg-(--radar-chip) px-2.5 py-0 text-xs font-semibold text-(--radar-chip-foreground)"
+      <PageBanner
+        title={request.title ?? tBoard("untitledDraft")}
+        description={
+          <div className="flex flex-wrap items-center gap-2 pt-1.5">
+            <span
+              dir="ltr"
+              className="inline-flex h-7 items-center rounded-full bg-white px-3 text-xs font-extrabold tracking-[.06em] text-(--radar-blue) shadow-sm"
             >
-              {t("draftBadge")}
-            </Badge>
-          ) : null}
-        </div>
-        <h1 className={cn(pageTitleClassName, "break-words")}>
-          {request.title ?? tBoard("untitledDraft")}
-        </h1>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <StatusBadge status={request.status} />
-          <TypeBadge type={request.type} />
-          {request.business_impact ? (
-            <ImpactBadge impact={request.business_impact} />
-          ) : null}
-          {request.is_expedited ? (
-            <ExpeditedBadge label={tBoard("expedited")} />
-          ) : null}
-        </div>
+              {request.code ?? t("draftBadge")}
+            </span>
+            <StatusBadge status={request.status} onBanner />
+            <TypeBadge type={request.type} onBanner />
+            {request.business_impact ? (
+              <ImpactBadge impact={request.business_impact} onBanner />
+            ) : null}
+            {request.is_expedited ? (
+              <ExpeditedBadge label={tBoard("expedited")} />
+            ) : null}
+          </div>
+        }
+        actions={
+          <>
+            <BackLink onBanner />
+            {request.can_delete && request.is_draft ? (
+              <Button
+                variant="ghost"
+                className={bannerGhostButtonClassName}
+                disabled={removal.isPending}
+                onClick={async () => {
+                  if (!window.confirm(t("deleteDraftConfirm"))) return
 
-        <div className="flex flex-wrap items-center gap-2">
-          {request.can_edit ? (
-            <Button
-              nativeButton={false}
-              render={<Link href={`/requests/${request.id}/edit`} />}
-              className={primaryButtonClassName}
-            >
-              <PencilIcon data-icon="inline-start" />
-              {t("edit")}
-            </Button>
-          ) : request.is_owner && !request.is_draft ? (
-            <p className="text-[13px] font-medium text-muted-foreground">{t("editLocked")}</p>
-          ) : null}
-          {request.can_delete && request.is_draft ? (
-            <Button
-              variant="outline"
-              className={outlineButtonClassName}
-              disabled={removal.isPending}
-              onClick={async () => {
-                if (!window.confirm(t("deleteDraftConfirm"))) return
+                  if (await removal.run(token!, request.id)) {
+                    router.replace("/requests?tab=drafts")
+                  }
+                }}
+              >
+                <Trash2Icon data-icon="inline-start" />
+                {t("deleteDraft")}
+              </Button>
+            ) : null}
+            {request.can_edit ? (
+              <Button
+                nativeButton={false}
+                render={<Link href={`/requests/${request.id}/edit`} />}
+                className={primaryButtonClassName}
+              >
+                <PencilIcon data-icon="inline-start" />
+                {t("editRequest")}
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
-                if (await removal.run(token!, request.id)) {
-                  router.replace("/requests?tab=drafts")
-                }
-              }}
-            >
-              <Trash2Icon data-icon="inline-start" />
-              {t("deleteDraft")}
-            </Button>
-          ) : null}
-        </div>
-        {removal.error ? (
-          <p role="alert" className={errorAlertClassName}>
-            {errorMessage(removal.error)}
-          </p>
-        ) : null}
-        <DecisionActions
-          token={token}
-          request={request}
-          onDecided={() => onDecided()}
-        />
-        <StatusSelector
-          token={token}
-          request={request}
-          onMoved={() => onDecided()}
-        />
-      </header>
+      {request.is_owner && !request.is_draft && !request.can_edit ? (
+        <p className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
+          <LockIcon aria-hidden className="size-3.5" />
+          {t("editLocked")}
+        </p>
+      ) : null}
+      {removal.error ? (
+        <p role="alert" className={errorAlertClassName}>
+          {errorMessage(removal.error)}
+        </p>
+      ) : null}
+      <DecisionActions
+        token={token}
+        request={request}
+        onDecided={() => onDecided()}
+      />
+      <StatusSelector
+        token={token}
+        request={request}
+        onMoved={() => onDecided()}
+      />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-5">
           <Section title={isDefect ? t("sectionDefect") : t("sectionFeature")}>
             <dl className="grid gap-4 sm:grid-cols-2">
               {isDefect ? (
                 <>
-                  <RequestField label={tLabels("affectedScreen")} empty={empty} className="sm:col-span-2">
+                  <RequestField
+                    label={tLabels("affectedScreen")}
+                    empty={empty}
+                    className="sm:col-span-2"
+                  >
                     {request.affected_screen}
                   </RequestField>
-                  <RequestField label={tLabels("stepsToReproduce")} empty={empty} multiline className="sm:col-span-2">
+                  <RequestField
+                    label={tLabels("stepsToReproduce")}
+                    empty={empty}
+                    multiline
+                    className="sm:col-span-2"
+                  >
                     {request.steps_to_reproduce}
                   </RequestField>
-                  <RequestField label={tLabels("actualResult")} empty={empty} multiline>
+                  <RequestField
+                    label={tLabels("actualResult")}
+                    empty={empty}
+                    multiline
+                  >
                     {request.actual_result}
                   </RequestField>
-                  <RequestField label={tLabels("expectedResult")} empty={empty} multiline>
+                  <RequestField
+                    label={tLabels("expectedResult")}
+                    empty={empty}
+                    multiline
+                  >
                     {request.expected_result}
                   </RequestField>
                   <RequestField label={tLabels("issueFrequency")} empty={empty}>
@@ -232,25 +254,53 @@ function Loaded({
                   <RequestField label={tLabels("deviceBrowser")} empty={empty}>
                     {request.device_browser?.title}
                   </RequestField>
-                  <RequestField label={tLabels("workaroundDescription")} empty={empty} multiline className="sm:col-span-2">
+                  <RequestField
+                    label={tLabels("workaroundDescription")}
+                    empty={empty}
+                    multiline
+                    className="sm:col-span-2"
+                  >
                     {request.workaround_description}
                   </RequestField>
-                  <RequestField label={tLabels("additionalNotes")} empty={empty} multiline className="sm:col-span-2">
+                  <RequestField
+                    label={tLabels("additionalNotes")}
+                    empty={empty}
+                    multiline
+                    className="sm:col-span-2"
+                  >
                     {request.additional_notes}
                   </RequestField>
                 </>
               ) : (
                 <>
-                  <RequestField label={tLabels("currentProcess")} empty={empty} multiline className="sm:col-span-2">
+                  <RequestField
+                    label={tLabels("currentProcess")}
+                    empty={empty}
+                    multiline
+                    className="sm:col-span-2"
+                  >
                     {request.current_process}
                   </RequestField>
-                  <RequestField label={tLabels("requestedFunctionality")} empty={empty} multiline className="sm:col-span-2">
+                  <RequestField
+                    label={tLabels("requestedFunctionality")}
+                    empty={empty}
+                    multiline
+                    className="sm:col-span-2"
+                  >
                     {request.requested_functionality}
                   </RequestField>
-                  <RequestField label={tLabels("expectedOutcome")} empty={empty} multiline className="sm:col-span-2">
+                  <RequestField
+                    label={tLabels("expectedOutcome")}
+                    empty={empty}
+                    multiline
+                    className="sm:col-span-2"
+                  >
                     {request.expected_outcome}
                   </RequestField>
-                  <RequestField label={tLabels("affectedDepartments")} empty={empty}>
+                  <RequestField
+                    label={tLabels("affectedDepartments")}
+                    empty={empty}
+                  >
                     {(request.affected_departments ?? []).length > 0
                       ? format.list(
                           (request.affected_departments ?? [])
@@ -260,17 +310,33 @@ function Loaded({
                         )
                       : null}
                   </RequestField>
-                  <RequestField label={tLabels("preferredDeliveryDate")} empty={empty}>
+                  <RequestField
+                    label={tLabels("preferredDeliveryDate")}
+                    empty={empty}
+                  >
                     {request.preferred_delivery_date
-                      ? format.dateTime(new Date(request.preferred_delivery_date), {
-                          dateStyle: "medium",
-                        })
+                      ? format.dateTime(
+                          new Date(request.preferred_delivery_date),
+                          {
+                            dateStyle: "medium",
+                          }
+                        )
                       : null}
                   </RequestField>
-                  <RequestField label={tLabels("deadlineReason")} empty={empty} multiline className="sm:col-span-2">
+                  <RequestField
+                    label={tLabels("deadlineReason")}
+                    empty={empty}
+                    multiline
+                    className="sm:col-span-2"
+                  >
                     {request.deadline_reason}
                   </RequestField>
-                  <RequestField label={tLabels("additionalDetails")} empty={empty} multiline className="sm:col-span-2">
+                  <RequestField
+                    label={tLabels("additionalDetails")}
+                    empty={empty}
+                    multiline
+                    className="sm:col-span-2"
+                  >
                     {request.additional_details}
                   </RequestField>
                 </>
@@ -301,7 +367,7 @@ function Loaded({
           )}
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-5">
+        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-6">
           <Section title={t("sectionOverview")}>
             <dl className="grid grid-cols-2 gap-4">
               <RequestField label={tLabels("requester")} empty={empty}>
@@ -341,10 +407,16 @@ function Loaded({
             <Section title={tDecision("sectionTitle")}>
               <div className="flex flex-col gap-5">
                 {request.hod_decision ? (
-                  <DecisionSummary stage="hod" decision={request.hod_decision} />
+                  <DecisionSummary
+                    stage="hod"
+                    decision={request.hod_decision}
+                  />
                 ) : null}
                 {request.tech_decision ? (
-                  <DecisionSummary stage="tech" decision={request.tech_decision} />
+                  <DecisionSummary
+                    stage="tech"
+                    decision={request.tech_decision}
+                  />
                 ) : null}
               </div>
             </Section>

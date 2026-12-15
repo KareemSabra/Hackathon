@@ -13,9 +13,7 @@ import {
   selectTriggerClassName,
 } from "@/lib/radar-styles"
 
-import type { Option } from "../hooks/use-user-options"
-
-type SelectOption = Option & { hint?: string }
+export type SelectOption = { value: string; label: string; hint?: string }
 
 /** Sentinel for "nothing selected", since the select needs a non-empty item value. */
 export const EMPTY_OPTION = "__none__"

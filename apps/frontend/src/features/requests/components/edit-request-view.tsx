@@ -25,7 +25,7 @@ export function EditRequestView({ id }: { id: string }) {
     const notFound = (error as { status?: number }).status === 404
 
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3">
+      <div className="flex w-full flex-col items-start gap-3">
         <p role="alert" className={errorAlertClassName}>
           {notFound
             ? tDetails("notFound")
@@ -46,16 +46,19 @@ export function EditRequestView({ id }: { id: string }) {
 
   if (isLoading || !request) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <Skeleton className="h-10 w-1/2 bg-(--radar-card)/70" />
-        <Skeleton className="h-64 w-full rounded-2xl bg-(--radar-card)/70" />
+      <div className="flex w-full flex-col gap-6">
+        <Skeleton className="h-32 w-full rounded-[22px] bg-(--radar-blue)/25" />
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <Skeleton className="h-96 w-full rounded-2xl bg-(--radar-card)/70" />
+          <Skeleton className="h-48 w-full rounded-2xl bg-(--radar-card)/70" />
+        </div>
       </div>
     )
   }
 
   if (!request.can_edit) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3">
+      <div className="flex w-full flex-col items-start gap-3">
         <p className="text-sm text-muted-foreground">{t("notEditable")}</p>
         <Button
           variant="outline"

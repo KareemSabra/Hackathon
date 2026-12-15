@@ -49,7 +49,8 @@
     },
     "untitledDraft": "Untitled draft",
     "continueDraft": "Continue",
-    "deleteDraft": "Delete"
+    "deleteDraft": "Delete",
+    "newRequest": "New request"
   },
   "quickView": {
     "openDetails": "Open details",
@@ -57,7 +58,8 @@
     "loadError": "We could not load this request.",
     "latestComments": "Latest comments",
     "noComments": "No comments yet.",
-    "evidenceCount": "{count, plural, one {# file attached} other {# files attached}}"
+    "evidenceCount": "{count, plural, one {# file attached} other {# files attached}}",
+    "editRequest": "Edit request"
   },
   "move": {
     "label": "Move to",
@@ -138,7 +140,8 @@
     "historyEmpty": "No status changes yet.",
     "historySubmitted": "Submitted as {status}",
     "historyChanged": "{from} to {to}",
-    "historyBy": "by {name}"
+    "historyBy": "by {name}",
+    "editRequest": "Edit request"
   },
   "labels": {
     "title": "Title",
@@ -287,7 +290,8 @@
     "cancel": "Cancel",
     "draftSaved": "Draft saved.",
     "uploadingBlocked": "Wait for the uploads to finish.",
-    "validationSummary": "Please fix the highlighted fields."
+    "validationSummary": "Please fix the highlighted fields.",
+    "sectionSummary": "Summary"
   },
   "validation": {
     "required": "This field is required.",

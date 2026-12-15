@@ -49,7 +49,8 @@
     },
     "untitledDraft": "مسودة بدون عنوان",
     "continueDraft": "متابعة",
-    "deleteDraft": "حذف"
+    "deleteDraft": "حذف",
+    "newRequest": "طلب جديد"
   },
   "quickView": {
     "openDetails": "فتح التفاصيل",
@@ -57,7 +58,8 @@
     "loadError": "تعذر تحميل هذا الطلب.",
     "latestComments": "آخر التعليقات",
     "noComments": "لا توجد تعليقات بعد.",
-    "evidenceCount": "{count, plural, one {# ملف مرفق} two {# ملفان مرفقان} few {# ملفات مرفقة} many {# ملفاً مرفقاً} other {# ملف مرفق}}"
+    "evidenceCount": "{count, plural, one {# ملف مرفق} two {# ملفان مرفقان} few {# ملفات مرفقة} many {# ملفاً مرفقاً} other {# ملف مرفق}}",
+    "editRequest": "تعديل الطلب"
   },
   "move": {
     "label": "نقل إلى",
@@ -138,7 +140,8 @@
     "historyEmpty": "لا توجد تغييرات في الحالة بعد.",
     "historySubmitted": "تم الإرسال بحالة {status}",
     "historyChanged": "{from} إلى {to}",
-    "historyBy": "بواسطة {name}"
+    "historyBy": "بواسطة {name}",
+    "editRequest": "تعديل الطلب"
   },
   "labels": {
     "title": "العنوان",
@@ -287,7 +290,8 @@
     "cancel": "إلغاء",
     "draftSaved": "تم حفظ المسودة.",
     "uploadingBlocked": "انتظر حتى تنتهي عمليات الرفع.",
-    "validationSummary": "يرجى تصحيح الحقول المحددة."
+    "validationSummary": "يرجى تصحيح الحقول المحددة.",
+    "sectionSummary": "الملخص"
   },
   "validation": {
     "required": "هذا الحقل مطلوب.",

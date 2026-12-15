@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
-import { ArrowUpRightIcon, XIcon } from "lucide-react"
+import { ArrowUpRightIcon, PencilIcon, XIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -17,13 +17,14 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { getDirection } from "@/i18n/config"
+import { cn } from "@/lib/utils"
 
 import { useRequest } from "../hooks/use-request"
 import { useRequestComments } from "../hooks/use-request-comments"
 import type { RequestBrief, RequestDetails } from "../types"
 
 import { DecisionActions } from "./decision-actions"
-import { primaryButtonClassName } from "./radar-styles"
+import { outlineButtonClassName, primaryButtonClassName } from "./radar-styles"
 import { StatusSelector } from "./status-selector"
 import {
   ExpeditedBadge,
@@ -88,17 +89,7 @@ export function RequestQuickView({
                 <XIcon className="size-4" />
               </SheetClose>
             </SheetHeader>
-            <QuickViewBody token={token} brief={request} onDecided={onDecided} />
-            <div className="border-t border-border bg-(--radar-footer) p-4">
-              <Button
-                className={`${primaryButtonClassName} h-[50px] w-full text-[15px]`}
-                nativeButton={false}
-                render={<Link href={`/requests/${request.id}`} />}
-              >
-                {t("openDetails")}
-                <ArrowUpRightIcon data-icon="inline-end" className="rtl:-scale-x-100" />
-              </Button>
-            </div>
+            <QuickViewPanel token={token} brief={request} onDecided={onDecided} />
           </>
         ) : null}
       </SheetContent>
@@ -106,7 +97,8 @@ export function RequestQuickView({
   )
 }
 
-function QuickViewBody({
+/** Loads the full request once for both the body and the footer actions. */
+function QuickViewPanel({
   token,
   brief,
   onDecided,
@@ -116,12 +108,54 @@ function QuickViewBody({
   onDecided?: () => void
 }) {
   const t = useTranslations("requests.quickView")
+  const details = useRequest(token, brief.id)
+
+  return (
+    <>
+      <QuickViewBody token={token} brief={brief} details={details} onDecided={onDecided} />
+      <div className="flex gap-2 border-t border-border bg-(--radar-footer) p-4">
+        {details.request?.can_edit ? (
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href={`/requests/${brief.id}/edit`} />}
+            className={cn(outlineButtonClassName, "h-[50px] text-[15px]")}
+          >
+            <PencilIcon data-icon="inline-start" />
+            {t("editRequest")}
+          </Button>
+        ) : null}
+        <Button
+          className={cn(primaryButtonClassName, "h-[50px] flex-1 text-[15px]")}
+          nativeButton={false}
+          render={<Link href={`/requests/${brief.id}`} />}
+        >
+          {t("openDetails")}
+          <ArrowUpRightIcon data-icon="inline-end" className="rtl:-scale-x-100" />
+        </Button>
+      </div>
+    </>
+  )
+}
+
+function QuickViewBody({
+  token,
+  brief,
+  details,
+  onDecided,
+}: {
+  token: string | null
+  brief: RequestBrief
+  details: ReturnType<typeof useRequest>
+  onDecided?: () => void
+}) {
+  const t = useTranslations("requests.quickView")
   const tBoard = useTranslations("requests.board")
   const tLabels = useTranslations("requests.labels")
   const tDetails = useTranslations("requests.details")
   const format = useFormatter()
   const errorMessage = useErrorMessage()
-  const { request, isLoading, error, reload } = useRequest(token, brief.id)
+  const { request, isLoading, error, reload } = details
   const comments = useRequestComments(token, brief.id)
   const empty = tDetails("empty")
   const latest = (comments.comments ?? []).slice(-3).reverse()

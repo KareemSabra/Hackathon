@@ -3,21 +3,37 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
+import {
+  ArrowRightIcon,
+  ClockIcon,
+  FileTextIcon,
+  HashIcon,
+  UserIcon,
+  XIcon,
+} from "lucide-react"
 
 import { InlineAlert } from "@/components/inline-alert"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
-  SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
 import { useErrorMessage } from "@/hooks/use-error-message"
+import {
+  primaryButtonClassName,
+  sectionTitleClassName,
+  surfaceClassName,
+} from "@/lib/radar-styles"
 import { cn } from "@/lib/utils"
 
 import { useLog } from "../hooks/use-log"
 import type { AuditChangeValue } from "../types"
-import { recordName } from "../utils"
+import { actionTone, actionVariant, recordName } from "../utils"
 
 const FIELD_MESSAGE = {
   full_name: "fields.full_name",
@@ -87,112 +103,204 @@ export function LogDetailsSheet({
 
   return (
     <Sheet open={logId !== null} onOpenChange={(open) => { if (!open) onClose() }}>
-      <SheetContent side="right" className="radar sm:max-w-lg">
-        <SheetHeader>
-          <SheetTitle className="text-lg font-extrabold text-(--radar-heading)">
-            {current ? (name ?? t("list.unnamedRecord")) : t("details.title")}
-          </SheetTitle>
-          <SheetDescription>
-            {current
-              ? t("details.summary", {
-                  action: current.action?.title ?? "—",
-                  type: current.reference_type?.title ?? "—",
-                })
-              : t("details.description")}
-          </SheetDescription>
-        </SheetHeader>
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="radar radar-app gap-0 bg-(--radar-page) p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
+      >
+        {/* Blue header, same look as the page banners */}
+        <header className="relative shrink-0 overflow-hidden bg-(--radar-blue) px-6 pt-6 pb-7 text-white">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -end-16 -top-28 size-60 rounded-full border border-white/10 bg-white/[.03]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -end-2 -top-16 size-36 rounded-full border border-white/10"
+          />
 
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 pb-6">
+          <SheetClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="absolute end-3 top-3 z-10 text-white hover:bg-white/15 hover:text-white dark:hover:bg-white/15"
+              />
+            }
+          >
+            <XIcon />
+            <span className="sr-only">{t("details.close")}</span>
+          </SheetClose>
+
+          <div className="relative flex flex-col gap-3 pe-8">
+            {current ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-bold">
+                  <span aria-hidden className={cn("size-2 rounded-full", actionTone(actionId))} />
+                  {current.action?.title ?? "—"}
+                </span>
+                {current.reference_type ? (
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white/90">
+                    {current.reference_type.title}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+            <SheetTitle className="text-[clamp(22px,2.6vw,28px)] leading-[1.15] font-extrabold break-words text-white ltr:italic">
+              {current ? (name ?? t("list.unnamedRecord")) : t("details.title")}
+            </SheetTitle>
+            <SheetDescription className="text-sm text-white/80">
+              {current
+                ? t("details.headline", {
+                    actor: current.user?.full_name ?? t("list.unknownActor"),
+                    when: format.relativeTime(new Date(current.created_at)),
+                  })
+                : t("details.description")}
+            </SheetDescription>
+          </div>
+        </header>
+
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 pb-8 sm:p-5">
           {error ? <InlineAlert>{errorMessage(error)}</InlineAlert> : null}
 
           {isLoading && !current ? (
-            <p className="text-sm text-muted-foreground">{t("details.loading")}</p>
+            <div role="status" aria-label={t("details.loading")} className="flex flex-col gap-4">
+              <Skeleton className="h-36 w-full rounded-2xl bg-(--radar-card)/70" />
+              <Skeleton className="h-28 w-full rounded-2xl bg-(--radar-card)/70" />
+              <Skeleton className="h-48 w-full rounded-2xl bg-(--radar-card)/70" />
+            </div>
           ) : null}
 
           {current ? (
-            <dl className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border text-sm">
-              <DetailRow label={t("details.record")}>
-                <span className="font-semibold">{name ?? t("list.unnamedRecord")}</span>
-                {savedNameDiffers ? (
-                  <span className="block text-xs text-muted-foreground">
-                    {t("details.savedAs", { name: current.subject ?? "" })}
-                  </span>
+            <>
+              <section className={cn("flex flex-col gap-4 p-5", surfaceClassName)}>
+                <h3 className={cn(sectionTitleClassName, "text-base")}>
+                  {t("details.recordSection")}
+                </h3>
+                <dl className="flex flex-col gap-3.5 text-sm">
+                  <DetailRow icon={FileTextIcon} label={t("details.record")}>
+                    <span className="font-semibold text-foreground">
+                      {name ?? t("list.unnamedRecord")}
+                    </span>
+                    {savedNameDiffers ? (
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        {t("details.savedAs", { name: current.subject ?? "" })}
+                      </span>
+                    ) : null}
+                  </DetailRow>
+                  <DetailRow icon={HashIcon} label={t("details.action")}>
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant={actionVariant(actionId)}>{current.action?.title ?? "—"}</Badge>
+                      {current.reference_type ? (
+                        <span className="rounded-md bg-(--radar-chip) px-1.5 py-px text-xs font-semibold text-(--radar-chip-foreground)">
+                          {current.reference_type.title}
+                        </span>
+                      ) : null}
+                    </span>
+                  </DetailRow>
+                  {current.record.id ? (
+                    <DetailRow icon={HashIcon} label={t("details.recordId")}>
+                      <IdValue value={current.record.id} />
+                    </DetailRow>
+                  ) : null}
+                </dl>
+                {current.record.request_id ? (
+                  <Button
+                    nativeButton={false}
+                    render={<Link href={`/requests/${current.record.request_id}`} />}
+                    className={cn(primaryButtonClassName, "h-10 w-full text-[13px] sm:w-fit")}
+                  >
+                    {t("details.openRequest")}
+                    <ArrowRightIcon data-icon="inline-end" className="rtl:-scale-x-100" />
+                  </Button>
                 ) : null}
-              </DetailRow>
-              {current.record.id ? (
-                <DetailRow label={t("details.recordId")}>
-                  <bdi dir="ltr" className="font-mono text-xs break-all">
-                    {current.record.id}
-                  </bdi>
-                </DetailRow>
-              ) : null}
-              <DetailRow label={t("details.actor")}>
-                {current.user ? (
-                  <>
-                    <span className="font-semibold">{current.user.full_name}</span>
-                    <bdi dir="ltr" className="block text-xs text-muted-foreground">
-                      {current.user.email}
-                    </bdi>
-                  </>
+              </section>
+
+              <section className={cn("flex flex-col gap-4 p-5", surfaceClassName)}>
+                <h3 className={cn(sectionTitleClassName, "text-base")}>
+                  {t("details.whoWhen")}
+                </h3>
+                <dl className="flex flex-col gap-3.5 text-sm">
+                  <DetailRow icon={UserIcon} label={t("details.actor")}>
+                    {current.user ? (
+                      <>
+                        <span className="font-semibold text-foreground">
+                          {current.user.full_name}
+                        </span>
+                        <bdi dir="ltr" className="block text-xs text-muted-foreground">
+                          {current.user.email}
+                        </bdi>
+                      </>
+                    ) : (
+                      <span className="text-muted-foreground">{t("list.unknownActor")}</span>
+                    )}
+                  </DetailRow>
+                  <DetailRow icon={ClockIcon} label={t("details.when")}>
+                    <time dateTime={current.created_at} className="text-foreground">
+                      {format.dateTime(new Date(current.created_at), {
+                        dateStyle: "full",
+                        timeStyle: "short",
+                      })}
+                    </time>
+                  </DetailRow>
+                  <DetailRow icon={HashIcon} label={t("details.logId")}>
+                    <IdValue value={current.id} />
+                  </DetailRow>
+                </dl>
+              </section>
+
+              <section className={cn("flex flex-col gap-4 p-5", surfaceClassName)}>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className={cn(sectionTitleClassName, "text-base")}>
+                    {t("details.changesTitle")}
+                  </h3>
+                  {current.changes.length > 0 ? (
+                    <span className="rounded-full bg-(--radar-chip) px-2.5 py-0.5 text-xs font-bold text-(--radar-chip-foreground)">
+                      {t("details.changes", { count: current.changes.length })}
+                    </span>
+                  ) : null}
+                </div>
+
+                {current.changes.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-(--radar-field-border) px-4 py-6 text-center text-sm text-muted-foreground">
+                    {t("details.noChanges")}
+                  </p>
                 ) : (
-                  t("list.unknownActor")
+                  <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border">
+                    {current.changes.map((change) => (
+                      <li
+                        key={change.field}
+                        className="grid gap-2 bg-(--radar-field) p-3.5 sm:grid-cols-[9rem_1fr] sm:gap-4"
+                      >
+                        <p className="pt-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                          {fieldLabel(change.field)}
+                        </p>
+                        <div className="flex min-w-0 flex-col gap-1.5 text-sm">
+                          {actionId !== "create" ? (
+                            <ChangeValue
+                              tone="old"
+                              label={t("details.from")}
+                              empty={change.from === null || change.from === ""}
+                            >
+                              {formatChangeValue(change.from, labels)}
+                            </ChangeValue>
+                          ) : null}
+                          {actionId !== "delete" ? (
+                            <ChangeValue
+                              tone="new"
+                              label={t("details.to")}
+                              empty={change.to === null || change.to === ""}
+                            >
+                              {formatChangeValue(change.to, labels)}
+                            </ChangeValue>
+                          ) : null}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </DetailRow>
-              <DetailRow label={t("details.when")}>
-                {format.dateTime(new Date(current.created_at), {
-                  dateStyle: "full",
-                  timeStyle: "short",
-                })}
-              </DetailRow>
-              <DetailRow label={t("details.logId")}>
-                <bdi dir="ltr" className="font-mono text-xs break-all">
-                  {current.id}
-                </bdi>
-              </DetailRow>
-            </dl>
-          ) : null}
-
-          {current ? (
-            <section className="flex flex-col gap-3">
-              <h3 className="text-sm font-extrabold text-(--radar-heading)">
-                {t("details.changes", { count: current.changes.length })}
-              </h3>
-
-              {current.changes.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("details.noChanges")}</p>
-              ) : (
-                <ul className="flex flex-col gap-2.5">
-                  {current.changes.map((change) => (
-                    <li key={change.field} className="rounded-xl border border-border p-3">
-                      <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                        {fieldLabel(change.field)}
-                      </p>
-                      <div className="mt-2 flex flex-col gap-1.5 text-sm">
-                        {actionId !== "create" ? (
-                          <ChangeValue tone="old" label={t("details.from")}>
-                            {formatChangeValue(change.from, labels)}
-                          </ChangeValue>
-                        ) : null}
-                        {actionId !== "delete" ? (
-                          <ChangeValue tone="new" label={t("details.to")}>
-                            {formatChangeValue(change.to, labels)}
-                          </ChangeValue>
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ) : null}
-
-          {current?.record.request_id ? (
-            <Link
-              href={`/requests/${current.record.request_id}`}
-              className="text-sm font-semibold text-(--radar-red) underline-offset-4 hover:underline"
-            >
-              {t("details.openRequest")}
-            </Link>
+              </section>
+            </>
           ) : null}
         </div>
       </SheetContent>
@@ -200,42 +308,75 @@ export function LogDetailsSheet({
   )
 }
 
-function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+function DetailRow({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: typeof UserIcon
+  label: string
+  children: ReactNode
+}) {
   return (
-    <div className="grid grid-cols-[7.5rem_1fr] gap-3 px-3.5 py-2.5">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words">{children}</dd>
+    <div className="flex items-start gap-3">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--radar-chip) text-(--radar-chip-foreground)">
+        <Icon aria-hidden className="size-4" />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
+        <dd className="min-w-0 break-words">{children}</dd>
+      </div>
     </div>
+  )
+}
+
+function IdValue({ value }: { value: string }) {
+  return (
+    <bdi
+      dir="ltr"
+      className="block w-fit max-w-full rounded-md bg-(--radar-footer) px-2 py-0.5 font-mono text-xs break-all text-foreground"
+    >
+      {value}
+    </bdi>
   )
 }
 
 function ChangeValue({
   tone,
   label,
+  empty,
   children,
 }: {
   tone: "old" | "new"
   label: string
+  empty: boolean
   children: ReactNode
 }) {
   return (
     <p
       className={cn(
-        "flex items-start gap-2 rounded-lg px-2.5 py-1.5 break-words",
+        "flex items-start gap-2.5 rounded-lg px-3 py-2 break-words",
         tone === "old"
-          ? "bg-destructive/8 text-foreground/80"
+          ? "bg-destructive/8 text-foreground/80 dark:bg-destructive/15"
           : "bg-emerald-600/10 text-foreground dark:bg-emerald-400/10"
       )}
     >
       <span
         className={cn(
-          "mt-0.5 shrink-0 text-[11px] font-bold uppercase",
+          "mt-0.5 w-9 shrink-0 text-[11px] font-bold uppercase",
           tone === "old" ? "text-destructive" : "text-emerald-700 dark:text-emerald-300"
         )}
       >
         {label}
       </span>
-      <span className={cn("min-w-0", tone === "old" && "line-through decoration-destructive/40")}>
+      <span
+        className={cn(
+          "min-w-0 flex-1 whitespace-pre-wrap",
+          empty
+            ? "text-muted-foreground"
+            : tone === "old" && "line-through decoration-destructive/50"
+        )}
+      >
         {children}
       </span>
     </p>

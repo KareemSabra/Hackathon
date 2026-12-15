@@ -51,7 +51,7 @@ import type {
 } from "../types"
 import { createUserSchema, type UserFormValues } from "../types/schemas"
 
-import { OptionSelect } from "./option-select"
+import { OptionSelect } from "@/components/option-select"
 
 type UserFormDialogProps = {
   open: boolean

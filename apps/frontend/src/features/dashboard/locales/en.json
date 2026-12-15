@@ -30,6 +30,5 @@
   "logs": {
     "title": "Audit logs",
     "description": "See who created, updated, or deleted records."
-  },
-  "newRequest": "New request"
+  }
 }

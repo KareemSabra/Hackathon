@@ -3,7 +3,12 @@ import { AlertTriangleIcon, BugIcon, LightbulbIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
-import type { BusinessImpact, Option, RequestStatus, RequestType } from "../types"
+import type {
+  BusinessImpact,
+  Option,
+  RequestStatus,
+  RequestType,
+} from "../types"
 
 // Full class names so Tailwind can see them.
 const STATUS_STYLES: Record<RequestStatus, string> = {
@@ -18,7 +23,8 @@ const STATUS_STYLES: Record<RequestStatus, string> = {
   planned: "bg-sky-500/15 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
   in_progress:
     "bg-blue-500/15 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300",
-  testing: "bg-cyan-500/15 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300",
+  testing:
+    "bg-cyan-500/15 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300",
   pending_uat:
     "bg-teal-500/15 text-teal-800 dark:bg-teal-500/20 dark:text-teal-300",
   ready_for_release:
@@ -58,23 +64,45 @@ const IMPACT_STYLES: Record<BusinessImpact, string> = {
   low: "bg-slate-500/15 text-slate-800 dark:bg-slate-500/20 dark:text-slate-300",
 }
 
+const IMPACT_DOT_STYLES: Record<BusinessImpact, string> = {
+  critical: "bg-red-500",
+  high: "bg-orange-400",
+  medium: "bg-yellow-400",
+  low: "bg-slate-400",
+}
+
 const BADGE_BASE = "h-6 px-2.5 py-0 text-xs font-semibold"
+
+/** Glass chip for badges sitting on the blue page banner: the hue lives in the dot only. */
+const ON_BANNER =
+  "h-7 gap-1.5 border border-white/20 bg-white/10 px-3 text-white backdrop-blur-sm dark:border-white/20 dark:bg-white/10 dark:text-white"
 
 export function StatusBadge({
   status,
+  onBanner,
   className,
 }: {
   status: Option<RequestStatus>
+  /** Use the glass look of the blue page banner. */
+  onBanner?: boolean
   className?: string
 }) {
   return (
     <Badge
       variant="ghost"
-      className={cn(BADGE_BASE, STATUS_STYLES[status.id], className)}
+      className={cn(
+        BADGE_BASE,
+        onBanner ? ON_BANNER : STATUS_STYLES[status.id],
+        className
+      )}
     >
       <span
         aria-hidden
-        className={cn("size-1.5 rounded-full", STATUS_DOT_STYLES[status.id])}
+        className={cn(
+          "rounded-full",
+          onBanner ? "size-2" : "size-1.5",
+          STATUS_DOT_STYLES[status.id]
+        )}
       />
       {status.title}
     </Badge>
@@ -83,9 +111,11 @@ export function StatusBadge({
 
 export function TypeBadge({
   type,
+  onBanner,
   className,
 }: {
   type: Option<RequestType>
+  onBanner?: boolean
   className?: string
 }) {
   const Icon = type.id === "defect" ? BugIcon : LightbulbIcon
@@ -95,7 +125,9 @@ export function TypeBadge({
       variant="outline"
       className={cn(
         BADGE_BASE,
-        "border-(--radar-field-border)/60 bg-(--radar-chip) text-(--radar-chip-foreground)",
+        onBanner
+          ? ON_BANNER
+          : "border-(--radar-field-border)/60 bg-(--radar-chip) text-(--radar-chip-foreground)",
         className
       )}
     >
@@ -107,16 +139,28 @@ export function TypeBadge({
 
 export function ImpactBadge({
   impact,
+  onBanner,
   className,
 }: {
   impact: Option<BusinessImpact>
+  onBanner?: boolean
   className?: string
 }) {
   return (
     <Badge
       variant="ghost"
-      className={cn(BADGE_BASE, IMPACT_STYLES[impact.id], className)}
+      className={cn(
+        BADGE_BASE,
+        onBanner ? ON_BANNER : IMPACT_STYLES[impact.id],
+        className
+      )}
     >
+      {onBanner ? (
+        <span
+          aria-hidden
+          className={cn("size-2 rounded-full", IMPACT_DOT_STYLES[impact.id])}
+        />
+      ) : null}
       {impact.title}
     </Badge>
   )
@@ -125,7 +169,10 @@ export function ImpactBadge({
 export function ExpeditedBadge({ label }: { label: string }) {
   return (
     <Badge
-      className={cn(BADGE_BASE, "bg-(--radar-red) text-white dark:bg-(--radar-red)")}
+      className={cn(
+        BADGE_BASE,
+        "h-7 bg-(--radar-red) px-3 text-white shadow-sm dark:bg-(--radar-red)"
+      )}
     >
       <AlertTriangleIcon data-icon="inline-start" />
       {label}
