@@ -2,26 +2,36 @@
 
 import { useEffect, useState } from "react"
 
-import { authService } from "../services/auth-service"
-import type { VerifyLinkResponse } from "../types"
+import type { VerifyLinkPayload, VerifyLinkResponse } from "../types"
 
-type Result = {
+type Result<TData> = {
   token: string
-  data?: VerifyLinkResponse
+  data?: TData
   error?: unknown
 }
 
-/** Checks the token of the verification link when the portal page opens. */
-export function useVerifyLink(token: string | undefined) {
-  const [result, setResult] = useState<Result | null>(null)
+type CheckLink<TData> = (
+  payload: VerifyLinkPayload,
+  signal?: AbortSignal
+) => Promise<TData>
+
+/**
+ * Checks the token of an emailed link when the portal page opens:
+ * the sign-up verification link by default, or the reset password link.
+ * `checkLink` must be stable (e.g. an `authService` method) so the check runs once per token.
+ */
+export function useVerifyLink<TData = VerifyLinkResponse>(
+  token: string | undefined,
+  checkLink: CheckLink<TData>
+) {
+  const [result, setResult] = useState<Result<TData> | null>(null)
 
   useEffect(() => {
     if (!token) return
 
     const controller = new AbortController()
 
-    authService
-      .verifyLink({ token }, controller.signal)
+    checkLink({ token }, controller.signal)
       .then((data) => setResult({ token, data }))
       .catch((error) => {
         if (controller.signal.aborted) return
@@ -29,7 +39,7 @@ export function useVerifyLink(token: string | undefined) {
       })
 
     return () => controller.abort()
-  }, [token])
+  }, [token, checkLink])
 
   if (!token) {
     return {

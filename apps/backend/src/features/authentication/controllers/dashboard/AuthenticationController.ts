@@ -5,7 +5,6 @@ import { portalConfig } from '../../constants/portalConfig'
 import AuthenticationService from '../../services/AuthenticationService'
 import AuthenticationValidator from '../../validators/dashboard/AuthenticationValidator'
 
-import { authConfig } from '@/config/authConfig'
 import BadRequestException from '@/core/exceptions/classes/BadRequestException'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
 import Departments from '@/features/departments/repositories/Departments'
@@ -16,8 +15,6 @@ import { users } from '@/features/users/schemas/users'
 import UsersSerializer from '@/features/users/serializers/dashboard/UsersSerializer'
 import { VerificationCodePurpose } from '@/features/verificationCodes/enums/VerificationCodePurpose'
 import VerificationCodes from '@/features/verificationCodes/repositories/VerificationCodes'
-import { verificationCodes } from '@/features/verificationCodes/schemas/verificationCodes'
-import VerificationCodesService from '@/features/verificationCodes/services/VerificationCodesService'
 import EmailService from '@/services/EmailService'
 
 export default class AuthenticationController {
@@ -188,123 +185,94 @@ export default class AuthenticationController {
 	}
 
 	// ----------------------------------------------------------------------------------------------------
-	// MARK: Forgot Password
+	// MARK: Forgot Password (sends a reset password link to the company email)
 	// ----------------------------------------------------------------------------------------------------
-	public static async forgotPassword({ response, validator, i18n, env }: HTTPContext) {
+	public static async forgotPassword({ response, validator, i18n, env, logger }: HTTPContext) {
 		const body = await validator.validateBody(AuthenticationValidator, 'forgotPassword')
 
-		const user = await Users.findByAny(authConfig.users.resetPasswordColumns, body.identifier)
+		const user = await Users.findBy(users.email, body.email)
 
-		if (!user) {
-			throw new BadRequestException({
-				message: i18n.t('auth.Forgot_Password_Account_Not_Exist'),
-				error: undefined,
+		// Only verified, active accounts get a link; the answer is the same either way
+		// so the form cannot be used to find out which emails have an account.
+		if (user && user.isActive && user.verifiedAt && user.password) {
+			await AuthenticationService.assertCanSendVerificationLink(user, i18n, VerificationCodePurpose.ForgotPassword)
+
+			const resetLink = await AuthenticationService.createVerificationLink(
+				user,
+				env.variables.FRONTEND_URL,
+				VerificationCodePurpose.ForgotPassword
+			)
+
+			if (!env.isProduction) {
+				// Makes local development possible without a configured email provider
+				logger.info(`Reset password link for ${user.email}: ${resetLink}`)
+			}
+
+			await EmailService.sendEmail({
+				from: env.variables.SENDER_EMAIL,
+				senderName: env.variables.SENDER_NAME,
+				to: user.email,
+				receiverName: user.fullName,
+				subject: i18n.t('auth.Email.Reset_Password_Link_Subject'),
+				content: i18n.t('auth.Email.Reset_Password_Link_Content', {
+					name: user.fullName,
+					resetLink,
+					minutes: portalConfig.resetPasswordLinkTTLMinutes,
+				}),
 			})
 		}
-
-		if (!user.isActive) {
-			throw new BadRequestException({
-				message: i18n.t('auth.User_Deactivated_Message'),
-				error: undefined,
-			})
-		}
-
-		const verificationCode = await VerificationCodesService.generate()
-		const hashedVerificationCode = Bun.hash(verificationCode).toString()
-
-		await VerificationCodes.create({
-			userId: user.id,
-			code: hashedVerificationCode,
-			purpose: VerificationCodePurpose.ForgotPassword,
-			expiresAt: DateTime.now().plus({ minutes: 5 }).toJSDate(),
-		})
-
-		await EmailService.sendEmail({
-			from: env.variables.SENDER_EMAIL,
-			senderName: env.variables.SENDER_NAME,
-			to: user.email,
-			receiverName: user.fullName,
-			subject: i18n.t('auth.Email.Forgot_Password_Subject'),
-			content: i18n.t('auth.Email.Forgot_Password_Content', {
-				verificationCode,
-			}),
-		})
 
 		return response.ok({
-			message: i18n.t('auth.Forgot_Password_Success_Message'),
+			message: i18n.t('auth.Reset_Password_Link_Sent_Message'),
+			email: body.email,
 		})
 	}
 
 	// ----------------------------------------------------------------------------------------------------
-	// MARK: Verify Forgot Password
+	// MARK: Verify Reset Password Link (checks the link before showing the new password form)
 	// ----------------------------------------------------------------------------------------------------
-	public static async verifyForgotPassword({ response, validator, i18n }: HTTPContext) {
-		const body = await validator.validateBody(AuthenticationValidator, 'verifyForgotPassword')
+	public static async verifyResetPasswordLink({ response, validator, i18n }: HTTPContext) {
+		const body = await validator.validateBody(AuthenticationValidator, 'verifyLink')
 
-		const hashedVerificationCode = Bun.hash(body.verification_code).toString()
+		const { user } = await AuthenticationService.resolveVerificationToken(
+			body.token,
+			i18n,
+			VerificationCodePurpose.ForgotPassword
+		)
 
-		const verificationCode = await VerificationCodes.findBy(verificationCodes.code, hashedVerificationCode, {
-			filters: [eq(verificationCodes.purpose, VerificationCodePurpose.ForgotPassword)],
+		return response.ok({
+			message: i18n.t('auth.Reset_Password_Link_Valid_Message'),
+			email: user.email,
 		})
+	}
 
-		if (!verificationCode) {
-			throw new BadRequestException({
-				message: i18n.t('auth.Invalid_Verification_Code'),
-				error: undefined,
-			})
-		}
+	// ----------------------------------------------------------------------------------------------------
+	// MARK: Reset Password (sets the new password from the reset link and logs the user in)
+	// ----------------------------------------------------------------------------------------------------
+	public static async resetPassword({ response, validator, serializer, authUser, i18n }: HTTPContext) {
+		const body = await validator.validateBody(AuthenticationValidator, 'setPassword')
 
-		if (verificationCode.isUsed) {
-			throw new BadRequestException({
-				message: i18n.t('auth.Verification_Code_Already_Used'),
-				error: undefined,
-			})
-		}
+		const { verificationCode, user } = await AuthenticationService.resolveVerificationToken(
+			body.token,
+			i18n,
+			VerificationCodePurpose.ForgotPassword
+		)
+
+		const updatedUser = await Users.update(user.id, {
+			password: await Bun.password.hash(body.password),
+		})
 
 		await VerificationCodes.update(verificationCode.id, {
 			isUsed: true,
 			usedAt: DateTime.now().toJSDate(),
 		})
 
-		return response.ok({
-			message: i18n.t('auth.Verification_Code_Verified_Successfully'),
-		})
-	}
-
-	// ----------------------------------------------------------------------------------------------------
-	// MARK: Reset Password
-	// ----------------------------------------------------------------------------------------------------
-	public static async resetPassword({ response, validator, i18n }: HTTPContext) {
-		const body = await validator.validateBody(AuthenticationValidator, 'resetPassword')
-
-		const hashedVerificationCode = Bun.hash(body.verification_code).toString()
-
-		const verificationCode = await VerificationCodes.findBy(verificationCodes.code, hashedVerificationCode)
-
-		if (!verificationCode) {
-			throw new BadRequestException({
-				message: i18n.t('auth.Invalid_Verification_Code'),
-				error: undefined,
-			})
-		}
-
-		const user = await Users.findBy(users.id, verificationCode.userId)
-
-		if (!user) {
-			throw new BadRequestException({
-				message: i18n.t('auth.Admin_Not_Found'),
-				error: undefined,
-			})
-		}
-
-		const hashedNewPassword = await Bun.password.hash(body.new_password)
-
-		await Users.update(user.id, {
-			password: hashedNewPassword,
-		})
+		const token = await authUser.passwordlessAuth(updatedUser)
 
 		return response.ok({
 			message: i18n.t('auth.Password_Reset_Success_Message'),
+			user: await serializer.serializeOne(UsersSerializer, 'full', updatedUser),
+			token,
 		})
 	}
 }

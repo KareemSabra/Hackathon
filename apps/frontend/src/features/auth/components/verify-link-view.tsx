@@ -8,6 +8,7 @@ import { useErrorMessage } from "@/hooks/use-error-message"
 import { cn } from "@/lib/utils"
 
 import { useVerifyLink } from "../hooks/use-verify-link"
+import { authService } from "../services/auth-service"
 
 import { AuthCard } from "./auth-card"
 import { richText } from "./rich-text"
@@ -17,7 +18,7 @@ import { SetPasswordForm } from "./set-password-form"
 export function VerifyLinkView({ token }: { token?: string }) {
   const t = useTranslations("auth.verify")
   const errorMessage = useErrorMessage()
-  const verification = useVerifyLink(token)
+  const verification = useVerifyLink(token, authService.verifyLink)
 
   if (verification.status === "loading") {
     return (

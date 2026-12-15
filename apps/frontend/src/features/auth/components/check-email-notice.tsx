@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { CheckIcon, MailIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { Button } from "@/components/ui/button"
@@ -12,6 +11,7 @@ import { VERIFICATION_LINK_TTL_HOURS } from "../constants"
 import { useRegister } from "../hooks/use-register"
 
 import { FormAlert } from "./form-alert"
+import { MailSentBadge } from "./mail-sent-badge"
 import { RadarCard, RadarCardTitle } from "./radar-auth-layout"
 import { richText } from "./rich-text"
 
@@ -54,20 +54,7 @@ export function CheckEmailNotice({
       }
     >
       <div className="flex flex-col items-center gap-3.5 py-2 text-center">
-        <span className="relative flex size-[72px] items-center justify-center rounded-full bg-(--radar-chip)">
-          <MailIcon
-            aria-hidden
-            strokeWidth={1.8}
-            className="size-8 text-(--radar-heading)"
-          />
-          <span className="absolute -end-0.5 bottom-0.5 flex size-6 items-center justify-center rounded-full border-[3px] border-(--radar-card) bg-(--radar-red)">
-            <CheckIcon
-              aria-hidden
-              strokeWidth={3.5}
-              className="size-3 text-white"
-            />
-          </span>
-        </span>
+        <MailSentBadge />
 
         <RadarCardTitle>{t("title")}</RadarCardTitle>
         <p className="text-[15px] leading-[1.55] text-muted-foreground">

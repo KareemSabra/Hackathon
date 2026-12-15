@@ -42,6 +42,12 @@ export type SetPasswordPayload = {
   password_confirmation: string
 }
 
+export type ForgotPasswordPayload = {
+  email: string
+}
+
+export type ResetPasswordPayload = SetPasswordPayload
+
 export type LoginPayload = {
   identifier: string
   password: string
@@ -65,6 +71,20 @@ export type VerifyLinkResponse = {
 }
 
 export type SetPasswordResponse = AuthSession & {
+  message: string
+}
+
+export type ForgotPasswordResponse = {
+  message: string
+  email: string
+}
+
+export type VerifyResetLinkResponse = {
+  message: string
+  email: string
+}
+
+export type ResetPasswordResponse = AuthSession & {
   message: string
 }
 

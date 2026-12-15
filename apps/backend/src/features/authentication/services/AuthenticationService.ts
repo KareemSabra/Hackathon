@@ -16,6 +16,34 @@ import VerificationCodes from '@/features/verificationCodes/repositories/Verific
 import { verificationCodes } from '@/features/verificationCodes/schemas/verificationCodes'
 import type { VerificationCode } from '@/features/verificationCodes/types/VerificationCode'
 
+type LinkPurpose = VerificationCodePurpose.Activation | VerificationCodePurpose.ForgotPassword
+
+const linkSettings = {
+	[VerificationCodePurpose.Activation]: {
+		path: portalConfig.verifyPath,
+		ttl: { hours: portalConfig.verificationLinkTTLHours },
+	},
+	[VerificationCodePurpose.ForgotPassword]: {
+		path: portalConfig.resetPasswordPath,
+		ttl: { minutes: portalConfig.resetPasswordLinkTTLMinutes },
+	},
+} as const
+
+const linkMessages = {
+	[VerificationCodePurpose.Activation]: {
+		alreadySent: 'auth.Verification_Link_Already_Sent',
+		invalid: 'auth.Invalid_Verification_Link',
+		used: 'auth.Verification_Link_Already_Used',
+		expired: 'auth.Verification_Link_Expired',
+	},
+	[VerificationCodePurpose.ForgotPassword]: {
+		alreadySent: 'auth.Reset_Password_Link_Already_Sent',
+		invalid: 'auth.Invalid_Reset_Password_Link',
+		used: 'auth.Reset_Password_Link_Already_Used',
+		expired: 'auth.Reset_Password_Link_Expired',
+	},
+} as const
+
 export default class AuthenticationService {
 	// ----------------------------------------------------------------------------------------------------
 	// MARK: Helpers
@@ -39,20 +67,24 @@ export default class AuthenticationService {
 	}
 
 	// ----------------------------------------------------------------------------------------------------
-	// MARK: Verification Link
+	// MARK: Verification Links (account activation and password reset)
 	// ----------------------------------------------------------------------------------------------------
 
 	/**
-	 * Throws when a verification link was already issued for this user less than the cooldown ago.
+	 * Throws when a link with this purpose was already issued for this user less than the cooldown ago.
 	 */
-	public static async assertCanSendVerificationLink(user: User, i18n: I18N) {
+	public static async assertCanSendVerificationLink(
+		user: User,
+		i18n: I18N,
+		purpose: LinkPurpose = VerificationCodePurpose.Activation
+	) {
 		const [latest] = await database
 			.select()
 			.from(verificationCodes)
 			.where(
 				and(
 					eq(verificationCodes.userId, user.id),
-					eq(verificationCodes.purpose, VerificationCodePurpose.Activation),
+					eq(verificationCodes.purpose, purpose),
 					eq(verificationCodes.isUsed, false)
 				)
 			)
@@ -65,24 +97,28 @@ export default class AuthenticationService {
 
 		if (secondsSinceLastLink < portalConfig.resendCooldownSeconds) {
 			throw new BadRequestException({
-				message: i18n.t('auth.Verification_Link_Already_Sent'),
+				message: i18n.t(linkMessages[purpose].alreadySent),
 				error: undefined,
 			})
 		}
 	}
 
 	/**
-	 * Creates a single-use verification token for the user (invalidating the previous ones)
-	 * and returns the frontend URL the user has to open to create his password.
+	 * Creates a single-use token for the user (invalidating the previous ones with the same purpose)
+	 * and returns the frontend URL the user has to open to create / reset the password.
 	 */
-	public static async createVerificationLink(user: User, frontendUrl: string): Promise<string> {
+	public static async createVerificationLink(
+		user: User,
+		frontendUrl: string,
+		purpose: LinkPurpose = VerificationCodePurpose.Activation
+	): Promise<string> {
 		await database
 			.update(verificationCodes)
 			.set({ isUsed: true, usedAt: new Date() })
 			.where(
 				and(
 					eq(verificationCodes.userId, user.id),
-					eq(verificationCodes.purpose, VerificationCodePurpose.Activation),
+					eq(verificationCodes.purpose, purpose),
 					eq(verificationCodes.isUsed, false)
 				)
 			)
@@ -92,44 +128,47 @@ export default class AuthenticationService {
 		await VerificationCodes.create({
 			userId: user.id,
 			code: this.hashToken(token),
-			purpose: VerificationCodePurpose.Activation,
-			expiresAt: DateTime.now().plus({ hours: portalConfig.verificationLinkTTLHours }).toJSDate(),
+			purpose,
+			expiresAt: DateTime.now().plus(linkSettings[purpose].ttl).toJSDate(),
 		})
 
-		const url = new URL(portalConfig.verifyPath, frontendUrl)
+		const url = new URL(linkSettings[purpose].path, frontendUrl)
 		url.searchParams.set('token', token)
 
 		return url.toString()
 	}
 
 	/**
-	 * Resolves a raw token from the verification link into its verification record and user.
+	 * Resolves a raw token from a link into its verification record and user.
 	 * Throws a localized BadRequestException when the token is invalid, used or expired.
 	 */
 	public static async resolveVerificationToken(
 		token: string,
-		i18n: I18N
+		i18n: I18N,
+		purpose: LinkPurpose = VerificationCodePurpose.Activation
 	): Promise<{ verificationCode: VerificationCode; user: User }> {
+		const messages = linkMessages[purpose]
+
 		const verificationCode = await VerificationCodes.findBy(verificationCodes.code, this.hashToken(token), {
-			filters: [eq(verificationCodes.purpose, VerificationCodePurpose.Activation)],
+			filters: [eq(verificationCodes.purpose, purpose)],
 		})
 
 		if (!verificationCode) {
-			throw new BadRequestException({ message: i18n.t('auth.Invalid_Verification_Link'), error: undefined })
+			throw new BadRequestException({ message: i18n.t(messages.invalid), error: undefined })
 		}
 
 		if (verificationCode.isUsed) {
-			throw new BadRequestException({ message: i18n.t('auth.Verification_Link_Already_Used'), error: undefined })
+			throw new BadRequestException({ message: i18n.t(messages.used), error: undefined })
 		}
 
 		if (verificationCode.expiresAt.getTime() < Date.now()) {
-			throw new BadRequestException({ message: i18n.t('auth.Verification_Link_Expired'), error: undefined })
+			throw new BadRequestException({ message: i18n.t(messages.expired), error: undefined })
 		}
 
 		const user = await Users.findBy(users.id, verificationCode.userId)
 
-		if (!user) {
-			throw new BadRequestException({ message: i18n.t('auth.Invalid_Verification_Link'), error: undefined })
+		if (!user || !user.isActive) {
+			throw new BadRequestException({ message: i18n.t(messages.invalid), error: undefined })
 		}
 
 		return { verificationCode, user }

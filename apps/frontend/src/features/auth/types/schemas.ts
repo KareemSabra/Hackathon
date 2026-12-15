@@ -6,19 +6,31 @@ import { PASSWORD_REGEX } from "../constants"
 // The schemas are factories so the validation messages follow the active language.
 type T = ReturnType<typeof useTranslations<"auth.validation">>
 
+// Only the part before the fixed company domain is typed by the user.
+function companyEmailUsername(t: T) {
+  return z
+    .string()
+    .trim()
+    .min(1, t("emailRequired"))
+    .regex(/^[\w.+-]+$/, t("emailInvalid"))
+}
+
 export function createRegisterSchema(t: T) {
   return z.object({
     department_id: z.string().min(1, t("departmentRequired")),
-    // Only the part before the fixed company domain is typed by the user.
-    username: z
-      .string()
-      .trim()
-      .min(1, t("emailRequired"))
-      .regex(/^[\w.+-]+$/, t("emailInvalid")),
+    username: companyEmailUsername(t),
   })
 }
 
 export type RegisterFormValues = z.infer<ReturnType<typeof createRegisterSchema>>
+
+export function createForgotPasswordSchema(t: T) {
+  return z.object({ username: companyEmailUsername(t) })
+}
+
+export type ForgotPasswordFormValues = z.infer<
+  ReturnType<typeof createForgotPasswordSchema>
+>
 
 export function createSetPasswordSchema(t: T) {
   return z
@@ -41,7 +53,7 @@ export type SetPasswordFormValues = z.infer<
 
 export function createLoginSchema(t: T) {
   return z.object({
-    identifier: z.string().trim().min(1, t("loginEmailRequired")),
+    username: companyEmailUsername(t),
     password: z.string().min(1, t("loginPasswordRequired")),
   })
 }

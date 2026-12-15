@@ -3,6 +3,7 @@
 import { useMemo } from "react"
 import Link from "next/link"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { ArrowRightIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useForm } from "react-hook-form"
 
@@ -19,8 +20,15 @@ import { useErrorMessage } from "@/hooks/use-error-message"
 import { useLogin } from "../hooks/use-login"
 import { createLoginSchema, type LoginFormValues } from "../types/schemas"
 
-import { AuthCard } from "./auth-card"
+import { CompanyEmailInput, stripEmailDomain } from "./company-email-input"
 import { FormAlert } from "./form-alert"
+import {
+  RadarAuthLayout,
+  RadarCard,
+  RadarCardTitle,
+  radarFieldClassName,
+  radarSubmitClassName,
+} from "./radar-auth-layout"
 
 export function LoginForm() {
   const t = useTranslations("auth.login")
@@ -32,64 +40,99 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { identifier: "", password: "" },
+    defaultValues: { username: "", password: "" },
   })
 
   return (
-    <AuthCard
-      title={t("title")}
-      description={t("description")}
-      footer={
-        <span>
-          {t("firstTime")}{" "}
-          <Link
-            href="/register"
-            className="font-medium text-foreground underline"
-          >
-            {t("getAccess")}
-          </Link>
-        </span>
-      }
-    >
-      <form onSubmit={handleSubmit((values) => submit(values))} noValidate>
-        <FieldGroup>
-          {error ? <FormAlert>{errorMessage(error)}</FormAlert> : null}
+    <RadarAuthLayout>
+      <RadarCard
+        footer={
+          <span>
+            {t("firstTime")}{" "}
+            <Link
+              href="/register"
+              className="font-bold text-(--radar-heading) underline underline-offset-3"
+            >
+              {t("getAccess")}
+            </Link>
+          </span>
+        }
+      >
+        <form onSubmit={handleSubmit((values) => submit(values))} noValidate>
+          <FieldGroup>
+            <div className="flex flex-col gap-2">
+              <RadarCardTitle>{t("title")}</RadarCardTitle>
+              <p className="text-[15px] leading-[1.55] text-muted-foreground">
+                {t("description")}
+              </p>
+            </div>
 
-          <Field data-invalid={!!errors.identifier}>
-            <FieldLabel htmlFor="identifier">{t("emailLabel")}</FieldLabel>
-            <Input
-              id="identifier"
-              type="email"
-              dir="ltr"
-              className="text-start"
-              autoComplete="username"
-              placeholder={t("emailPlaceholder")}
-              aria-invalid={!!errors.identifier}
-              {...register("identifier")}
-            />
-            <FieldError errors={[errors.identifier]} />
-          </Field>
+            {error ? <FormAlert>{errorMessage(error)}</FormAlert> : null}
 
-          <Field data-invalid={!!errors.password}>
-            <FieldLabel htmlFor="password">{t("passwordLabel")}</FieldLabel>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              aria-invalid={!!errors.password}
-              {...register("password")}
-            />
-            <FieldError errors={[errors.password]} />
-          </Field>
+            <Field data-invalid={!!errors.username}>
+              <FieldLabel htmlFor="email" className="font-bold">
+                {t("emailLabel")}
+              </FieldLabel>
+              <CompanyEmailInput
+                id="email"
+                autoFocus
+                placeholder={t("emailPlaceholder")}
+                aria-invalid={!!errors.username}
+                {...register("username", {
+                  onChange: (event) => {
+                    const username = stripEmailDomain(event.target.value)
 
-          <Button type="submit" size="lg" disabled={isPending}>
-            {isPending ? t("submitting") : t("submit")}
-          </Button>
-        </FieldGroup>
-      </form>
-    </AuthCard>
+                    if (username !== null) {
+                      setValue("username", username, { shouldValidate: true })
+                    }
+                  },
+                })}
+              />
+              <FieldError errors={[errors.username]} />
+            </Field>
+
+            <Field data-invalid={!!errors.password}>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="password" className="font-bold">
+                  {t("passwordLabel")}
+                </FieldLabel>
+                <Link
+                  href="/forgot-password"
+                  className="text-sm font-semibold text-(--radar-heading) underline-offset-3 hover:underline"
+                >
+                  {t("forgotPassword")}
+                </Link>
+              </div>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                className={radarFieldClassName}
+                aria-invalid={!!errors.password}
+                {...register("password")}
+              />
+              <FieldError errors={[errors.password]} />
+            </Field>
+
+            <Button
+              type="submit"
+              size="lg"
+              disabled={isPending}
+              className={radarSubmitClassName}
+            >
+              {isPending ? t("submitting") : t("submit")}
+              <ArrowRightIcon
+                aria-hidden
+                className="size-[18px] rtl:-scale-x-100"
+              />
+            </Button>
+          </FieldGroup>
+        </form>
+      </RadarCard>
+    </RadarAuthLayout>
   )
 }

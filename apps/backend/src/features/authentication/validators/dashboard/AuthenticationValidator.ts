@@ -79,52 +79,15 @@ export default class AuthenticationValidator {
 			})
 	}
 
+	// Reset password: company email that receives the reset link
+	// (the new password is then sent with `setPassword`, the same rules as the sign-up)
 	forgotPassword() {
 		return z.object({
-			identifier: z.email({
-				message: this.context.i18n.t('users.Validation.Email_Invalid_Error'),
-			}),
-		})
-	}
-
-	resendForgotPasswordVerificationCode() {
-		return z.object({
-			identifier: z.email({
-				message: this.context.i18n.t('users.Validation.Email_Invalid_Error'),
-			}),
-		})
-	}
-
-	verifyForgotPassword() {
-		return z.object({
-			verification_code: z.string().length(6, {
-				message: this.context.i18n.t('auth.Validation.Verification_Code_Length_Error'),
-			}),
-		})
-	}
-
-	resetPassword() {
-		return z.object({
-			verification_code: z.string().length(6, {
-				message: this.context.i18n.t('auth.Validation.Verification_Code_Length_Error'),
-			}),
-			new_password: z
+			email: z
 				.string()
-				.min(8, { message: this.context.i18n.t('users.Validation.Password_Min_Length_Error') })
-				.max(64, {
-					message: this.context.i18n.t('users.Validation.Password_Max_Length_Error'),
-				})
-				.regex(userRegexPatterns.password, {
-					message: this.context.i18n.t('users.Validation.Password_Regex_Error'),
-				}),
-		})
-	}
-
-	verify() {
-		return z.object({
-			verification_code: z.string().length(6, {
-				message: this.context.i18n.t('auth.Validation.Verification_Code_Length_Error'),
-			}),
+				.trim()
+				.toLowerCase()
+				.pipe(z.email({ message: this.context.i18n.t('users.Validation.Email_Invalid_Error') })),
 		})
 	}
 }

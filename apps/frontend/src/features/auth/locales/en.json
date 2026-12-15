@@ -3,7 +3,9 @@
     "register": "Get access | Portal",
     "verify": "Create password | Portal",
     "login": "Login | Portal",
-    "dashboard": "Dashboard | Portal"
+    "dashboard": "Dashboard | Portal",
+    "forgotPassword": "Forgot password | Portal",
+    "resetPassword": "Reset password | Portal"
   },
   "register": {
     "title": "Get access to the portal",
@@ -38,7 +40,9 @@
     "featureTitle": "Request a feature",
     "featureText": "Describe the business need, not the solution.",
     "trackTitle": "Track to release",
-    "trackText": "Get notified at every decision."
+    "trackText": "Get notified at every decision.",
+    "resetStepsLabel": "Reset password steps",
+    "stepNewPassword": "New password"
   },
   "verify": {
     "loadingTitle": "Verifying your link",
@@ -59,11 +63,12 @@
     "submitting": "Creating password..."
   },
   "login": {
-    "title": "Login",
-    "description": "Enter your company email and password.",
-    "emailLabel": "Email",
-    "emailPlaceholder": "first.last@yourparts.com",
+    "title": "Welcome back",
+    "description": "Log in with your company email to report defects, request features and follow your requests.",
+    "emailLabel": "Company email",
+    "emailPlaceholder": "first.last",
     "passwordLabel": "Password",
+    "forgotPassword": "Forgot password?",
     "submit": "Login",
     "submitting": "Logging in...",
     "firstTime": "First time here?",
@@ -71,11 +76,16 @@
   },
   "dashboard": {
     "welcome": "Welcome, {name}",
-    "subtitle": "You are logged in to the portal.",
+    "subtitle": "You are logged in to Denamo Radar. Pick up where you left off.",
     "email": "Email",
     "department": "Department",
     "openRequests": "My requests",
-    "logout": "Logout"
+    "logout": "Logout",
+    "role": "Role",
+    "roleHod": "Head of department",
+    "roleMember": "Team member",
+    "newRequest": "New request",
+    "loading": "Loading your account..."
   },
   "validation": {
     "departmentRequired": "Please select your department.",
@@ -85,7 +95,38 @@
     "passwordInvalid": "Password must be 8-32 characters with an uppercase letter, a lowercase letter, a number and a special character.",
     "confirmRequired": "Please confirm your password.",
     "passwordMismatch": "Passwords do not match.",
-    "loginEmailRequired": "Please enter your email.",
     "loginPasswordRequired": "Please enter your password."
+  },
+  "forgotPassword": {
+    "title": "Forgot your password?",
+    "description": "Enter your company email and we will send you a link to choose a new password.",
+    "emailLabel": "Company email",
+    "emailPlaceholder": "first.last",
+    "submit": "Send reset link",
+    "submitting": "Sending link...",
+    "remembered": "Remembered your password?",
+    "login": "Login"
+  },
+  "resetEmail": {
+    "title": "Check your email",
+    "description": "If <strong>{email}</strong> has an account, we sent it a link to reset your password. The link expires in {minutes} minutes.",
+    "resend": "Resend reset link",
+    "resending": "Sending...",
+    "resent": "A new link has been sent.",
+    "changeEmail": "Use a different email"
+  },
+  "resetPassword": {
+    "loadingTitle": "Checking your link",
+    "loadingDescription": "Please wait while we check your reset password link...",
+    "invalidTitle": "Link not valid",
+    "missingToken": "This reset password link is missing its token. Please request a new one.",
+    "requestNewLink": "Request a new link",
+    "goToLogin": "Back to login",
+    "title": "Choose a new password",
+    "description": "Set a new password for <strong>{email}</strong>. You will be logged in right after.",
+    "passwordLabel": "New password",
+    "confirmLabel": "Confirm new password",
+    "submit": "Reset password & login",
+    "submitting": "Resetting password..."
   }
 }

@@ -7,4 +7,8 @@ export const portalConfig = {
 	resendCooldownSeconds: 60,
 	/** Frontend route that receives the verification link. */
 	verifyPath: '/verify',
+	/** How long the reset password link stays valid. */
+	resetPasswordLinkTTLMinutes: 30,
+	/** Frontend route that receives the reset password link. */
+	resetPasswordPath: '/reset-password',
 } as const

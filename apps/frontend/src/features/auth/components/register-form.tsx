@@ -15,7 +15,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -31,8 +30,13 @@ import { useDepartments } from "../hooks/use-departments"
 import { useRegister } from "../hooks/use-register"
 import { createRegisterSchema, type RegisterFormValues } from "../types/schemas"
 
+import { CompanyEmailInput, stripEmailDomain } from "./company-email-input"
 import { FormAlert } from "./form-alert"
-import { RadarCard, RadarCardTitle } from "./radar-auth-layout"
+import {
+  RadarCard,
+  RadarCardTitle,
+  radarSubmitClassName,
+} from "./radar-auth-layout"
 
 type RegisterFormProps = {
   onSuccess: (submission: { email: string; departmentId: string }) => void
@@ -176,37 +180,20 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
             <FieldLabel htmlFor="email" className="font-bold">
               {t("emailLabel")}
             </FieldLabel>
-            <div
-              dir="ltr"
-              className="flex items-stretch overflow-hidden rounded-xl border-[1.5px] border-(--radar-field-border) bg-(--radar-field) transition-[border-color,box-shadow] focus-within:border-(--radar-red) focus-within:ring-4 focus-within:ring-(--radar-red)/20 has-[[aria-invalid=true]]:border-destructive"
-            >
-              <Input
-                className="h-[50px] rounded-none border-0 bg-transparent px-4 text-[15px] text-foreground focus-visible:ring-0 aria-invalid:ring-0 md:text-[15px] dark:bg-transparent"
-                id="email"
-                type="text"
-                inputMode="email"
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
-                placeholder={t("emailPlaceholder")}
-                aria-invalid={!!errors.username}
-                {...register("username", {
-                  // Pasting a full email keeps only the part before the fixed domain
-                  onChange: (event) => {
-                    const value: string = event.target.value
+            <CompanyEmailInput
+              id="email"
+              placeholder={t("emailPlaceholder")}
+              aria-invalid={!!errors.username}
+              {...register("username", {
+                onChange: (event) => {
+                  const username = stripEmailDomain(event.target.value)
 
-                    if (value.includes("@")) {
-                      setValue("username", value.split("@")[0], {
-                        shouldValidate: true,
-                      })
-                    }
-                  },
-                })}
-              />
-              <span className="flex items-center border-s border-border bg-(--radar-chip) px-4 font-(family-name:--font-display) text-[15px] font-semibold whitespace-nowrap text-(--radar-chip-foreground)">
-                {COMPANY_EMAIL_DOMAIN}
-              </span>
-            </div>
+                  if (username !== null) {
+                    setValue("username", username, { shouldValidate: true })
+                  }
+                },
+              })}
+            />
             <FieldError errors={[errors.username]} />
             <FieldDescription className="flex items-center gap-1.5 text-[13px]">
               <LockIcon aria-hidden className="size-[15px] shrink-0" />
@@ -218,7 +205,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
             type="submit"
             size="lg"
             disabled={registration.isPending}
-            className="h-[54px] gap-2.5 rounded-xl bg-(--radar-red) text-base font-bold text-white hover:bg-(--radar-red-hover)"
+            className={radarSubmitClassName}
           >
             {registration.isPending ? t("submitting") : t("submit")}
             <ArrowRightIcon
