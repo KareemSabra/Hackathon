@@ -1,0 +1,5 @@
+{
+	"Invalid_Verification_Code_Message": "This verification code is incorrect, please try again.",
+	"Verification_Code_Already_Used_Message": "This verification code is already used, please try again.",
+	"Verification_Code_Sent_Successfully": "A new verification code has been sent successfully. Please check your email."
+}

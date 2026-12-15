@@ -1,0 +1,33 @@
+{
+	"User_Not_Found_Message": "لم يتم العثور على المستخدم بالمعرف المقدم، يرجى التحقق من المعرف والمحاولة مرة أخرى.",
+	"User_Deleted_Successfully_Message": "تم حذف المستخدم بنجاح",
+	"User_Activated_Successfully_Message": "تم تفعيل المستخدم بنجاح",
+	"User_Deactivated_Successfully_Message": "تم إلغاء تفعيل المستخدم بنجاح",
+	"You_Cannot_Deactivate_Yourself_Message": "لا يمكنك إلغاء تفعيل نفسك",
+	"User_Already_Activated_Message": "المستخدم مفعل بالفعل",
+	"User_Already_Deactivated_Message": "تم إلغاء تفعيل المستخدم بالفعل",
+	"male": "ذكر",
+	"female": "أنثى",
+	"Validation": {
+		"Full_Name_Min_Length_Error": "يجب أن يكون الاسم الكامل على الأقل حرفين",
+		"Full_Name_Max_Length_Error": "يجب أن يكون الاسم الكامل أقل من 100 حرف",
+		"Email_Invalid_Error": "يجب أن يكون عنوان البريد الإلكتروني صالحاً.",
+		"Email_Unique_Error": "عنوان البريد الإلكتروني موجود بالفعل، يرجى استخدام عنوان بريد إلكتروني فريد.",
+		"Email_Min_Length_Error": "يجب أن يكون البريد الإلكتروني على الأقل 6 أحرف.",
+		"Email_Max_Length_Error": "يجب أن يكون البريد الإلكتروني أقل من 255 حرف.",
+		"Phone_Invalid_Error": "يجب أن يكون رقم الهاتف صالحاً.",
+		"Phone_Unique_Error": "رقم الهاتف موجود بالفعل، يرجى استخدام رقم هاتف فريد.",
+		"Password_Min_Length_Error": "يجب أن تكون كلمة المرور على الأقل 8 أحرف.",
+		"Password_Max_Length_Error": "يجب أن تكون كلمة المرور أقل من 32 حرف.",
+		"Password_Regex_Error": "يجب أن تحتوي كلمة المرور على الأقل 8 أحرف، حرف كبير واحد، حرف صغير واحد، رقم واحد ورمز خاص واحد.",
+		"Username_Min_Length_Error": "يجب أن يكون اسم المستخدم على الأقل 4 أحرف.",
+		"Username_Max_Length_Error": "يجب أن يكون اسم المستخدم أقل من 40 حرف.",
+		"Username_Invalid_Error": "يجب أن يحتوي اسم المستخدم على أحرف وأرقام وشرطات سفلية وشرطات ونقاط فقط.",
+		"User_Attachment_ID_Exists_Error": "لم يتم العثور على المرفق بالمعرف المقدم، يرجى التحقق من المعرف والمحاولة مرة أخرى.",
+		"Contract_Renew_At_Future_Error": "يجب أن يكون تاريخ تجديد العقد في المستقبل.",
+		"License_Renew_At_Future_Error": "يجب أن يكون تاريخ تجديد الترخيص في المستقبل.",
+		"Job_Title_Min_Length_Error": "يجب أن يكون المسمى الوظيفي على الأقل حرفين.",
+		"Job_Title_Max_Length_Error": "يجب أن يكون المسمى الوظيفي أقل من 100 حرف.",
+		"Gender_Invalid_Error": "يجب أن يكون الجنس صالحاً."
+	}
+}

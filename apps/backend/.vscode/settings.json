@@ -1,0 +1,34 @@
+{
+	"editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "always"
+    },
+    "eslint.run": "onType",
+	"cSpell.words": [
+		"bunx",
+		"cachexs",
+		"CEQUENS",
+		"datetime",
+		"Elysia",
+		"elysiajs",
+		"fetchly",
+		"HackathonAPIs",
+		"ilike",
+		"opentelemetry",
+		"passwordless",
+		"psql",
+		"reportee",
+		"reschedulable",
+		"signale",
+		"Unacknowledge",
+		"Unsnooze",
+		"unsnoozed",
+		"Upserted",
+		"uuidv"
+	],
+	"i18n-ally.localesPaths": [
+		"src/locales",
+		"src/core/i18n"
+	],
+	"i18n-ally.keystyle": "nested",
+	"npm.packageManager": "bun"
+}

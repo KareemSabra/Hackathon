@@ -1,0 +1,9 @@
+{
+	"User_Not_Found": "لم يتم العثور على المستخدم",
+	"Admin_Not_Found": "لم يتم العثور على المسؤول",
+	"Current_Password_Is_Incorrect": "كلمة المرور الحالية غير صحيحة، يرجى المحاولة مرة أخرى.",
+	"Password_Changed_Successfully": "تم تغيير كلمة المرور بنجاح.",
+	"New_Password_Is_Same_As_Current_Password": "كلمة المرور الجديدة هي نفس كلمة المرور الحالية، يرجى استخدام كلمة مرور مختلفة",
+	"User_Already_Verified": "تم التحقق من هذا الحساب بالفعل",
+	"Account_Verified_Successfully": "تم التحقق من حسابك بنجاح"
+}

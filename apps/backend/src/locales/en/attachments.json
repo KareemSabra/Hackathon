@@ -1,0 +1,12 @@
+{
+	"Attachment_Not_Found_Message": "Attachment not found",
+	"Attachment_Deleted_Successfully_Message": "Attachment has been deleted successfully",
+	"Attachment_Upload_Error_Message": "Error from S3 while uploading object. The object was too large. To upload objects larger than 5GB, use the S3 console (160GB max) or the multipart upload API (5TB max).",
+	"Attachment_Upload_Caught_Message": "Error from S3 while uploading object to bucket.",
+	"user": "User",
+	"users": "User",
+	"avatars": "Avatars",
+	"Validation": {
+		"Attachment_Not_Found_Message": "This attachment does not exist, please try another attachment"
+	}
+}

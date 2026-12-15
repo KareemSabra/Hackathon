@@ -1,0 +1,6 @@
+{
+	"Role_Permission_Deleted_Successfully_Message": "تم حذف صلاحية الدور بنجاح.",
+	"Validation": {
+		"Permission_Ids_Unique_Error": "هذه الصلاحيات مُعيّنة بالفعل لهذا الدور."
+	}
+}

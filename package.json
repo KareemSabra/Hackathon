@@ -1,0 +1,22 @@
+{
+  "name": "hackathon",
+  "version": "0.0.1",
+  "private": true,
+  "packageManager": "bun@1.4.3",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:frontend": "turbo run dev --filter=@hackathon/frontend",
+    "dev:backend": "turbo run dev --filter=@hackathon/backend",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "turbo": "^2.11.14"
+  }
+}

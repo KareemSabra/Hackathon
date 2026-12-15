@@ -1,0 +1,25 @@
+import PermissionsSeeder from '@/features/permissions/seeders/PermissionsSeeder'
+import RolesSeeder from '@/features/roles/seeders/RolesSeeder'
+import UsersSeeder from '@/features/users/seeders/UsersSeeder'
+
+export default async function seed(seeders: string[] = []) {
+	for (const seeder of seeders) {
+		switch (seeder) {
+			case 'roles': {
+				await RolesSeeder.seed()
+				break
+			}
+			case 'users': {
+				await UsersSeeder.seed()
+				break
+			}
+			case 'permissions': {
+				await PermissionsSeeder.seed()
+				break
+			}
+			default: {
+				throw new Error(`Seeder ${seeder} not found!`)
+			}
+		}
+	}
+}

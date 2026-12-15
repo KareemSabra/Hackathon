@@ -1,0 +1,6 @@
+{
+    "Forbidden_Exception_Message": "ليس لديك إذن للوصول إلى هذا المورد.",
+    "Body_Validation_Exception_Message": "واحد أو أكثر من المدخلات غير صالحة. يرجى التحقق من طلبك والمحاولة مرة أخرى.",
+    "Param_Validation_Exception_Message": "معلمة واحدة أو أكثر غير صالحة. يرجى التحقق من طلبك والمحاولة مرة أخرى.",
+    "Query_Validation_Exception_Message": "معلمة استعلام واحدة أو أكثر غير صالحة. يرجى التحقق من طلبك والمحاولة مرة أخرى."
+}

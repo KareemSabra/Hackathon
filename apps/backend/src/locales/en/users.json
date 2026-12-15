@@ -1,0 +1,33 @@
+{
+	"User_Not_Found_Message": "The user with the provided id was not found, Please verify the ID and try again.",
+	"User_Deleted_Successfully_Message": "The user has been deleted successfully",
+	"User_Activated_Successfully_Message": "The user has been activated successfully",
+	"User_Deactivated_Successfully_Message": "The user has been deactivated successfully",
+	"You_Cannot_Deactivate_Yourself_Message": "You cannot deactivate yourself",
+	"User_Already_Activated_Message": "The user is already activated",
+	"User_Already_Deactivated_Message": "The user is already deactivated",
+	"male": "Male",
+	"female": "Female",
+	"Validation": {
+		"Full_Name_Min_Length_Error": "Full name must be at least 2 characters long",
+		"Full_Name_Max_Length_Error": "Full name must be less than 100 characters long",
+		"Email_Invalid_Error": "Email address should be valid.",
+		"Email_Unique_Error": "Email address already exists, please use a unique email address.",
+		"Email_Min_Length_Error": "Email must be at least 6 characters long.",
+		"Email_Max_Length_Error": "Email must be less than 255 characters long.",
+		"Phone_Invalid_Error": "Phone number should be valid.",
+		"Phone_Unique_Error": "Phone number already exists, please use a unique phone number.",
+		"Password_Min_Length_Error": "Password must be at least 8 characters long.",
+		"Password_Max_Length_Error": "Password must be less than 32 characters long.",
+		"Password_Regex_Error": "Password must contain at least 8 characters, 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character.",
+		"Username_Min_Length_Error": "Username must be at least 4 characters long.",
+		"Username_Max_Length_Error": "Username must be less than 40 characters long.",
+		"Username_Invalid_Error": "Username must contain only letters, numbers, underscores, hyphens and dots.",
+		"User_Attachment_ID_Exists_Error": "The attachment with the provided id was not found, Please verify the ID and try again.",
+		"Contract_Renew_At_Future_Error": "Contract renewal date must be a future date.",
+		"License_Renew_At_Future_Error": "License renewal date must be a future date.",
+		"Job_Title_Min_Length_Error": "Job title must be at least 2 characters long.",
+		"Job_Title_Max_Length_Error": "Job title must be less than 100 characters long.",
+		"Gender_Invalid_Error": "Gender must be a valid gender."
+	}
+}

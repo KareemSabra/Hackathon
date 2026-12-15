@@ -1,0 +1,43 @@
+{
+    "include": [
+        "**/*"
+    ],
+    "exclude": [
+        "node_modules",
+        "build"
+    ],
+    "compilerOptions": {
+        "noErrorTruncation": true,
+        "emitDecoratorMetadata": true,
+        "experimentalDecorators": true,
+        "target": "ES2021",
+        "module": "ES2022",
+        "moduleResolution": "Bundler",
+        "types": [
+            "bun"
+        ],
+        "downlevelIteration": true,
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "strict": true,
+        "strictPropertyInitialization": false,
+        "noImplicitAny": true,
+        "strictNullChecks": true,
+        "strictFunctionTypes": true,
+        "skipLibCheck": true,
+        "outDir": "build",
+        "jsx": "react",
+        "jsxFactory": "Html.createElement",
+        "jsxFragmentFactory": "Html.Fragment",
+        "paths": {
+            "@/*": [
+                "./src/*"
+            ]
+        },
+        "sourceMap": true,
+        "inlineSources": true,
+        // Set `sourceRoot` to  "/" to strip the build path prefix
+        // from generated source code references.
+     
+    }
+}

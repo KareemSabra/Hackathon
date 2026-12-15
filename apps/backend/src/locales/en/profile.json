@@ -1,0 +1,9 @@
+{
+    "User_Not_Found": "User not found",
+    "Admin_Not_Found": "Admin not found",
+    "Current_Password_Is_Incorrect": "Your current password is incorrect, please try again.",
+    "Password_Changed_Successfully": "Your password has been changed successfully.",
+    "New_Password_Is_Same_As_Current_Password": "New password is same as current password, please use a different password",
+    "User_Already_Verified": "This account is already verified",
+    "Account_Verified_Successfully": "Your account has been verified successfully"
+}

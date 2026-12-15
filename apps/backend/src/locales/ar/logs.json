@@ -1,0 +1,20 @@
+{
+	"Log_Not_Found_Message": "السجل غير موجود",
+	"user": "المستخدم",
+	"role": "الدور",
+	"role_permission": "صلاحية الدور",
+	"create": "إنشاء",
+	"update": "تحديث",
+	"delete": "حذف",
+	"assign": "تعيين",
+	"deactivate": "تعطيل",
+	"activate": "تفعيل",
+	"text": "نص",
+	"number": "رقم",
+	"url": "رابط",
+	"boolean": "قيمة إلزامية",
+	"date": "تاريخ",
+	"attachment": "ملف",
+	"close": "إغلاق",
+	"reopen": "إعادة فتح"
+}

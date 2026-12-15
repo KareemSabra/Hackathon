@@ -1,0 +1,9 @@
+{
+	"Role_Not_Found_Message": "Role not found",
+	"Role_Deleted_Successfully_Message": "Role has been successfully deleted",
+	"Role_Already_Deactivated_Message": "Role is already deactivated",
+	"Role_Already_Activated_Message": "Role is already activated",
+	"Role_Deactivated_Successfully_Message": "Role has been successfully deactivated",
+	"Role_Activated_Successfully_Message": "Role has been successfully activated",
+	"Role_Cannot_Be_Deactivated_Message": "Role cannot be deactivated"
+}

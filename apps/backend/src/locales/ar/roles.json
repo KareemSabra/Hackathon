@@ -1,0 +1,9 @@
+{
+	"Role_Not_Found_Message": "الدور غير موجود",
+	"Role_Deleted_Successfully_Message": "تم حذف الدور بنجاح",
+	"Role_Already_Deactivated_Message": "الدور معطل بالفعل",
+	"Role_Already_Activated_Message": "الدور مفعل بالفعل",
+	"Role_Deactivated_Successfully_Message": "تم تعطيل الدور بنجاح",
+	"Role_Activated_Successfully_Message": "تم تفعيل الدور بنجاح",
+	"Role_Cannot_Be_Deactivated_Message": "لا يمكن تعطيل هذا الدور"
+}

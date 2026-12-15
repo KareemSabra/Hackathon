@@ -1,0 +1,7 @@
+{
+	"Role_Permission_Deleted_Successfully_Message": "Role Permission deleted successfully.",
+	"Role_Permission_Not_Found_Message": "Role Permission not found.",
+	"Validation":{
+		"Permission_Ids_Unique_Error": "These permissions are already assigned to this role."
+	}
+}

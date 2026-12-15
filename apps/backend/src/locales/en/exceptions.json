@@ -1,0 +1,6 @@
+{
+	"Forbidden_Exception_Message": "You do not have permission to access this feature.",
+	"Body_Validation_Exception_Message": "One or more inputs are invalid. Please check your request and try again.",
+	"Param_Validation_Exception_Message": "One or more parameters are invalid. Please check your request and try again.",
+	"Query_Validation_Exception_Message": "One or more query parameters are invalid. Please check your request and try again."
+}

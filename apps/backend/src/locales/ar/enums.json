@@ -1,0 +1,40 @@
+{
+	"order_by": {
+		"asc": "تصاعدي",
+		"desc": "تنازلي"
+	},
+	"gender": {
+		"male": "ذكر",
+		"female": "أنثى"
+	},
+	"reference_type": {
+		"users": "مستخدم",
+		"avatars": "الصور الرمزية"
+	},
+	"permission_groups": {
+		"users": "المستخدمون",
+		"attachments": "المرفقات",
+		"logs": "السجلات",
+		"roles": "الأدوار",
+		"log_fields": "حقول السجل"
+	},
+	"log_action": {
+		"create": "إنشاء",
+		"update": "تحديث",
+		"delete": "حذف",
+		"assign": "تعيين"
+	},
+	"log_field_type": {
+		"text": "نص",
+		"number": "رقم",
+		"url": "رابط",
+		"boolean": "قيمة منطقية",
+		"date": "تاريخ",
+		"attachment": "مرفق"
+	},
+	"log_reference_type": {
+		"user": "مستخدم",
+		"role": "الدور",
+		"role_permission": "صلاحية الدور"
+	}
+}

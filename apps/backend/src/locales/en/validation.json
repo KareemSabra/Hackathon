@@ -1,0 +1,23 @@
+{
+	"attachments": {
+		"Max_File_Size": "File size must be less than {maxSize}MB",
+		"Accepted_File_Extensions": "File must be one of the following extensions: {acceptedExtensions}"
+	},
+	"string": {
+		"required": "This field is required",
+		"unique": "This field must be unique",
+		"min": "This field must be at least {min} characters",
+		"max": "This field must be at most {max} characters",
+		"min_max": "This field must be between {min} and {max} characters",
+		"name": "This field must be a valid name",
+		"title": "This field must be a valid title",
+		"email": "This field must be a valid email",
+		"phone": "This field must be a valid phone number"
+	},
+	"array": {
+		"distinct": "Array contains duplicate items, please remove duplicates"
+	},
+	"file": {
+		"invalid_base64_format": "Invalid base64 format"
+	}
+}

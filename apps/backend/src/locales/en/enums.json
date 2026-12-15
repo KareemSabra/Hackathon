@@ -1,0 +1,40 @@
+{
+	"order_by": {
+		"asc": "Ascending",
+		"desc": "Descending"
+	},
+	"gender": {
+		"male": "Male",
+		"female": "Female"
+	},
+	"reference_type": {
+		"users": "User",
+		"avatars": "Avatars"
+	},
+	"permission_groups": {
+		"users": "Users",
+		"attachments": "Attachments",
+		"logs": "Logs",
+		"roles": "Roles",
+		"log_fields": "Log Fields"
+	},
+	"log_action": {
+		"create": "Create",
+		"update": "Update",
+		"delete": "Delete",
+		"assign": "Assign"
+	},
+	"log_field_type": {
+		"text": "Text",
+		"number": "Number",
+		"url": "URL",
+		"boolean": "Boolean",
+		"date": "Date",
+		"attachment": "Attachment"
+	},
+	"log_reference_type": {
+		"user": "User",
+		"role": "Role",
+		"role_permission": "Role Permission"
+	}
+}

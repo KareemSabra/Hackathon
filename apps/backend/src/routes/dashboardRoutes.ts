@@ -1,0 +1,34 @@
+import Elysia from 'elysia'
+
+import Health from '@/core/health'
+import type { HTTPContext } from '@/core/http/types/HTTPContext'
+import { attachmentsRoutes } from '@/features/attachments/routes/dashboardRoutes'
+import AuthMiddleware from '@/features/authentication/middlewares/dashboard/AuthMiddleware'
+import { authenticationRoutes } from '@/features/authentication/routes/dashboardRoutes'
+import { logsRoutes } from '@/features/logs/routes/dashboardRoutes'
+import { permissionsRoutes } from '@/features/permissions/routes/dashboardRoutes'
+import { profileRoutes } from '@/features/profile/routes/dashboardRoutes'
+import { rolesRoutes } from '@/features/roles/routes/dashboardRoutes'
+import { systemEnumsRoutes } from '@/features/systemEnums/routes/dashboardRoutes'
+import { usersRoutes } from '@/features/users/routes/dashboardRoutes'
+
+export const dashboardRoutes = new Elysia({ prefix: '/dashboard' })
+	.get('/', async () => ({ message: `Hackathon APIs Dashboard API ${process.env.APP_ENV}`, version: '1.0.0' }))
+	.get('/health', async () => await Health.check())
+	.use(systemEnumsRoutes)
+	.use(authenticationRoutes)
+	.guard(
+		{
+			beforeHandle: async (context) => {
+				await AuthMiddleware.checkAuth(context as unknown as HTTPContext)
+			},
+		},
+		(router) =>
+			router
+				.use(profileRoutes)
+				.use(usersRoutes)
+				.use(rolesRoutes)
+				.use(attachmentsRoutes)
+				.use(permissionsRoutes)
+				.use(logsRoutes)
+	)

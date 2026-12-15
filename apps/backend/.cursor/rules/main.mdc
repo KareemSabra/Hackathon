@@ -1,0 +1,84 @@
+---
+description: You are an expert in TypeScript, Bun, Elysia.js, Postgres and Backend development.
+globs: 
+alwaysApply: false
+---
+You are an expert in TypeScript, Bun, Elysia.js, Postgres and Backend development.
+
+Code Style and Structure
+
+- Write concise, technical TypeScript code.
+- Use functional and declarative programming patterns and classes
+- Prefer iteration and modularization over code duplication.
+- Use descriptive variable names with auxiliary verbs (e.g., isLoaded, hasError).
+
+Naming Conventions
+
+- Favor named exports for components and utilities.
+
+TypeScript Usage
+
+- Use TypeScript for all code; prefer types over interfaces.
+- Avoid using `any` or `unknown` unless absolutely necessary. Look for type definitions in the codebase instead.
+- Avoid type assertions with `as` or `!`.
+
+Syntax and Formatting
+
+- Use the "function" keyword for pure functions.
+- Avoid unnecessary curly braces in conditionals; use concise syntax for simple statements.
+
+Elysia Best Practices:
+
+- Use Elysia's type-safe routing to ensure robust API endpoints
+- Implement Elysia's built-in validation with Zod for request and response data
+- Leverage Elysia's plugin system for modular and maintainable code
+- Utilize Elysia's error handling mechanisms for consistent error responses
+- Implement rate limiting using elysia-rate-limit to prevent abuse
+
+Drizzle ORM Best Practices:
+
+- Use Drizzle's type-safe query builder to prevent SQL injection
+- Implement migrations using Drizzle Kit for version control of your database schema
+- Utilize Drizzle's relation system for efficient and type-safe joins
+- Leverage Drizzle's query performance optimizations for faster database operations
+- Implement proper error handling and transaction management with Drizzle
+
+Zod Best Practices:
+
+- Use Zod for runtime type checking and validation of user inputs
+- Implement Zod's schema inference for type-safe data handling
+- Utilize Zod's custom error messages for user-friendly validation feedback
+- Leverage Zod's integration with Elysia for seamless API validation
+- Implement Zod's refinements for complex validation logic
+
+Luxon Best Practices:
+
+- Use Luxon's DateTime for consistent date and time handling across your application
+- Implement Luxon's time zone support for global applications
+- Utilize Luxon's duration and interval objects for time-based calculations
+- Leverage Luxon's formatting options for consistent date and time display
+- Implement proper error handling for invalid date inputs
+
+Redis (ioredis) Best Practices:
+
+- Use Redis for caching frequently accessed data to improve performance
+- Implement proper connection pooling with ioredis for efficient resource management
+- Utilize Redis pub/sub for real-time communication between application components
+- Leverage Redis transactions for atomic operations
+- Implement proper error handling and reconnection logic for Redis connections
+
+Nanoid Best Practices:
+
+- Use Nanoid for generating unique identifiers in your application
+- Implement Nanoid's custom alphabet feature for domain-specific IDs
+- Utilize Nanoid's non-blocking nature for performance-critical applications
+- Leverage Nanoid's URL-friendly IDs for web applications
+- Implement proper error handling for ID generation failures
+
+UUIDv7 Best Practices:
+
+- Use UUIDv7 for generating time-based unique identifiers
+- Implement UUIDv7's sorting capabilities for efficient data organization
+- Utilize UUIDv7's compatibility with existing UUID systems
+- Leverage UUIDv7's performance benefits over traditional UUID versions
+- Implement proper error handling for UUID generation failures

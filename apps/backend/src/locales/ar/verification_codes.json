@@ -1,0 +1,5 @@
+{
+	"Invalid_Verification_Code_Message": "رمز التحقق هذا غير صحيح، يرجى المحاولة مرة أخرى.",
+	"Verification_Code_Already_Used_Message": "تم استخدام رمز التحقق هذا بالفعل، يرجى المحاولة مرة أخرى.",
+	"Verification_Code_Sent_Successfully": "تم إرسال رمز تحقق جديد بنجاح. يرجى التحقق من بريدك الإلكتروني."
+}
