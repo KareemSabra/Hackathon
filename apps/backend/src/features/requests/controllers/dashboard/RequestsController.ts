@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 
 import { requestConfig } from '../../constants/requestConfig'
-import { RequestStatus, requestStatusOrder } from '../../enums/RequestStatus'
+import { RequestStatus } from '../../enums/RequestStatus'
 import { RequestType } from '../../enums/RequestType'
 import RequestsPolicy from '../../policies/RequestsPolicy'
 import Requests from '../../repositories/Requests'
@@ -48,10 +48,14 @@ export default class RequestsController {
 		const access = await RequestsService.getAccess(authUser)
 		const perColumn = query.per_column ?? requestConfig.boardPerColumn
 
+		// Each persona gets its own columns: technology people see the real statuses, others a grouped "With Tech Team"
 		const columns = await Promise.all(
-			requestStatusOrder.map(async (status) => {
+			RequestsPolicy.boardColumns(access).map(async (column) => {
 				const results: PaginatedResults<Request> = await Requests.paginateAll({
-					filters: [eq(requests.isDraft, false), ...RequestsService.buildFilters(access, { ...query, status })],
+					filters: [
+						eq(requests.isDraft, false),
+						...RequestsService.buildFilters(access, { ...query, status: column.id }),
+					],
 					orderBy: [{ column: 'id', direction: OrderBy.Desc }],
 					search: { columns: searchColumns, value: query.search },
 					withBasePreload: false,
@@ -61,7 +65,7 @@ export default class RequestsController {
 				})
 
 				return {
-					status: { id: status, title: i18n.t(`enums.request_status.${status}`) },
+					status: { id: column.id, title: i18n.t(`enums.request_status.${column.id}`) },
 					count: results.meta.total,
 					has_more: results.meta.next_page !== null,
 					items: await serializer.serializeMany(RequestsSerializer, 'brief', results.data),
@@ -262,7 +266,15 @@ export default class RequestsController {
 			orderBy: [{ column: 'createdAt', direction: OrderBy.Asc }],
 		})
 
-		return response.ok({ data: await serializer.serializeMany(RequestStatusHistorySerializer, 'brief', entries) })
+		// Moves between technology statuses are not shown to people who only see "With Tech Team"
+		const access = await RequestsService.getAccess(authUser)
+		const visible = entries.filter(
+			(entry) =>
+				!entry.fromStatus ||
+				RequestsPolicy.displayStatus(access, entry.fromStatus) !== RequestsPolicy.displayStatus(access, entry.toStatus)
+		)
+
+		return response.ok({ data: await serializer.serializeMany(RequestStatusHistorySerializer, 'brief', visible) })
 	}
 
 	// ----------------------------------------------------------------------------------------------------
@@ -274,6 +286,52 @@ export default class RequestsController {
 
 	public static async techDecision(context: HTTPContext) {
 		return RequestsController.decide(context, 'tech')
+	}
+
+	// ----------------------------------------------------------------------------------------------------
+	// MARK: Move (technology statuses, close, decline)
+	// ----------------------------------------------------------------------------------------------------
+	public static async move({ response, validator, serializer, authUser, i18n }: HTTPContext) {
+		const params = await validator.validateParam(RequestsValidator, 'show')
+		const body = await validator.validateBody(RequestsValidator, 'move')
+		const access = await RequestsService.getAccess(authUser)
+		const existing = await RequestsController.findVisible(params.id, authUser, i18n)
+
+		if (!RequestsPolicy.moveTargets(access, existing).includes(body.status)) {
+			throw new ForbiddenException({
+				message: i18n.t('requests.Move_Not_Allowed_Message'),
+				error: 'REQUEST_MOVE_FORBIDDEN',
+			})
+		}
+
+		if (RequestsPolicy.moveNeedsReason(existing.status, body.status) && !body.reason?.trim()) {
+			throw new BadRequestException({ message: i18n.t('requests.Validation.Reason_Required'), error: undefined })
+		}
+
+		const request = await RequestsService.transition(existing, body.status, access.user, body.reason)
+
+		if (!request) {
+			throw new BadRequestException({ message: i18n.t('requests.Move_Conflict_Message'), error: undefined })
+		}
+
+		await LogService.logUpdate<Request>({
+			referenceId: request.id,
+			referenceType: LogReferenceType.Request,
+			userId: access.user.id,
+			action: LogAction.Update,
+			oldValue: existing,
+			newValue: request,
+		})
+
+		// The requester only sees "With Tech Team" until the request is closed or declined, so only those are announced
+		if (body.status === RequestStatus.Closed || body.status === RequestStatus.DeclinedDeferred) {
+			void RequestNotificationsService.notifyDecision(request, access.user, body.reason, [], i18n).catch(() => {})
+		}
+
+		return response.ok({
+			message: i18n.t('requests.Request_Moved_Message'),
+			data: await serializer.serializeOne(RequestsSerializer, 'full', request),
+		})
 	}
 
 	private static async decide(

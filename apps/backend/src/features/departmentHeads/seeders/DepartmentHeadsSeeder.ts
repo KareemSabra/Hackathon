@@ -8,9 +8,10 @@ import { users } from '@/features/users/schemas/users'
 
 /** Development accounts: a HOD, an employee and the Head of Technology, all verified. */
 const devUsers = [
-	{ fullName: 'Sales HOD', email: 'sales.hod@yourparts.com', isHod: true, isTechHead: false },
-	{ fullName: 'Sales Employee', email: 'sales.employee@yourparts.com', isHod: false, isTechHead: false },
-	{ fullName: 'Tech Head', email: 'tech.head@yourparts.com', isHod: false, isTechHead: true },
+	{ fullName: 'Sales HOD', email: 'sales.hod@yourparts.com', isHod: true, isTechHead: false, isTech: false },
+	{ fullName: 'Sales Employee', email: 'sales.employee@yourparts.com', isHod: false, isTechHead: false, isTech: false },
+	{ fullName: 'Tech Head', email: 'tech.head@yourparts.com', isHod: false, isTechHead: true, isTech: false },
+	{ fullName: 'Tech Member', email: 'tech.member@yourparts.com', isHod: false, isTechHead: false, isTech: true },
 ]
 
 export default class DepartmentHeadsSeeder {
@@ -36,10 +37,14 @@ export default class DepartmentHeadsSeeder {
 						verifiedAt: new Date(),
 						departmentId: department.id,
 						isTechHead: devUser.isTechHead,
+						isTech: devUser.isTech,
 					})
 					.returning()
-			} else if (user.isTechHead !== devUser.isTechHead) {
-				await database.update(users).set({ isTechHead: devUser.isTechHead }).where(eq(users.id, user.id))
+			} else if (user.isTechHead !== devUser.isTechHead || user.isTech !== devUser.isTech) {
+				await database
+					.update(users)
+					.set({ isTechHead: devUser.isTechHead, isTech: devUser.isTech })
+					.where(eq(users.id, user.id))
 			}
 
 			if (devUser.isHod) {

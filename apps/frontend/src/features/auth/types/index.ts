@@ -14,6 +14,8 @@ export type AuthUser = {
   is_hod?: boolean
   /** Head of Technology (approves or declines requests waiting for tech review). */
   is_tech_head?: boolean
+  /** Technology staff (not the head): they only see requests in the technology statuses. */
+  is_tech?: boolean
 }
 
 export type AuthToken = {

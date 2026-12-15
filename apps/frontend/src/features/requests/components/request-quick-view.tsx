@@ -24,6 +24,7 @@ import type { RequestBrief, RequestDetails } from "../types"
 
 import { DecisionActions } from "./decision-actions"
 import { primaryButtonClassName } from "./radar-styles"
+import { StatusSelector } from "./status-selector"
 import {
   ExpeditedBadge,
   ImpactBadge,
@@ -147,6 +148,14 @@ function QuickViewBody({
           token={token}
           request={request}
           onDecided={() => onDecided?.()}
+        />
+      ) : null}
+
+      {request ? (
+        <StatusSelector
+          token={token}
+          request={request}
+          onMoved={() => onDecided?.()}
         />
       ) : null}
 

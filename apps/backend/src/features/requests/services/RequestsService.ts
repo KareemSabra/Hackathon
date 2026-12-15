@@ -3,8 +3,9 @@ import type { SQL } from 'drizzle-orm'
 
 import { requestConfig } from '../constants/requestConfig'
 import { BusinessImpact } from '../enums/BusinessImpact'
-import { RequestStatus } from '../enums/RequestStatus'
+import { RequestStatus, type RequestStatusFilter, techStatuses, WITH_TECH_TEAM } from '../enums/RequestStatus'
 import { RequestType } from '../enums/RequestType'
+import RequestsPolicy from '../policies/RequestsPolicy'
 import Requests from '../repositories/Requests'
 import { requests } from '../schemas/requests'
 import type { Request } from '../types/Request'
@@ -33,7 +34,7 @@ type RequestFilterOptions = {
 	type?: RequestType
 	module?: string
 	business_impact?: BusinessImpact
-	status?: RequestStatus
+	status?: RequestStatusFilter
 	scope?: RequestScope
 }
 
@@ -56,6 +57,7 @@ export default class RequestsService {
 					isFullAccess: Boolean(user.role?.hasFullAccess),
 					headedDepartmentIds: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 					isTechHead: Boolean(user.isTechHead),
+					isTech: Boolean(user.isTech),
 				}
 			})()
 
@@ -65,24 +67,36 @@ export default class RequestsService {
 		return access
 	}
 
-	/** Which requests the user may see: their own (including drafts), and their team's submitted ones when HOD. */
+	/**
+	 * Which requests the user may see, per persona (see `RequestsPolicy.visibleStatuses` for the statuses):
+	 * - Full access roles and the Head of Technology: every submitted request
+	 * - Technology staff: every submitted request, in the technology statuses only
+	 * - Everyone else: their own requests and their team's (HOD), in every status (the technology ones are masked)
+	 * Drafts are only ever visible to their creator.
+	 */
 	static visibilityFilter(access: RequestAccess): SQL | undefined {
 		const me = access.user.id
 		const submitted = eq(requests.isDraft, false)
+		const myDrafts = and(eq(requests.requesterId, me), eq(requests.isDraft, true))
 
-		if (access.isFullAccess) {
-			return or(eq(requests.requesterId, me), submitted)
+		if (access.isFullAccess || access.isTechHead) {
+			return or(myDrafts, submitted)
+		}
+
+		if (access.isTech) {
+			return or(myDrafts, and(submitted, inArray(requests.status, RequestsPolicy.visibleStatuses(access))))
 		}
 
 		return or(
-			eq(requests.requesterId, me),
-			access.isTechHead
-				? and(submitted, notInArray(requests.status, [RequestStatus.PendingHodApproval, RequestStatus.HodRejection]))
-				: undefined,
-			access.headedDepartmentIds.length > 0
-				? and(submitted, inArray(requests.departmentId, access.headedDepartmentIds))
-				: undefined,
-			and(submitted, eq(requests.approvingHodId, me))
+			myDrafts,
+			and(
+				submitted,
+				or(
+					eq(requests.requesterId, me),
+					access.headedDepartmentIds.length > 0 ? inArray(requests.departmentId, access.headedDepartmentIds) : undefined,
+					eq(requests.approvingHodId, me)
+				)
+			)
 		)
 	}
 
@@ -107,7 +121,11 @@ export default class RequestsService {
 			query.type ? eq(requests.type, query.type) : undefined,
 			query.module ? eq(requests.module, query.module as never) : undefined,
 			query.business_impact ? eq(requests.businessImpact, query.business_impact) : undefined,
-			query.status ? eq(requests.status, query.status) : undefined,
+			query.status === WITH_TECH_TEAM
+				? inArray(requests.status, techStatuses)
+				: (query.status
+					? eq(requests.status, query.status)
+					: undefined),
 		]
 	}
 

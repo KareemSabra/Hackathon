@@ -4,6 +4,7 @@ import type {
   BoardColumn,
   CommentKind,
   DecisionPayload,
+  MovePayload,
   MutationResponse,
   Paginated,
   RequestBrief,
@@ -80,6 +81,13 @@ export const requestsService = {
   remove: (token: string, id: string) =>
     apiRequest<{ message: string }>(`/requests/${id}`, {
       method: "DELETE",
+      token,
+    }),
+
+  move: (token: string, id: string, payload: MovePayload) =>
+    apiRequest<MutationResponse<RequestDetails>>(`/requests/${id}/move`, {
+      method: "POST",
+      body: payload,
       token,
     }),
 

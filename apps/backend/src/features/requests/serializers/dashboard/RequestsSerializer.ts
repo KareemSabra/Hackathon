@@ -1,11 +1,12 @@
 import { eq } from 'drizzle-orm'
 
 import { requestStatusOwners } from '../../constants/requestStatusOwners'
-import { RequestStatus } from '../../enums/RequestStatus'
+import { RequestStatus, WITH_TECH_TEAM } from '../../enums/RequestStatus'
 import { RequestType } from '../../enums/RequestType'
 import RequestsPolicy from '../../policies/RequestsPolicy'
 import RequestsService from '../../services/RequestsService'
 import type { Request } from '../../types/Request'
+import type { RequestAccess } from '../../types/RequestAccess'
 
 import { OrderBy } from '@/core/database/enums/OrderBy'
 import type { SerializerContext } from '@/core/serializer/types/SerializerContext'
@@ -31,8 +32,11 @@ export default class RequestsSerializer {
 		}
 	}
 
-	private owner(request: Request) {
-		return this.context.localize('enums.request_owner', requestStatusOwners[request.status])
+	/** People who only see "With Tech Team" are told the owner is Technology, not the team inside it. */
+	private owner(request: Request, access: RequestAccess) {
+		const masked = RequestsPolicy.displayStatus(access, request.status) === WITH_TECH_TEAM
+
+		return this.context.localize('enums.request_owner', masked ? 'technology' : requestStatusOwners[request.status])
 	}
 
 	/** Who decided at a stage, when and why: the latest history entry that left `from` through one of the outcomes. */
@@ -61,18 +65,24 @@ export default class RequestsSerializer {
 	async brief(request: Request | null) {
 		if (!request) return null
 
+		const access = await RequestsService.getAccess(this.context.authUser)
+
 		return {
 			id: request.id,
 			code: request.code,
 			type: this.context.localize('enums.request_type', request.type),
-			status: this.context.localize('enums.request_status', request.status),
+			status: this.context.localize('enums.request_status', RequestsPolicy.displayStatus(access, request.status)),
 			title: request.title,
 			module: this.context.localize('enums.request_module', request.module),
 			module_other: request.moduleOther,
 			business_impact: this.context.localize('enums.business_impact', request.businessImpact),
 			requester: this.person(request.requester),
 			department: await new DepartmentsSerializer(this.context).summary(request.department ?? null),
-			current_owner: this.owner(request),
+			current_owner: this.owner(request, access),
+			// Where technology people can move the request (drag and drop, status selector)
+			move_targets: RequestsPolicy.moveTargets(access, request).map((status) =>
+				this.context.localize('enums.request_status', status)
+			),
 			is_draft: request.isDraft,
 			is_expedited: request.isExpedited,
 			submitted_at: request.submittedAt,

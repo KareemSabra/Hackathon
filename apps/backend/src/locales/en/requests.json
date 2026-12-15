@@ -19,6 +19,9 @@
 	"Tech_Declined_Message": "Request declined",
 	"Decision_Not_Allowed_Message": "You cannot make a decision on this request",
 	"Decision_Already_Made_Message": "A decision was already made on this request",
+	"Move_Not_Allowed_Message": "You cannot move this request to that status",
+	"Move_Conflict_Message": "This request was changed by someone else, please reload",
+	"Request_Moved_Message": "Request status updated",
 	"Critical_Defect_Notice": "This request will be sent directly to Technology for immediate triage. Your HOD will be notified.",
 	"Validation": {
 		"Required": "This field is required.",

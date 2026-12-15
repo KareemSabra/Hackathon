@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 
 import { REQUEST_STATUSES } from "../constants"
 import { useRequestsBoard } from "../hooks/use-requests-board"
+import { useStatusMove } from "../hooks/use-status-move"
 import { useSessionToken } from "../hooks/use-session-token"
 import type { RequestBrief, RequestFilters, RequestStatus } from "../types"
 
@@ -85,13 +86,28 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
   const [filters, setFilters] = useState<RequestFilters>({})
   const [selected, setSelected] = useState<RequestBrief | null>(null)
   const [view, setView] = useState<BoardView>("kanban")
-  const [mobileStatus, setMobileStatus] = useState<RequestStatus>(
+  const [pickedStatus, setMobileStatus] = useState<RequestStatus>(
     REQUEST_STATUSES[0]
   )
   const { columns, isLoading, error, loadMore, reload } = useRequestsBoard(
     token,
     filters
   )
+  const tMove = useTranslations("requests.move")
+  const [dragging, setDragging] = useState<RequestBrief | null>(null)
+  const [dropError, setDropError] = useState<string | null>(null)
+  // Technology people drag cards between statuses; every other move goes through the same dialog and endpoint
+  const mover = useStatusMove(token, () => {
+    setSelected(null)
+    reload()
+  })
+  const canMoveCards = columns.some((column) =>
+    column.items.some((item) => item.move_targets.length > 0)
+  )
+  // The backend only sends the columns the user can see, so fall back to the first one
+  const mobileStatus = columns.some((column) => column.status.id === pickedStatus)
+    ? pickedStatus
+    : (columns[0]?.status.id ?? pickedStatus)
 
   return (
     <>
@@ -101,6 +117,16 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
         showScope={showScope}
         actions={<ViewSwitcher value={view} onChange={setView} />}
       />
+
+      {dropError || mover.error ? (
+        <p role="alert" className={errorAlertClassName}>
+          {dropError ?? (mover.error ? errorMessage(mover.error) : null)}
+        </p>
+      ) : canMoveCards && view === "kanban" ? (
+        <p className="text-[13px] font-medium text-muted-foreground">
+          {tMove("dragHint")}
+        </p>
+      ) : null}
 
       {error ? (
         <div role="alert" className={cn(errorAlertClassName, "flex-col items-start")}>
@@ -170,6 +196,23 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
                 activeId={selected?.id ?? null}
                 onOpen={setSelected}
                 onLoadMore={() => loadMore(column.status.id)}
+                dragging={dragging}
+                onDragStart={(request) => {
+                  setDropError(null)
+                  mover.resetError()
+                  setDragging(request)
+                }}
+                onDragEnd={() => setDragging(null)}
+                onDropRequest={(request) => {
+                  setDragging(null)
+
+                  const target = request.move_targets.find(
+                    (option) => option.id === column.status.id
+                  )
+
+                  if (target) mover.move(request, target)
+                  else setDropError(tMove("notAllowed"))
+                }}
                 className={
                   mobileStatus === column.status.id ? "flex" : "hidden md:flex"
                 }
@@ -178,6 +221,8 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
           </div>
         </>
       )}
+
+      {mover.dialog}
 
       <RequestQuickView
         token={token}

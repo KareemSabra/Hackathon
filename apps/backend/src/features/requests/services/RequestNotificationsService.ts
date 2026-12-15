@@ -1,5 +1,5 @@
 import { requestStatusOwners } from '../constants/requestStatusOwners'
-import { RequestStatus } from '../enums/RequestStatus'
+import { RequestStatus, techStatuses, WITH_TECH_TEAM } from '../enums/RequestStatus'
 import type { Request } from '../types/Request'
 
 import { env } from '@/core/env'
@@ -86,7 +86,10 @@ export default class RequestNotificationsService {
 
 		try {
 			if (requester) {
-				const status = i18n.t(`enums.request_status.${request.status}`)
+				// Requesters outside technology are told "With Tech Team" instead of the technology statuses
+				const masked = techStatuses.includes(request.status) && !requester.isTech && !requester.isTechHead
+				const status = i18n.t(`enums.request_status.${masked ? WITH_TECH_TEAM : request.status}`)
+				const owner = i18n.t(`enums.request_owner.${masked ? 'technology' : requestStatusOwners[request.status]}`)
 
 				await EmailService.sendEmail({
 					to: requester.email,
@@ -96,7 +99,7 @@ export default class RequestNotificationsService {
 						...params,
 						name: requester.fullName,
 						status,
-						owner: i18n.t(`enums.request_owner.${requestStatusOwners[request.status]}`),
+						owner,
 						reason: reason?.trim()
 							? i18n.t('requests.Email.Decision_Reason', { reason: this.escape(reason.trim()) })
 							: '',

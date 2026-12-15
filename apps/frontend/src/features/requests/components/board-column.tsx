@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { InboxIcon } from "lucide-react"
 
@@ -18,6 +19,12 @@ type BoardColumnProps = {
   onLoadMore: () => void
   activeId: string | null
   className?: string
+  /** The card being dragged (technology people drag cards to move them to another status). */
+  dragging?: RequestBrief | null
+  onDragStart?: (request: RequestBrief) => void
+  onDragEnd?: () => void
+  /** A dragged card was dropped on this column. */
+  onDropRequest?: (request: RequestBrief) => void
 }
 
 export function BoardColumn({
@@ -26,14 +33,47 @@ export function BoardColumn({
   onLoadMore,
   activeId,
   className,
+  dragging = null,
+  onDragStart,
+  onDragEnd,
+  onDropRequest,
 }: BoardColumnProps) {
   const t = useTranslations("requests.board")
+  const [isOver, setIsOver] = useState(false)
+
+  const canDrop =
+    dragging !== null &&
+    dragging.status.id !== column.status.id &&
+    dragging.move_targets.some((target) => target.id === column.status.id)
 
   return (
     <section
       aria-label={column.status.title}
+      onDragOver={(event) => {
+        if (!dragging) return
+
+        // Cards can be dropped on any column; the move itself is checked (and explained) on drop
+        event.preventDefault()
+        event.dataTransfer.dropEffect = canDrop ? "move" : "none"
+        setIsOver(true)
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsOver(false)
+        }
+      }}
+      onDrop={(event) => {
+        event.preventDefault()
+        setIsOver(false)
+
+        if (dragging && dragging.status.id !== column.status.id) {
+          onDropRequest?.(dragging)
+        }
+      }}
       className={cn(
-        "w-full shrink-0 flex-col gap-3 rounded-2xl border border-border/60 bg-(--radar-column) p-3 md:w-[300px]",
+        "w-full shrink-0 flex-col gap-3 rounded-2xl border border-border/60 bg-(--radar-column) p-3 transition-colors md:w-[300px]",
+        canDrop && "border-dashed border-(--radar-blue)/50",
+        canDrop && isOver && "border-(--radar-blue) bg-(--radar-blue)/10",
         className
       )}
     >
@@ -63,7 +103,24 @@ export function BoardColumn({
       ) : (
         <ul className="flex flex-col gap-3">
           {column.items.map((request) => (
-            <li key={request.id}>
+            <li
+              key={request.id}
+              draggable={request.move_targets.length > 0}
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = "move"
+                // Firefox only starts a drag when some data is set
+                event.dataTransfer.setData("text/plain", request.id)
+                onDragStart?.(request)
+              }}
+              onDragEnd={() => {
+                setIsOver(false)
+                onDragEnd?.()
+              }}
+              className={cn(
+                request.move_targets.length > 0 && "cursor-grab active:cursor-grabbing",
+                dragging?.id === request.id && "opacity-50"
+              )}
+            >
               <RequestCard
                 request={request}
                 onOpen={onOpen}

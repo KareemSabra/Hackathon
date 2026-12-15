@@ -30,6 +30,8 @@ export const users = pgTable(
 		jobTitle: varchar(),
 		// The Head of Technology decides on requests waiting for tech review
 		isTechHead: boolean().notNull().default(false),
+		// Technology staff (not the head) see the requests in the technology delivery statuses only
+		isTech: boolean().notNull().default(false),
 		...timestampsColumns,
 	},
 	(table) => [

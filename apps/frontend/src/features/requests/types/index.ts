@@ -53,6 +53,8 @@ export type RequestBrief = {
   requester: Person | null
   department: { id: string; name: string } | null
   current_owner: Option | null
+  /** Statuses a technology person can move this request to (empty for everyone else). */
+  move_targets: Option<RequestStatus>[]
   is_draft: boolean
   is_expedited: boolean
   submitted_at: string | null
@@ -95,6 +97,9 @@ export type RequestDetails = RequestBrief & {
   hod_decision: RequestDecision | null
   tech_decision: RequestDecision | null
 }
+
+/** Body of the move endpoint; a reason is required to go back or to decline. */
+export type MovePayload = { status: RequestStatus; reason?: string }
 
 export type DecisionOutcome = "approved" | "rejected" | "declined"
 

@@ -1,4 +1,4 @@
-import { eq, like, sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 
 import { requestConfig } from '../constants/requestConfig'
 import { BusinessImpact } from '../enums/BusinessImpact'
@@ -12,11 +12,11 @@ import database from '@/core/database'
 import { requestStatusHistory } from '@/features/requestStatusHistory/schemas/requestStatusHistory'
 import { users } from '@/features/users/schemas/users'
 
-const titlePrefix = 'Demo: '
-
 type Outcome = {
 	hod?: { approve: true } | { reject: string }
 	tech?: { approve: true } | { decline: string }
+	/** Technology statuses reached after the tech review approved it (in order). */
+	then?: RequestStatus[]
 }
 
 type DemoRequest = {
@@ -95,11 +95,47 @@ const demoRequests: DemoRequest[] = [
 		hod: { approve: true },
 		tech: { approve: true },
 	}),
+	// In the technology statuses (log in as tech.head or tech.member to drag them along, and to close them)
+	feature('Demo: Customer statement PDF', RequestModule.SalesCustomers, BusinessImpact.Medium, {
+		hod: { approve: true },
+		tech: { approve: true },
+		then: [RequestStatus.Planned],
+	}),
+	defect('Demo: Courier app crashes on login', RequestModule.CourierApp, BusinessImpact.High, {
+		hod: { approve: true },
+		tech: { approve: true },
+		then: [RequestStatus.Planned, RequestStatus.InProgress],
+	}),
+	feature('Demo: Pick list printing', RequestModule.InventoryWarehousing, BusinessImpact.Medium, {
+		hod: { approve: true },
+		tech: { approve: true },
+		then: [RequestStatus.Planned, RequestStatus.InProgress, RequestStatus.Testing],
+	}),
+	feature('Demo: Saved customer filters', RequestModule.SalesCustomers, BusinessImpact.Low, {
+		hod: { approve: true },
+		tech: { approve: true },
+		then: [
+			RequestStatus.Planned,
+			RequestStatus.InProgress,
+			RequestStatus.Testing,
+			RequestStatus.PendingUat,
+			RequestStatus.ReadyForRelease,
+			RequestStatus.Released,
+		],
+	}),
 	defect('Demo: Catalog images do not load', RequestModule.CatalogMasterData, BusinessImpact.Low, {
 		hod: { approve: true },
 		tech: { decline: 'Cannot reproduce, please open a new request with more details.' },
 	}),
 ]
+
+const find = async (email: string) => {
+	const [user] = await database.select().from(users).where(eq(users.email, email))
+
+	if (!user) throw new Error('Run the department_heads seeder first')
+
+	return user
+}
 
 const record = (
 	requestId: string,
@@ -124,29 +160,22 @@ const moveTo = async (
  * Plain database access on purpose: the repositories import the server, which breaks when seeding from the CLI.
  */
 export default class RequestsSeeder {
-	/** Idempotent: does nothing when the demo requests already exist. Needs the department_heads seeder first. */
+	/** Idempotent: only creates the demo requests that are missing. Needs the department_heads seeder first. */
 	static async seed() {
-		const [existing] = await database
-			.select({ id: requests.id })
-			.from(requests)
-			.where(like(requests.title, `${titlePrefix}%`))
-			.limit(1)
-
-		if (existing) return
-
-		const find = async (email: string) => {
-			const [user] = await database.select().from(users).where(eq(users.email, email))
-
-			if (!user) throw new Error('Run the department_heads seeder first')
-
-			return user
-		}
-
 		const employee = await find('sales.employee@yourparts.com')
 		const hod = await find('sales.hod@yourparts.com')
 		const techHead = await find('tech.head@yourparts.com')
 
 		for (const demo of demoRequests) {
+			// Idempotent per request: only the missing demo requests are created
+			const [existing] = await database
+				.select({ id: requests.id })
+				.from(requests)
+				.where(eq(requests.title, demo.title))
+				.limit(1)
+
+			if (existing) continue
+
 			const isExpedited = demo.type === RequestType.Defect && demo.businessImpact === BusinessImpact.Critical
 			const submittedStatus = isExpedited ? RequestStatus.PendingTechReview : RequestStatus.PendingHodApproval
 
@@ -190,6 +219,12 @@ export default class RequestsSeeder {
 				const to = 'decline' in techOutcome ? RequestStatus.DeclinedDeferred : RequestStatus.UnderAssessment
 
 				await moveTo(created.id, status, to, techHead.id, 'decline' in techOutcome ? techOutcome.decline : null)
+				status = to
+			}
+
+			for (const next of demo.outcome?.then ?? []) {
+				await moveTo(created.id, status, next, techHead.id, null)
+				status = next
 			}
 		}
 	}

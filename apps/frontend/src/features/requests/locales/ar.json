@@ -61,6 +61,23 @@
     "noComments": "لا توجد تعليقات بعد.",
     "evidenceCount": "{count, plural, one {# ملف مرفق} two {# ملفان مرفقان} few {# ملفات مرفقة} many {# ملفاً مرفقاً} other {# ملف مرفق}}"
   },
+  "move": {
+    "label": "نقل إلى",
+    "placeholder": "انقل إلى حالة",
+    "cancel": "إلغاء",
+    "saving": "جارٍ الحفظ...",
+    "confirm": "نقل",
+    "noteLabel": "ملاحظة",
+    "notePlaceholder": "أضف ملاحظة (اختياري)",
+    "reasonPlaceholder": "اذكر السبب (مطلوب)",
+    "title": "هل تريد النقل إلى {status}؟",
+    "closeHint": "سيتم إغلاق {code} كمنجز.",
+    "declineHint": "سيتم رفض {code} وسيتم إبلاغ مقدم الطلب بالسبب.",
+    "backHint": "سيعود {code} إلى حالة سابقة، يرجى ذكر السبب.",
+    "moveHint": "سيتم نقل {code} إلى {status}.",
+    "dragHint": "اسحب البطاقة إلى حالة أخرى لنقلها.",
+    "notAllowed": "لا يمكن نقل هذا الطلب إلى هناك."
+  },
   "decision": {
     "sectionTitle": "القرارات",
     "cancel": "إلغاء",

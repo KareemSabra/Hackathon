@@ -30,6 +30,8 @@ export const statusColors: Record<string, string> = {
   released: "#2f8f5b",
   closed: "#6f8f80",
   declined_deferred: "#8d8d92",
+  // Shown instead of the technology statuses to people outside technology
+  with_tech_team: "#3640c4",
 }
 
 export const impactColors: Record<string, string> = {

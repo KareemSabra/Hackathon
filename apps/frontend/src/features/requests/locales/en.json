@@ -61,6 +61,23 @@
     "noComments": "No comments yet.",
     "evidenceCount": "{count, plural, one {# file attached} other {# files attached}}"
   },
+  "move": {
+    "label": "Move to",
+    "placeholder": "Move to a status",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "confirm": "Move",
+    "noteLabel": "Note",
+    "notePlaceholder": "Add a note (optional)",
+    "reasonPlaceholder": "Explain why (required)",
+    "title": "Move to {status}?",
+    "closeHint": "{code} will be closed as done.",
+    "declineHint": "{code} will be declined. The requester will be told why.",
+    "backHint": "{code} goes back to an earlier status, please explain why.",
+    "moveHint": "{code} will be moved to {status}.",
+    "dragHint": "Drag a card to another status to move it.",
+    "notAllowed": "This request cannot be moved there."
+  },
   "decision": {
     "sectionTitle": "Decisions",
     "cancel": "Cancel",

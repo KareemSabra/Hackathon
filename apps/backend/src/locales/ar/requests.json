@@ -19,6 +19,9 @@
 	"Tech_Declined_Message": "تم رفض الطلب",
 	"Decision_Not_Allowed_Message": "لا يمكنك اتخاذ قرار بشأن هذا الطلب",
 	"Decision_Already_Made_Message": "تم اتخاذ قرار بشأن هذا الطلب مسبقاً",
+	"Move_Not_Allowed_Message": "لا يمكنك نقل هذا الطلب إلى هذه الحالة",
+	"Move_Conflict_Message": "تم تغيير هذا الطلب بواسطة شخص آخر، يرجى إعادة التحميل",
+	"Request_Moved_Message": "تم تحديث حالة الطلب",
 	"Critical_Defect_Notice": "سيتم إرسال هذا الطلب مباشرة إلى فريق التقنية للفرز العاجل، وسيتم إشعار رئيس القسم.",
 	"Validation": {
 		"Required": "هذا الحقل مطلوب.",

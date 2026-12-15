@@ -57,7 +57,8 @@
 		"ready_for_release": "جاهز للإصدار",
 		"released": "تم الإصدار",
 		"closed": "مغلق",
-		"declined_deferred": "مرفوض / مؤجل"
+		"declined_deferred": "مرفوض / مؤجل",
+		"with_tech_team": "لدى فريق التقنية"
 	},
 	"request_owner": {
 		"hod": "رئيس القسم",

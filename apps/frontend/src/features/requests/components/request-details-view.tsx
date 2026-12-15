@@ -35,6 +35,7 @@ import {
 } from "./request-badges"
 import { RequestField } from "./request-field"
 import { RequestSection as Section } from "./request-section"
+import { StatusSelector } from "./status-selector"
 import { StatusTimeline } from "./status-timeline"
 
 export function RequestDetailsView({ id }: { id: string }) {
@@ -189,6 +190,11 @@ function Loaded({
           token={token}
           request={request}
           onDecided={() => onDecided()}
+        />
+        <StatusSelector
+          token={token}
+          request={request}
+          onMoved={() => onDecided()}
         />
       </header>
 
