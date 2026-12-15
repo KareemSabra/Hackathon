@@ -39,3 +39,8 @@ export function subscribeToSession(callback: () => void) {
 export function getRawSession() {
   return localStorage.getItem(SESSION_KEY)
 }
+
+/** The bearer token of the stored session, read at call time (for requests made outside React, like streams). */
+export function getStoredAccessToken(): string | null {
+  return parseSession(getRawSession())?.token.access_token ?? null
+}

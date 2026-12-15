@@ -26,4 +26,7 @@ export const envSchema = z.object({
 	SENDER_EMAIL: z.string(),
 	SENDER_NAME: z.string(),
 	FRONTEND_URL: z.string().default('http://localhost:3001'),
+	// Vercel AI Gateway: the assistant chat is disabled without a key
+	AI_GATEWAY_API_KEY: z.string().optional(),
+	AI_MODEL: z.string().default('nvidia/nemotron-3.5-lightning-free'),
 })

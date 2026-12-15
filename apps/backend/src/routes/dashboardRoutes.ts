@@ -4,6 +4,7 @@ import Health from '@/core/health'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
 import { accessRoutes } from '@/features/access/routes/dashboardRoutes'
 import { analyticsRoutes } from '@/features/analytics/routes/dashboardRoutes'
+import { assistantRoutes } from '@/features/assistant/routes/dashboardRoutes'
 import { attachmentsRoutes } from '@/features/attachments/routes/dashboardRoutes'
 import { uploadsRoutes } from '@/features/attachments/routes/uploadsRoutes'
 import AuthMiddleware from '@/features/authentication/middlewares/dashboard/AuthMiddleware'
@@ -43,4 +44,5 @@ export const dashboardRoutes = new Elysia({ prefix: '/dashboard' })
 				.use(requestsRoutes)
 				.use(analyticsRoutes)
 				.use(slaRoutes)
+				.use(assistantRoutes)
 	)

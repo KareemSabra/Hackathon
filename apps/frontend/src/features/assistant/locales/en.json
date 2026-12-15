@@ -1,0 +1,28 @@
+{
+  "open": "Ask Radar Assistant",
+  "close": "Close assistant",
+  "title": "Radar Assistant",
+  "subtitle": "Insights from your requests, analytics and SLAs",
+  "newChat": "New chat",
+  "placeholder": "Ask about SLAs, trends, bottlenecks…",
+  "send": "Send",
+  "stop": "Stop",
+  "retry": "Try again",
+  "you": "You",
+  "thinking": "Thinking…",
+  "greeting": "Hi {name}! I can read the requests you have access to, the dashboard numbers and the SLA rules. What would you like to know?",
+  "disclaimer": "AI answers can be wrong. Check important numbers on the dashboard.",
+  "error": "The assistant could not answer. Please try again.",
+  "suggestions": {
+    "summary": "Summarize the last 30 days and what needs my attention",
+    "breached": "Which requests are breaching or at risk of breaching their SLA?",
+    "bottleneck": "Where is the pipeline getting stuck?",
+    "compare": "How does this month compare with the previous period?"
+  },
+  "tools": {
+    "get_analytics_overview": "Reading the analytics",
+    "search_requests": "Searching requests",
+    "get_request_details": "Opening the request",
+    "get_sla_policy": "Checking the SLA rules"
+  }
+}

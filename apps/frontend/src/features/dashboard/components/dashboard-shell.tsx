@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 
 import { AccessProvider } from "@/features/access"
+import { AssistantChat } from "@/features/assistant"
 import { useAuthSession } from "@/features/auth"
 
 import { DashboardSidebar } from "./dashboard-sidebar"
@@ -27,6 +28,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <div className="radar radar-app flex min-h-svh bg-(--radar-page) text-foreground">
         <DashboardSidebar user={session.user} onLogout={logout} />
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+        <AssistantChat />
       </div>
     </AccessProvider>
   )
