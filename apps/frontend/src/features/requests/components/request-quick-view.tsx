@@ -22,19 +22,24 @@ import { useRequest } from "../hooks/use-request"
 import { useRequestComments } from "../hooks/use-request-comments"
 import type { RequestBrief, RequestDetails } from "../types"
 
+import { DecisionActions } from "./decision-actions"
 import { primaryButtonClassName } from "./radar-styles"
+import { StatusSelector } from "./status-selector"
 import {
   ExpeditedBadge,
   ImpactBadge,
   StatusBadge,
   TypeBadge,
 } from "./request-badges"
+import { EvidenceGallery } from "./evidence-gallery"
 import { RequestField } from "./request-field"
 
 type RequestQuickViewProps = {
   token: string | null
   request: RequestBrief | null
   onClose: () => void
+  /** Called after the HOD / Head of Technology approved or rejected the request from the panel. */
+  onDecided?: () => void
 }
 
 /** Side panel with the summary of a request; the full request lives on the details page. */
@@ -42,6 +47,7 @@ export function RequestQuickView({
   token,
   request,
   onClose,
+  onDecided,
 }: RequestQuickViewProps) {
   const locale = useLocale()
   const t = useTranslations("requests.quickView")
@@ -82,7 +88,7 @@ export function RequestQuickView({
                 <XIcon className="size-4" />
               </SheetClose>
             </SheetHeader>
-            <QuickViewBody token={token} brief={request} />
+            <QuickViewBody token={token} brief={request} onDecided={onDecided} />
             <div className="border-t border-border bg-(--radar-footer) p-4">
               <Button
                 className={`${primaryButtonClassName} h-[50px] w-full text-[15px]`}
@@ -103,9 +109,11 @@ export function RequestQuickView({
 function QuickViewBody({
   token,
   brief,
+  onDecided,
 }: {
   token: string | null
   brief: RequestBrief
+  onDecided?: () => void
 }) {
   const t = useTranslations("requests.quickView")
   const tBoard = useTranslations("requests.board")
@@ -117,7 +125,11 @@ function QuickViewBody({
   const comments = useRequestComments(token, brief.id)
   const empty = tDetails("empty")
   const latest = (comments.comments ?? []).slice(-3).reverse()
-  const evidenceCount = request ? request.evidence.filter(Boolean).length : 0
+  const attachments = request
+    ? [...request.evidence, ...request.supporting_files].filter(
+        (file) => file !== null
+      )
+    : []
   const date = brief.submitted_at ?? brief.created_at
 
   return (
@@ -135,6 +147,22 @@ function QuickViewBody({
           {brief.is_expedited ? <ExpeditedBadge label={tBoard("expedited")} /> : null}
         </div>
       </div>
+
+      {request ? (
+        <DecisionActions
+          token={token}
+          request={request}
+          onDecided={() => onDecided?.()}
+        />
+      ) : null}
+
+      {request ? (
+        <StatusSelector
+          token={token}
+          request={request}
+          onMoved={() => onDecided?.()}
+        />
+      ) : null}
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-2xl border border-border bg-(--radar-footer) p-4">
         <RequestField label={tLabels("requester")} empty={empty}>
@@ -179,12 +207,21 @@ function QuickViewBody({
       ) : request ? (
         <>
           <Summary request={request} empty={empty} />
-          <Badge
-            variant="secondary"
-            className="h-7 w-fit bg-(--radar-chip) px-3 py-0 text-xs font-semibold text-(--radar-chip-foreground)"
-          >
-            {t("evidenceCount", { count: evidenceCount })}
-          </Badge>
+          {attachments.length > 0 ? (
+            <section className="flex flex-col gap-2.5">
+              <h4 className="text-xs font-bold text-muted-foreground">
+                {t("evidenceCount", { count: attachments.length })}
+              </h4>
+              <EvidenceGallery files={attachments} />
+            </section>
+          ) : (
+            <Badge
+              variant="secondary"
+              className="h-7 w-fit bg-(--radar-chip) px-3 py-0 text-xs font-semibold text-(--radar-chip-foreground)"
+            >
+              {t("evidenceCount", { count: 0 })}
+            </Badge>
+          )}
         </>
       ) : null}
 

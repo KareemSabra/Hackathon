@@ -6,6 +6,8 @@ import authAr from "@/features/auth/locales/ar.json"
 import authEn from "@/features/auth/locales/en.json"
 import dashboardAr from "@/features/dashboard/locales/ar.json"
 import dashboardEn from "@/features/dashboard/locales/en.json"
+import logsAr from "@/features/logs/locales/ar.json"
+import logsEn from "@/features/logs/locales/en.json"
 import departmentsAr from "@/features/departments/locales/ar.json"
 import departmentsEn from "@/features/departments/locales/en.json"
 import requestsAr from "@/features/requests/locales/ar.json"
@@ -29,6 +31,7 @@ const en = {
   auth: authEn,
   dashboard: dashboardEn,
   departments: departmentsEn,
+  logs: logsEn,
   requests: requestsEn,
   users: usersEn,
 }
@@ -42,6 +45,7 @@ const ar: Messages = {
   auth: authAr,
   dashboard: dashboardAr,
   departments: departmentsAr,
+  logs: logsAr,
   requests: requestsAr,
   users: usersAr,
 }

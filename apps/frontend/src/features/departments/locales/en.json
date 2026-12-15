@@ -1,11 +1,6 @@
 {
   "list": {
     "searchPlaceholder": "Search departments…",
-    "filterLabel": "Filter by status",
-    "filterAll": "All statuses",
-    "filterActive": "Active",
-    "filterInactive": "Inactive",
-    "refresh": "Refresh",
     "create": "New department",
     "retry": "Try again",
     "loading": "Loading departments…",
@@ -18,19 +13,12 @@
     "columns": {
       "name": "Name",
       "head": "Heads",
-      "status": "Status",
       "createdAt": "Created",
       "actions": "Actions"
     }
   },
-  "status": {
-    "active": "Active",
-    "inactive": "Inactive"
-  },
   "actions": {
     "edit": "Edit",
-    "activate": "Activate",
-    "deactivate": "Deactivate",
     "delete": "Delete"
   },
   "notices": {
@@ -49,7 +37,6 @@
     "headLoading": "Loading users…",
     "headLoadError": "Could not load the users list.",
     "noHead": "No head",
-    "activeLabel": "Active",
     "cancel": "Cancel",
     "create": "Create",
     "save": "Save changes",

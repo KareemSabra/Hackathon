@@ -1,6 +1,6 @@
 {
-  "id": "310f5806-2c65-4e4e-b1f2-c9d8d3c2f62c",
-  "prevId": "d0ff4b1b-036e-499e-8f59-8cfde7dbb0ff",
+  "id": "981c3ec3-f8e7-4636-ac62-a3e01be1bf0a",
+  "prevId": "80b4a9a6-919b-4d87-a67c-4732f842d6f0",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -100,9 +100,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "reference_type_idx": {
           "name": "reference_type_idx",
@@ -115,9 +115,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -181,48 +181,48 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "department_heads_user_id_users_id_fk": {
           "name": "department_heads_user_id_users_id_fk",
           "tableFrom": "department_heads",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "department_heads_department_id_departments_id_fk": {
           "name": "department_heads_department_id_departments_id_fk",
           "tableFrom": "department_heads",
+          "tableTo": "departments",
           "columnsFrom": [
             "department_id"
           ],
-          "tableTo": "departments",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "department_heads_user_department_unique": {
           "name": "department_heads_user_department_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "user_id",
             "department_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -244,13 +244,6 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         },
         "head_id": {
           "name": "head_id",
@@ -290,24 +283,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "departments_head_id_users_id_fk": {
           "name": "departments_head_id_users_id_fk",
           "tableFrom": "departments",
+          "tableTo": "users",
           "columnsFrom": [
             "head_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -376,9 +369,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "log_fields_reference_type_idx": {
           "name": "log_fields_reference_type_idx",
@@ -391,9 +384,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -493,9 +486,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "logs_reference_type_idx": {
           "name": "logs_reference_type_idx",
@@ -508,50 +501,50 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "logs_user_id_users_id_fk": {
           "name": "logs_user_id_users_id_fk",
           "tableFrom": "logs",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "logs_old_value_id_log_fields_id_fk": {
           "name": "logs_old_value_id_log_fields_id_fk",
           "tableFrom": "logs",
+          "tableTo": "log_fields",
           "columnsFrom": [
             "old_value_id"
           ],
-          "tableTo": "log_fields",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "logs_new_value_id_log_fields_id_fk": {
           "name": "logs_new_value_id_log_fields_id_fk",
           "tableFrom": "logs",
+          "tableTo": "log_fields",
           "columnsFrom": [
             "new_value_id"
           ],
-          "tableTo": "log_fields",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -696,37 +689,37 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "request_comments_request_id_requests_id_fk": {
           "name": "request_comments_request_id_requests_id_fk",
           "tableFrom": "request_comments",
+          "tableTo": "requests",
           "columnsFrom": [
             "request_id"
           ],
-          "tableTo": "requests",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "request_comments_author_id_users_id_fk": {
           "name": "request_comments_author_id_users_id_fk",
           "tableFrom": "request_comments",
+          "tableTo": "users",
           "columnsFrom": [
             "author_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -871,9 +864,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "requests_type_idx": {
           "name": "requests_type_idx",
@@ -886,9 +879,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "requests_requester_id_idx": {
           "name": "requests_requester_id_idx",
@@ -901,9 +894,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "requests_department_id_idx": {
           "name": "requests_department_id_idx",
@@ -916,9 +909,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "requests_approving_hod_id_idx": {
           "name": "requests_approving_hod_id_idx",
@@ -931,60 +924,60 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "requests_requester_id_users_id_fk": {
           "name": "requests_requester_id_users_id_fk",
           "tableFrom": "requests",
+          "tableTo": "users",
           "columnsFrom": [
             "requester_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "requests_department_id_departments_id_fk": {
           "name": "requests_department_id_departments_id_fk",
           "tableFrom": "requests",
+          "tableTo": "departments",
           "columnsFrom": [
             "department_id"
           ],
-          "tableTo": "departments",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "requests_approving_hod_id_users_id_fk": {
           "name": "requests_approving_hod_id_users_id_fk",
           "tableFrom": "requests",
+          "tableTo": "users",
           "columnsFrom": [
             "approving_hod_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "requests_code_unique": {
           "name": "requests_code_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "code"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1063,37 +1056,37 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "request_status_history_request_id_requests_id_fk": {
           "name": "request_status_history_request_id_requests_id_fk",
           "tableFrom": "request_status_history",
+          "tableTo": "requests",
           "columnsFrom": [
             "request_id"
           ],
-          "tableTo": "requests",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "request_status_history_changed_by_id_users_id_fk": {
           "name": "request_status_history_changed_by_id_users_id_fk",
           "tableFrom": "request_status_history",
+          "tableTo": "users",
           "columnsFrom": [
             "changed_by_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1149,28 +1142,28 @@
         "role_permissions_role_id_roles_id_fk": {
           "name": "role_permissions_role_id_roles_id_fk",
           "tableFrom": "role_permissions",
+          "tableTo": "roles",
           "columnsFrom": [
             "role_id"
           ],
-          "tableTo": "roles",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "role_permissions_permission_id_permissions_id_fk": {
           "name": "role_permissions_permission_id_permissions_id_fk",
           "tableFrom": "role_permissions",
+          "tableTo": "permissions",
           "columnsFrom": [
             "permission_id"
           ],
-          "tableTo": "permissions",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1284,12 +1277,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "gender": {
-          "name": "gender",
-          "type": "gender",
-          "primaryKey": false,
-          "notNull": false
-        },
         "verified_at": {
           "name": "verified_at",
           "type": "timestamp with time zone",
@@ -1320,6 +1307,13 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "is_tech_head": {
+          "name": "is_tech_head",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -1353,9 +1347,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "users_username_idx": {
           "name": "users_username_idx",
@@ -1368,9 +1362,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "users_phone_idx": {
           "name": "users_phone_idx",
@@ -1383,9 +1377,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "users_is_active_idx": {
           "name": "users_is_active_idx",
@@ -1398,9 +1392,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "users_department_id_idx": {
           "name": "users_department_id_idx",
@@ -1413,37 +1407,37 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "users_role_id_roles_id_fk": {
           "name": "users_role_id_roles_id_fk",
           "tableFrom": "users",
+          "tableTo": "roles",
           "columnsFrom": [
             "role_id"
           ],
-          "tableTo": "roles",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "users_department_id_departments_id_fk": {
           "name": "users_department_id_departments_id_fk",
           "tableFrom": "users",
+          "tableTo": "departments",
           "columnsFrom": [
             "department_id"
           ],
-          "tableTo": "departments",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1524,15 +1518,15 @@
         "verification_codes_user_id_users_id_fk": {
           "name": "verification_codes_user_id_users_id_fk",
           "tableFrom": "verification_codes",
+          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
-          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1661,14 +1655,6 @@
         "feature"
       ]
     },
-    "public.gender": {
-      "name": "gender",
-      "schema": "public",
-      "values": [
-        "male",
-        "female"
-      ]
-    },
     "public.user_type": {
       "name": "user_type",
       "schema": "public",
@@ -1687,21 +1673,21 @@
     }
   },
   "schemas": {},
-  "views": {},
   "sequences": {
     "public.request_code_seq": {
       "name": "request_code_seq",
+      "schema": "public",
       "increment": "1",
+      "startWith": "1",
       "minValue": "1",
       "maxValue": "9223372036854775807",
-      "startWith": "1",
       "cache": "1",
-      "cycle": false,
-      "schema": "public"
+      "cycle": false
     }
   },
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

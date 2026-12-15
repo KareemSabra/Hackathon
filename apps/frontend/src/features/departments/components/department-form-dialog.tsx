@@ -106,7 +106,6 @@ function DepartmentForm({ department, onCancel, onSaved }: DepartmentFormProps) 
     defaultValues: {
       name: department?.name ?? "",
       head_ids: department?.heads.map((head) => head.id) ?? [],
-      is_active: department?.is_active ?? true,
     },
   })
 
@@ -147,7 +146,6 @@ function DepartmentForm({ department, onCancel, onSaved }: DepartmentFormProps) 
       {
         name: values.name,
         head_ids: values.head_ids,
-        is_active: values.is_active,
       },
       department?.id
     )
@@ -194,16 +192,6 @@ function DepartmentForm({ department, onCancel, onSaved }: DepartmentFormProps) 
             {heads.error ? t("headLoadError") : t("headHint")}
           </FieldDescription>
           <FieldError errors={[errors.head_ids]} />
-        </Field>
-
-        <Field orientation="horizontal">
-          <input
-            id="department-active"
-            type="checkbox"
-            className="size-4 accent-primary"
-            {...register("is_active")}
-          />
-          <FieldLabel htmlFor="department-active">{t("activeLabel")}</FieldLabel>
         </Field>
       </FieldGroup>
 

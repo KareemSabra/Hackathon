@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
-import { LoaderCircleIcon, UploadCloudIcon, XIcon } from "lucide-react"
+import { FileIcon, LoaderCircleIcon, UploadCloudIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { useErrorMessage } from "@/hooks/use-error-message"
@@ -10,6 +10,14 @@ import { cn } from "@/lib/utils"
 
 import { requestsService } from "../services/requests-service"
 import type { UploadedFile } from "../types/schemas"
+
+import {
+  isMediaType,
+  MediaThumbnail,
+  MediaViewer,
+  useMediaViewer,
+  type MediaItem,
+} from "./media-viewer"
 
 type Rules = {
   readonly maxFiles: number
@@ -59,6 +67,14 @@ export function FileUploader({
   const [pending, setPending] = useState<Pending[]>([])
   const [problems, setProblems] = useState<string[]>([])
   const [isDragging, setIsDragging] = useState(false)
+  const viewer = useMediaViewer()
+
+  // Uploaded screenshots / recordings can be opened full size before submitting
+  const media: MediaItem[] = value.flatMap((file) =>
+    file.url && file.content_type && isMediaType(file.content_type)
+      ? [{ id: file.id, name: file.name, url: file.url, contentType: file.content_type }]
+      : []
+  )
 
   // Parallel uploads finish in any order, so they append to the latest value.
   const latest = useRef(value)
@@ -84,6 +100,8 @@ export function FileUploader({
           id: response.id,
           name: response.original_file_name,
           size: response.file_size,
+          url: response.file_url,
+          content_type: response.content_type,
         },
       ])
       setPending((current) => current.filter((entry) => entry.key !== item.key))
@@ -203,11 +221,25 @@ export function FileUploader({
 
       {value.length > 0 || pending.length > 0 ? (
         <ul className="flex flex-col gap-1.5">
-          {value.map((file) => (
+          {value.map((file) => {
+            const mediaIndex = media.findIndex((item) => item.id === file.id)
+
+            return (
             <li
               key={file.id}
-              className="flex items-center gap-2 rounded-xl border border-border bg-(--radar-field) px-3.5 py-2 text-sm font-medium"
+              className="flex items-center gap-3 rounded-xl border border-border bg-(--radar-field) py-2 ps-2 pe-3.5 text-sm font-medium"
             >
+              {mediaIndex >= 0 ? (
+                <MediaThumbnail
+                  item={media[mediaIndex]}
+                  onOpen={() => viewer.open(mediaIndex)}
+                  className="size-12 shrink-0 rounded-lg"
+                />
+              ) : (
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-(--radar-chip) text-(--radar-chip-foreground)">
+                  <FileIcon aria-hidden className="size-5" />
+                </span>
+              )}
               <span dir="ltr" className="min-w-0 flex-1 truncate text-start">
                 {file.name}
               </span>
@@ -224,7 +256,8 @@ export function FileUploader({
                 <XIcon />
               </Button>
             </li>
-          ))}
+            )
+          })}
           {pending.map((item) => (
             <li
               key={item.key}
@@ -279,6 +312,13 @@ export function FileUploader({
           ))}
         </ul>
       ) : null}
+
+      <MediaViewer
+        items={media}
+        index={viewer.index}
+        onIndexChange={viewer.open}
+        onClose={viewer.close}
+      />
     </div>
   )
 }

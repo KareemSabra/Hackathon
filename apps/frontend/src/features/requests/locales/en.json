@@ -47,11 +47,9 @@
       "department": "Department",
       "submitted": "Submitted"
     },
-    "noDrafts": "You have no saved drafts.",
     "untitledDraft": "Untitled draft",
     "continueDraft": "Continue",
-    "deleteDraft": "Delete",
-    "deleteDraftConfirm": "Delete this draft?"
+    "deleteDraft": "Delete"
   },
   "quickView": {
     "openDetails": "Open details",
@@ -60,6 +58,62 @@
     "latestComments": "Latest comments",
     "noComments": "No comments yet.",
     "evidenceCount": "{count, plural, one {# file attached} other {# files attached}}"
+  },
+  "move": {
+    "label": "Move to",
+    "placeholder": "Move to a status",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "confirm": "Move",
+    "noteLabel": "Note",
+    "notePlaceholder": "Add a note (optional)",
+    "reasonPlaceholder": "Explain why (required)",
+    "title": "Move to {status}?",
+    "closeHint": "{code} will be closed as done.",
+    "declineHint": "{code} will be declined. The requester will be told why.",
+    "backHint": "{code} goes back to an earlier status, please explain why.",
+    "moveHint": "{code} will be moved to {status}.",
+    "dragHint": "Drag a card to another status to move it.",
+    "notAllowed": "This request cannot be moved there."
+  },
+  "decision": {
+    "sectionTitle": "Decisions",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "by": "by {name}",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "Explain why (required)",
+    "noteLabel": "Note",
+    "notePlaceholder": "Add a note (optional)",
+    "outcome": {
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "declined": "Declined"
+    },
+    "hod": {
+      "prompt": "This request is waiting for your approval as head of department.",
+      "approve": "Approve",
+      "negative": "Reject",
+      "approveTitle": "Approve this request?",
+      "approveHint": "{code} will be sent to Technology for review.",
+      "approveConfirm": "Approve",
+      "negativeTitle": "Reject this request?",
+      "negativeHint": "{code} will be closed as rejected and the requester will be told why.",
+      "negativeConfirm": "Reject",
+      "summaryTitle": "Head of department"
+    },
+    "tech": {
+      "prompt": "This request is waiting for your technology review.",
+      "approve": "Approve",
+      "negative": "Decline",
+      "approveTitle": "Approve this request?",
+      "approveHint": "{code} will move to assessment.",
+      "approveConfirm": "Approve",
+      "negativeTitle": "Decline this request?",
+      "negativeHint": "{code} will be marked as declined and the requester will be told why.",
+      "negativeConfirm": "Decline",
+      "summaryTitle": "Head of Technology"
+    }
   },
   "details": {
     "back": "Back to requests",
@@ -278,5 +332,59 @@
     "loadError": "We could not load the comments.",
     "retry": "Try again",
     "cannotComment": "Comments are not available for drafts."
+  },
+  "filters": {
+    "type": {
+      "defect": "Defect",
+      "feature": "Feature / enhancement"
+    },
+    "typeHint": {
+      "defect": "Something is broken or not working as expected",
+      "feature": "A new capability or an improvement to an existing one"
+    },
+    "impact": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "impactHint": {
+      "critical": "Operations are blocked",
+      "high": "Major disruption",
+      "medium": "Partial impact, a workaround exists",
+      "low": "Minor issue or improvement"
+    },
+    "scopeHint": {
+      "all": "Every request you can see",
+      "mine": "Requests you submitted",
+      "team": "Requests from the departments you head"
+    },
+    "noResultsTitle": "No results available",
+    "noResultsFiltered": "No requests match these filters. Try removing a filter or changing the search."
+  },
+  "media": {
+    "open": "View {name}",
+    "download": "Download",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "{current} of {total}"
+  },
+  "drafts": {
+    "count": "{count, plural, one {# draft} other {# drafts}}",
+    "hint": "Drafts are only visible to you until you submit them.",
+    "badge": "Draft",
+    "module": "Module",
+    "noModule": "No module yet",
+    "lastEdited": "Last edited",
+    "editedAgo": "Edited {time}",
+    "emptyTitle": "No drafts yet",
+    "emptyDescription": "Save a request as a draft to finish it later. It will wait for you here.",
+    "startRequest": "Start a new request",
+    "deleteTitle": "Delete this draft?",
+    "deleteDescription": "\"{title}\" will be deleted. This cannot be undone.",
+    "deleteLabel": "Delete draft {title}",
+    "cancel": "Cancel",
+    "confirmDelete": "Delete draft",
+    "deleting": "Deleting..."
   }
 }

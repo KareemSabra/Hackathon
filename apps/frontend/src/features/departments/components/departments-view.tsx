@@ -7,23 +7,12 @@ import {
   ChevronRight,
   Pencil,
   Plus,
-  Power,
-  PowerOff,
-  RefreshCw,
   Search,
   Trash2,
 } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import {
   Table,
   TableBody,
@@ -35,37 +24,26 @@ import {
 import { useAccess } from "@/features/access"
 import { useErrorMessage } from "@/hooks/use-error-message"
 
-import { useToggleDepartmentStatus } from "../hooks/use-department-actions"
 import { useDepartmentsList } from "../hooks/use-departments-list"
 import type { Department } from "../types"
 
 import { DeleteDepartmentDialog } from "./delete-department-dialog"
 import { DepartmentFormDialog } from "./department-form-dialog"
+import { DepartmentRowEditor } from "./department-row-editor"
 import { InlineAlert } from "@/components/inline-alert"
 import { cn } from "@/lib/utils"
 import {
-  iconButtonClassName,
   inputClassName,
   primaryButtonClassName,
-  selectPopupClassName,
-  selectTriggerClassName,
   smallOutlineButtonClassName,
   surfaceClassName,
 } from "@/lib/radar-styles"
 
 const PER_PAGE = 10
 
-type StatusFilter = "all" | "active" | "inactive"
-
-const STATUS_TO_PARAM: Record<StatusFilter, boolean | undefined> = {
-  all: undefined,
-  active: true,
-  inactive: false,
-}
-
 type Notice = { tone: "success" | "error"; message: string } | null
 
-/** Departments management: search, filter, paginate, create, edit, (de)activate and delete. */
+/** Departments management: search, paginate, create, edit and delete. */
 export function DepartmentsView() {
   const t = useTranslations("departments")
   const locale = useLocale()
@@ -75,11 +53,10 @@ export function DepartmentsView() {
 
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
-  const [status, setStatus] = useState<StatusFilter>("all")
   const [page, setPage] = useState(1)
 
   const [formOpen, setFormOpen] = useState(false)
-  const [editing, setEditing] = useState<Department | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Department | null>(null)
   const [notice, setNotice] = useState<Notice>(null)
 
@@ -97,46 +74,29 @@ export function DepartmentsView() {
     page,
     per_page: PER_PAGE,
     search: search || undefined,
-    is_active: STATUS_TO_PARAM[status],
     sort_by: "created_at",
     order_by: "desc",
   })
-
-  const toggle = useToggleDepartmentStatus()
-  const [togglingId, setTogglingId] = useState<string | null>(null)
 
   const formatDate = (value: string) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(value))
 
   const openCreate = () => {
-    setEditing(null)
+    setEditingId(null)
     setFormOpen(true)
   }
 
-  const openEdit = (department: Department) => {
-    setEditing(department)
-    setFormOpen(true)
-  }
-
-  const handleSaved = () => {
-    setNotice({
-      tone: "success",
-      message: editing ? t("notices.updated") : t("notices.created"),
-    })
+  const handleCreated = () => {
+    setNotice({ tone: "success", message: t("notices.created") })
     setFormOpen(false)
     list.refresh()
   }
 
-  const handleToggle = async (department: Department) => {
-    setNotice(null)
-    setTogglingId(department.id)
-    const response = await toggle.run(department.id, !department.is_active)
-    setTogglingId(null)
-
-    if (response) {
-      setNotice({ tone: "success", message: response.message })
-      list.refresh()
-    }
+  // Editing happens in the row itself.
+  const handleUpdated = () => {
+    setNotice({ tone: "success", message: t("notices.updated") })
+    setEditingId(null)
+    list.refresh()
   }
 
   const meta = list.meta
@@ -157,39 +117,6 @@ export function DepartmentsView() {
           />
         </div>
 
-        <Select
-          value={status}
-          onValueChange={(value) => {
-            setStatus((value as StatusFilter) ?? "all")
-            setPage(1)
-          }}
-          items={[
-            { value: "all", label: t("list.filterAll") },
-            { value: "active", label: t("list.filterActive") },
-            { value: "inactive", label: t("list.filterInactive") },
-          ]}
-        >
-          <SelectTrigger className={cn(selectTriggerClassName, "w-40")} aria-label={t("list.filterLabel")}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false} className={selectPopupClassName}>
-            <SelectItem value="all">{t("list.filterAll")}</SelectItem>
-            <SelectItem value="active">{t("list.filterActive")}</SelectItem>
-            <SelectItem value="inactive">{t("list.filterInactive")}</SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Button
-          variant="outline"
-          size="icon"
-          className={iconButtonClassName}
-          onClick={list.refresh}
-          aria-label={t("list.refresh")}
-          disabled={list.isLoading}
-        >
-          <RefreshCw className={list.isLoading ? "animate-spin" : undefined} />
-        </Button>
-
         {canManage ? (
           <Button className={cn(primaryButtonClassName, "ms-auto")} onClick={openCreate}>
             <Plus data-icon="inline-start" />
@@ -198,9 +125,7 @@ export function DepartmentsView() {
         ) : null}
       </div>
 
-      {toggle.error ? (
-        <InlineAlert>{errorMessage(toggle.error)}</InlineAlert>
-      ) : notice ? (
+      {notice ? (
         <InlineAlert tone={notice.tone}>{notice.message}</InlineAlert>
       ) : null}
 
@@ -219,7 +144,6 @@ export function DepartmentsView() {
             <TableRow>
               <TableHead>{t("list.columns.name")}</TableHead>
               <TableHead>{t("list.columns.head")}</TableHead>
-              <TableHead>{t("list.columns.status")}</TableHead>
               <TableHead>{t("list.columns.createdAt")}</TableHead>
               {canManage ? (
                 <TableHead className="text-end">{t("list.columns.actions")}</TableHead>
@@ -229,18 +153,27 @@ export function DepartmentsView() {
           <TableBody>
             {list.isLoading && list.departments.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={canManage ? 5 : 4} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={canManage ? 4 : 3} className="py-10 text-center text-muted-foreground">
                   {t("list.loading")}
                 </TableCell>
               </TableRow>
             ) : list.departments.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={canManage ? 5 : 4} className="py-10 text-center text-muted-foreground">
-                  {search || status !== "all" ? t("list.noResults") : t("list.empty")}
+                <TableCell colSpan={canManage ? 4 : 3} className="py-10 text-center text-muted-foreground">
+                  {search ? t("list.noResults") : t("list.empty")}
                 </TableCell>
               </TableRow>
             ) : (
-              list.departments.map((department) => (
+              list.departments.map((department) =>
+                editingId === department.id ? (
+                  <DepartmentRowEditor
+                    key={department.id}
+                    department={department}
+                    createdAt={formatDate(department.created_at)}
+                    onCancel={() => setEditingId(null)}
+                    onSaved={handleUpdated}
+                  />
+                ) : (
                 <TableRow key={department.id}>
                   <TableCell className="font-medium">{department.name}</TableCell>
                   <TableCell>
@@ -259,11 +192,6 @@ export function DepartmentsView() {
                       <span className="text-muted-foreground">{t("list.noHead")}</span>
                     )}
                   </TableCell>
-                  <TableCell>
-                    <Badge variant={department.is_active ? "secondary" : "outline"}>
-                      {department.is_active ? t("status.active") : t("status.inactive")}
-                    </Badge>
-                  </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatDate(department.created_at)}
                   </TableCell>
@@ -273,25 +201,14 @@ export function DepartmentsView() {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        onClick={() => openEdit(department)}
+                        onClick={() => {
+                          setNotice(null)
+                          setEditingId(department.id)
+                        }}
                         aria-label={t("actions.edit")}
                         title={t("actions.edit")}
                       >
                         <Pencil />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        disabled={togglingId === department.id}
-                        onClick={() => handleToggle(department)}
-                        aria-label={
-                          department.is_active ? t("actions.deactivate") : t("actions.activate")
-                        }
-                        title={
-                          department.is_active ? t("actions.deactivate") : t("actions.activate")
-                        }
-                      >
-                        {department.is_active ? <PowerOff /> : <Power />}
                       </Button>
                       <Button
                         variant="ghost"
@@ -307,7 +224,8 @@ export function DepartmentsView() {
                   </TableCell>
                   ) : null}
                 </TableRow>
-              ))
+                )
+              )
             )}
           </TableBody>
         </Table>
@@ -346,8 +264,8 @@ export function DepartmentsView() {
       <DepartmentFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
-        department={editing}
-        onSaved={handleSaved}
+        department={null}
+        onSaved={handleCreated}
       />
 
       <DeleteDepartmentDialog

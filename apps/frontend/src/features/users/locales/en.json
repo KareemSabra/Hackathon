@@ -5,7 +5,6 @@
     "filterDepartment": "Filter by department",
     "allStatuses": "All statuses",
     "allDepartments": "All departments",
-    "refresh": "Refresh",
     "create": "New user",
     "retry": "Try again",
     "loading": "Loading users…",
@@ -21,16 +20,16 @@
       "actions": "Actions"
     },
     "allLevels": "All access levels",
-    "filterLevel": "Filter by access level"
+    "filterLevel": "Filter by access level",
+    "statusHint": {
+      "active": "Can sign in and use the portal",
+      "inactive": "Blocked from signing in"
+    }
   },
   "status": {
     "active": "Active",
     "inactive": "Inactive",
     "unverified": "Unverified"
-  },
-  "gender": {
-    "male": "Male",
-    "female": "Female"
   },
   "actions": {
     "edit": "Edit",
@@ -52,8 +51,6 @@
     "fullName": "Full name",
     "email": "Email",
     "phone": "Phone",
-    "gender": "Gender",
-    "genderPlaceholder": "Select gender",
     "superAdmin": "Super admin",
     "superAdminDescription": "Gives this user full access to every feature of the dashboard.",
     "superAdminSelf": "You cannot remove your own super admin access.",
@@ -82,7 +79,6 @@
     "emailRequired": "Enter the email name.",
     "emailLocalInvalid": "Use only letters, numbers and . _ + - before the domain.",
     "phoneInvalid": "Enter the phone with country code, e.g. +201234567890.",
-    "phoneEgyptInvalid": "Enter the number after +20, e.g. 1012345678 (a leading 0 is fine).",
-    "genderRequired": "Select a gender."
+    "phoneEgyptInvalid": "Enter the number after +20, e.g. 1012345678 (a leading 0 is fine)."
   }
 }

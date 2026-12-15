@@ -4,6 +4,7 @@ import LogsPolicy from '../../policies/LogsPolicy'
 import Logs from '../../repositories/Logs'
 import { logs } from '../../schemas/logs'
 import LogsSerializer from '../../serializers/dashboard/LogsSerializer'
+import LogRecordsService from '../../services/LogRecordsService'
 import type { Log } from '../../types/Log'
 import LogsValidator from '../../validators/dashboard/LogsValidator'
 
@@ -21,12 +22,15 @@ export default class LogsController {
 		const userId = query.user_id
 		const referenceId = query.reference_id
 		const referenceType = query.reference_type
+		const action = query.action
 
 		const fetchedLogs: PaginatedResults<Log> = await Logs.paginateAll({
 			filters: [
 				referenceId ? eq(logs.referenceId, referenceId) : undefined,
 				referenceType ? eq(logs.referenceType, referenceType) : undefined,
 				userId ? eq(logs.userId, userId) : undefined,
+				action ? eq(logs.action, action) : undefined,
+				query.search ? LogRecordsService.searchCondition(query.search) : undefined,
 			],
 			orderBy: [
 				{
@@ -34,15 +38,14 @@ export default class LogsController {
 					direction: query.order_by ?? appConfig.database.orderBy,
 				},
 			],
-			search: {
-				columns: [{ column: logs.id }, { column: logs.referenceId }],
-				value: query.search,
-			},
 			page: query.page,
 			perPage: query.per_page,
 		})
 
-		const serializedLogs = await serializer.serializePaginated(LogsSerializer, 'brief', fetchedLogs)
+		const serializedLogs = await serializer.serializePaginated(LogsSerializer, 'brief', {
+			...fetchedLogs,
+			data: await LogRecordsService.withRecords(fetchedLogs.data),
+		})
 		return response.ok(serializedLogs)
 	}
 
@@ -64,7 +67,8 @@ export default class LogsController {
 			},
 		})
 
-		const serializedLog = await serializer.serializeOne(LogsSerializer, 'full', log)
+		const [logWithRecord] = await LogRecordsService.withRecords([log])
+		const serializedLog = await serializer.serializeOne(LogsSerializer, 'full', logWithRecord ?? log)
 		return response.ok(serializedLog)
 	}
 }

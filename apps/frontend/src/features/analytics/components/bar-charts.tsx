@@ -56,7 +56,7 @@ export function HorizontalBars({
           <Tooltip {...tooltipStyle} />
           <Bar
             dataKey="total"
-            radius={[0, 6, 6, 0]}
+            radius={[0, 4, 4, 0]}
             isAnimationActive={false}
             label={{
               position: "right",
@@ -121,6 +121,8 @@ export function StackedColumns({
             name={defectsLabel}
             stackId="type"
             fill={chartColors.defect}
+            stroke={chartColors.gap}
+            strokeWidth={2}
             maxBarSize={56}
             isAnimationActive={false}
           />
@@ -129,7 +131,9 @@ export function StackedColumns({
             name={featuresLabel}
             stackId="type"
             fill={chartColors.feature}
-            radius={[6, 6, 0, 0]}
+            stroke={chartColors.gap}
+            strokeWidth={2}
+            radius={[4, 4, 0, 0]}
             maxBarSize={56}
             isAnimationActive={false}
           />
@@ -175,14 +179,14 @@ export function DepartmentBars({ data, totalLabel, completedLabel }: CompareBars
             dataKey="total"
             name={totalLabel}
             fill={chartColors.feature}
-            radius={[0, 6, 6, 0]}
+            radius={[0, 4, 4, 0]}
             isAnimationActive={false}
           />
           <Bar
             dataKey="completed"
             name={completedLabel}
             fill={chartColors.completed}
-            radius={[0, 6, 6, 0]}
+            radius={[0, 4, 4, 0]}
             isAnimationActive={false}
           />
         </BarChart>

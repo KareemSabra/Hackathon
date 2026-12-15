@@ -4,7 +4,6 @@ import { reset as DBReset } from 'drizzle-seed'
 import { users } from '../schemas/users'
 
 import database from '@/core/database'
-import { Gender } from '@/enums/Gender'
 import { roles } from '@/features/roles/schemas/roles'
 
 export default class UsersSeeder {
@@ -19,7 +18,6 @@ export default class UsersSeeder {
 			phone: '+201000000000',
 			username: 'Admin_Denamo_Gear',
 			verifiedAt: new Date(),
-			gender: Gender.MALE,
 			password: hashedPassword,
 			roleId: superAdminRole[0].id,
 		})

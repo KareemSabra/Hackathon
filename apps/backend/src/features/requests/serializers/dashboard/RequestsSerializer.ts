@@ -1,13 +1,21 @@
+import { eq } from 'drizzle-orm'
+
 import { requestStatusOwners } from '../../constants/requestStatusOwners'
+import { RequestStatus, WITH_TECH_TEAM } from '../../enums/RequestStatus'
 import { RequestType } from '../../enums/RequestType'
 import RequestsPolicy from '../../policies/RequestsPolicy'
 import RequestsService from '../../services/RequestsService'
 import type { Request } from '../../types/Request'
+import type { RequestAccess } from '../../types/RequestAccess'
 
+import { OrderBy } from '@/core/database/enums/OrderBy'
 import type { SerializerContext } from '@/core/serializer/types/SerializerContext'
 import { AttachmentReferenceType } from '@/features/attachments/enums/AttachmentReferenceType'
 import AttachmentsSerializer from '@/features/attachments/serializers/dashboard/AttachmentsSerializer'
 import DepartmentsSerializer from '@/features/departments/serializers/dashboard/DepartmentsSerializer'
+import RequestStatusHistories from '@/features/requestStatusHistory/repositories/RequestStatusHistories'
+import { requestStatusHistory } from '@/features/requestStatusHistory/schemas/requestStatusHistory'
+import type { RequestStatusHistory } from '@/features/requestStatusHistory/types/RequestStatusHistory'
 import type { User } from '@/features/users/types/User'
 
 export default class RequestsSerializer {
@@ -24,8 +32,31 @@ export default class RequestsSerializer {
 		}
 	}
 
-	private owner(request: Request) {
-		return this.context.localize('enums.request_owner', requestStatusOwners[request.status])
+	/** People who only see "With Tech Team" are told the owner is Technology, not the team inside it. */
+	private owner(request: Request, access: RequestAccess) {
+		const masked = RequestsPolicy.displayStatus(access, request.status) === WITH_TECH_TEAM
+
+		return this.context.localize('enums.request_owner', masked ? 'technology' : requestStatusOwners[request.status])
+	}
+
+	/** Who decided at a stage, when and why: the latest history entry that left `from` through one of the outcomes. */
+	private decision(
+		history: RequestStatusHistory[],
+		from: RequestStatus,
+		outcomes: Partial<Record<RequestStatus, 'approved' | 'rejected' | 'declined'>>
+	) {
+		const entry = [...history]
+			.reverse()
+			.find((item) => item.fromStatus === from && outcomes[item.toStatus] !== undefined)
+
+		if (!entry) return null
+
+		return {
+			outcome: outcomes[entry.toStatus],
+			decided_by: entry.changedBy ? { id: entry.changedBy.id, full_name: entry.changedBy.fullName } : null,
+			decided_at: entry.createdAt,
+			reason: entry.reason,
+		}
 	}
 
 	// ----------------------------------------------------------------------------------------------------
@@ -34,18 +65,24 @@ export default class RequestsSerializer {
 	async brief(request: Request | null) {
 		if (!request) return null
 
+		const access = await RequestsService.getAccess(this.context.authUser)
+
 		return {
 			id: request.id,
 			code: request.code,
 			type: this.context.localize('enums.request_type', request.type),
-			status: this.context.localize('enums.request_status', request.status),
+			status: this.context.localize('enums.request_status', RequestsPolicy.displayStatus(access, request.status)),
 			title: request.title,
 			module: this.context.localize('enums.request_module', request.module),
 			module_other: request.moduleOther,
 			business_impact: this.context.localize('enums.business_impact', request.businessImpact),
 			requester: this.person(request.requester),
 			department: await new DepartmentsSerializer(this.context).summary(request.department ?? null),
-			current_owner: this.owner(request),
+			current_owner: this.owner(request, access),
+			// Where technology people can move the request (drag and drop, status selector)
+			move_targets: RequestsPolicy.moveTargets(access, request).map((status) =>
+				this.context.localize('enums.request_status', status)
+			),
 			is_draft: request.isDraft,
 			is_expedited: request.isExpedited,
 			submitted_at: request.submittedAt,
@@ -94,9 +131,26 @@ export default class RequestsSerializer {
 						additional_details: details.additionalDetails ?? null,
 					}
 
+		const history = request.isDraft
+			? []
+			: await RequestStatusHistories.findAll({
+					filters: [eq(requestStatusHistory.requestId, request.id)],
+					orderBy: [{ column: 'createdAt', direction: OrderBy.Asc }],
+				})
+
 		return {
 			...(await this.brief(request)),
 			related_record_id: request.relatedRecordId,
+			hod_decision: this.decision(history as RequestStatusHistory[], RequestStatus.PendingHodApproval, {
+				[RequestStatus.PendingTechReview]: 'approved',
+				[RequestStatus.HodRejection]: 'rejected',
+			}),
+			tech_decision: this.decision(history as RequestStatusHistory[], RequestStatus.PendingTechReview, {
+				[RequestStatus.UnderAssessment]: 'approved',
+				[RequestStatus.DeclinedDeferred]: 'declined',
+			}),
+			can_hod_decide: RequestsPolicy.canHodDecide(access, request),
+			can_tech_decide: RequestsPolicy.canTechDecide(access, request),
 			approving_hod: this.person(request.approvingHod),
 			...typeDetails,
 			evidence: await Promise.all(evidence.map((file) => attachmentsSerializer.summary(file))),

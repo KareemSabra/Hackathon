@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Home,
   LogOut,
+  ScrollText,
   ShieldCheck,
   Users,
   type LucideIcon,
@@ -19,7 +20,13 @@ import { cn } from "@/lib/utils"
 
 type NavItem = {
   href: string
-  label: "home" | "requests" | "users" | "departments" | "permissions"
+  label:
+    | "home"
+    | "requests"
+    | "users"
+    | "departments"
+    | "permissions"
+    | "logs"
   icon: LucideIcon
   /** Levels that see the item; every level when omitted. */
   levels?: AccessLevel[]
@@ -42,6 +49,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: ShieldCheck,
     levels: ["super_admin"],
   },
+  { href: "/dashboard/logs", label: "logs", icon: ScrollText },
 ]
 
 function initials(name: string) {
@@ -86,12 +94,19 @@ export function DashboardSidebar({ user, onLogout }: DashboardSidebarProps) {
         aria-label="Denamo Radar"
         className="relative flex items-center justify-center border-b border-white/15 px-3 py-5 outline-none focus-visible:ring-4 focus-visible:ring-white/30 md:justify-start md:px-5"
       >
+        {/* Collapsed (icons only): just the speed lines mark */}
+        <RadarSpeedLines className="h-3 md:hidden" />
+
+        {/* Same lockup as the login brand panel: "Denamo", then the speed lines left of "Radar" */}
         <span
           dir="ltr"
-          className="flex items-center gap-2.5 font-(family-name:--font-display) text-xl leading-none font-black tracking-[-.01em] uppercase italic"
+          className="hidden flex-col font-(family-name:--font-display) text-[26px] leading-[.92] font-black tracking-[-.01em] uppercase italic md:flex"
         >
-          <RadarSpeedLines className="h-[0.62em]" />
-          <span className="hidden md:inline">Denamo Radar</span>
+          <span>Denamo</span>
+          <span className="flex items-center gap-2">
+            <RadarSpeedLines />
+            <span>Radar</span>
+          </span>
         </span>
       </Link>
 

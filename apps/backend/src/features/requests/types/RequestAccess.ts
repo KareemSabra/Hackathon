@@ -6,4 +6,8 @@ export type RequestAccess = {
 	isFullAccess: boolean
 	/** Departments the user is the head (HOD) of. */
 	headedDepartmentIds: string[]
+	/** The Head of Technology approves or declines requests waiting for tech review. */
+	isTechHead: boolean
+	/** Technology staff who are not the head: they only see requests in the technology statuses. */
+	isTech: boolean
 }

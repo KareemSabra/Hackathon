@@ -49,12 +49,12 @@ export function TrendChart({
         <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
           <defs>
             <linearGradient id="trend-defects" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#c63627" stopOpacity={0.55} />
-              <stop offset="100%" stopColor="#c63627" stopOpacity={0.05} />
+              <stop offset="0%" stopColor={chartColors.defect} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={chartColors.defect} stopOpacity={0.03} />
             </linearGradient>
             <linearGradient id="trend-features" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#5b64d6" stopOpacity={0.55} />
-              <stop offset="100%" stopColor="#5b64d6" stopOpacity={0.05} />
+              <stop offset="0%" stopColor={chartColors.feature} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={chartColors.feature} stopOpacity={0.03} />
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke={chartColors.grid} />
@@ -82,7 +82,7 @@ export function TrendChart({
             dataKey="defects"
             name={defectsLabel}
             stackId="submitted"
-            stroke="#c63627"
+            stroke={chartColors.defect}
             strokeWidth={2}
             fill="url(#trend-defects)"
             isAnimationActive={false}
@@ -92,7 +92,7 @@ export function TrendChart({
             dataKey="features"
             name={featuresLabel}
             stackId="submitted"
-            stroke="#5b64d6"
+            stroke={chartColors.feature}
             strokeWidth={2}
             fill="url(#trend-features)"
             isAnimationActive={false}
@@ -102,9 +102,13 @@ export function TrendChart({
             dataKey="completed"
             name={completedLabel}
             stroke={chartColors.completed}
-            strokeWidth={2.5}
-            dot={data.length <= 14 ? { r: 3, fill: chartColors.completed } : false}
-            activeDot={{ r: 4 }}
+            strokeWidth={2}
+            dot={
+              data.length <= 14
+                ? { r: 4, fill: chartColors.completed, stroke: chartColors.gap, strokeWidth: 2 }
+                : false
+            }
+            activeDot={{ r: 5, stroke: chartColors.gap, strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </ComposedChart>

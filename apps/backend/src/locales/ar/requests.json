@@ -13,6 +13,15 @@
 	"Request_Type_Cannot_Change_Message": "لا يمكن تغيير نوع الطلب بعد إرساله",
 	"Invalid_Attachments_Message": "مرفق واحد أو أكثر غير صالح أو مستخدم في طلب آخر",
 	"Cannot_Comment_On_Draft_Message": "يمكن إضافة التعليقات على الطلبات المرسلة فقط",
+	"Hod_Approved_Message": "تمت الموافقة على الطلب وإرساله إلى فريق التقنية للمراجعة",
+	"Hod_Rejected_Message": "تم رفض الطلب",
+	"Tech_Approved_Message": "تمت الموافقة على الطلب ونقله إلى مرحلة التقييم",
+	"Tech_Declined_Message": "تم رفض الطلب",
+	"Decision_Not_Allowed_Message": "لا يمكنك اتخاذ قرار بشأن هذا الطلب",
+	"Decision_Already_Made_Message": "تم اتخاذ قرار بشأن هذا الطلب مسبقاً",
+	"Move_Not_Allowed_Message": "لا يمكنك نقل هذا الطلب إلى هذه الحالة",
+	"Move_Conflict_Message": "تم تغيير هذا الطلب بواسطة شخص آخر، يرجى إعادة التحميل",
+	"Request_Moved_Message": "تم تحديث حالة الطلب",
 	"Critical_Defect_Notice": "سيتم إرسال هذا الطلب مباشرة إلى فريق التقنية للفرز العاجل، وسيتم إشعار رئيس القسم.",
 	"Validation": {
 		"Required": "هذا الحقل مطلوب.",
@@ -21,14 +30,21 @@
 		"Evidence_Required": "أضف لقطة شاشة أو فيديو واحداً على الأقل.",
 		"Files_Max_Error": "يمكنك إرفاق 5 ملفات كحد أقصى.",
 		"Affected_Departments_Required": "اختر قسماً واحداً على الأقل.",
-		"Comment_Body_Required": "اكتب تعليقاً قبل الإرسال."
+		"Comment_Body_Required": "اكتب تعليقاً قبل الإرسال.",
+		"Reason_Required": "يرجى ذكر السبب."
 	},
 	"Email": {
+		"Your_Team": "فريقك",
 		"Receipt_Subject": "تم إرسال طلبك {code}",
 		"Receipt_Content": "<p>مرحباً {name}،</p><p>تم إرسال طلبك <strong>{code}</strong> - {title} بنجاح.</p><p>الحالة: <strong>{status}</strong>. المسؤول التالي: <strong>{owner}</strong>.</p><p><a href=\"{link}\">عرض الطلب</a></p>",
 		"Hod_Approval_Subject": "مطلوب موافقتك: {code}",
-		"Hod_Approval_Content": "<p>مرحباً {name}،</p><p>قام {requester} من فريقك بإرسال الطلب <strong>{code}</strong> - {title}، وهو بانتظار موافقتك.</p><p><a href=\"{link}\">مراجعة الطلب</a></p>",
+		"Hod_Approval_Content": "<p>مرحباً {name}،</p><p>قام {requester} من قسم {department} بإرسال الطلب <strong>{code}</strong> - {title}، وهو بانتظار موافقتك.</p><p><a href=\"{link}\">مراجعة الطلب</a></p>",
 		"Hod_Critical_Subject": "تم إرسال عطل حرج إلى فريق التقنية: {code}",
-		"Hod_Critical_Content": "<p>مرحباً {name}،</p><p>أبلغ {requester} من فريقك عن العطل الحرج <strong>{code}</strong> - {title}، وتم إرساله مباشرة إلى فريق التقنية للفرز العاجل.</p><p><a href=\"{link}\">عرض الطلب</a></p>"
+		"Hod_Critical_Content": "<p>مرحباً {name}،</p><p>أبلغ {requester} من قسم {department} عن العطل الحرج <strong>{code}</strong> - {title}، وتم إرساله مباشرة إلى فريق التقنية للفرز العاجل.</p><p><a href=\"{link}\">عرض الطلب</a></p>",
+		"Decision_Subject": "حالة طلبك {code} أصبحت: {status}",
+		"Decision_Content": "<p>مرحباً {name}،</p><p>قام {decider} بتحديث طلبك <strong>{code}</strong> - {title}.</p><p>الحالة: <strong>{status}</strong>. المسؤول التالي: <strong>{owner}</strong>.</p>{reason}<p><a href=\"{link}\">عرض الطلب</a></p>",
+		"Decision_Reason": "<p>السبب: {reason}</p>",
+		"Tech_Review_Subject": "مطلوب مراجعة تقنية: {code}",
+		"Tech_Review_Content": "<p>مرحباً {name}،</p><p>تمت الموافقة على الطلب <strong>{code}</strong> - {title} من قبل {decider} وهو بانتظار مراجعتك.</p><p><a href=\"{link}\">مراجعة الطلب</a></p>"
 	}
 }

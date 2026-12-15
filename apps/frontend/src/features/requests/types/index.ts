@@ -53,6 +53,8 @@ export type RequestBrief = {
   requester: Person | null
   department: { id: string; name: string } | null
   current_owner: Option | null
+  /** Statuses a technology person can move this request to (empty for everyone else). */
+  move_targets: Option<RequestStatus>[]
   is_draft: boolean
   is_expedited: boolean
   submitted_at: string | null
@@ -88,7 +90,31 @@ export type RequestDetails = RequestBrief & {
   can_delete: boolean
   can_comment: boolean
   is_owner: boolean
+  /** The user is the request's HOD and it waits for their approval. */
+  can_hod_decide: boolean
+  /** The user is the Head of Technology and the request waits for tech review. */
+  can_tech_decide: boolean
+  hod_decision: RequestDecision | null
+  tech_decision: RequestDecision | null
 }
+
+/** Body of the move endpoint; a reason is required to go back or to decline. */
+export type MovePayload = { status: RequestStatus; reason?: string }
+
+export type DecisionOutcome = "approved" | "rejected" | "declined"
+
+/** Who decided at a stage, when and why (taken from the status history). */
+export type RequestDecision = {
+  outcome: DecisionOutcome
+  decided_by: { id: string; full_name: string } | null
+  decided_at: string
+  reason: string | null
+}
+
+/** Body of the HOD (`reject`) and Head of Technology (`decline`) decisions; a reason is required to say no. */
+export type DecisionPayload =
+  | { decision: "approve"; reason?: string }
+  | { decision: "reject" | "decline"; reason: string }
 
 export type BoardColumn = {
   status: Option<RequestStatus>

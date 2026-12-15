@@ -13,6 +13,15 @@
 	"Request_Type_Cannot_Change_Message": "The type of a submitted request cannot be changed",
 	"Invalid_Attachments_Message": "One or more attachments are invalid or already used by another request",
 	"Cannot_Comment_On_Draft_Message": "Comments can only be added to submitted requests",
+	"Hod_Approved_Message": "Request approved and sent to Technology for review",
+	"Hod_Rejected_Message": "Request rejected",
+	"Tech_Approved_Message": "Request approved and moved to assessment",
+	"Tech_Declined_Message": "Request declined",
+	"Decision_Not_Allowed_Message": "You cannot make a decision on this request",
+	"Decision_Already_Made_Message": "A decision was already made on this request",
+	"Move_Not_Allowed_Message": "You cannot move this request to that status",
+	"Move_Conflict_Message": "This request was changed by someone else, please reload",
+	"Request_Moved_Message": "Request status updated",
 	"Critical_Defect_Notice": "This request will be sent directly to Technology for immediate triage. Your HOD will be notified.",
 	"Validation": {
 		"Required": "This field is required.",
@@ -21,14 +30,21 @@
 		"Evidence_Required": "Add at least one screenshot or video.",
 		"Files_Max_Error": "You can attach up to 5 files.",
 		"Affected_Departments_Required": "Select at least one department.",
-		"Comment_Body_Required": "Write a comment before sending."
+		"Comment_Body_Required": "Write a comment before sending.",
+		"Reason_Required": "Please give a reason."
 	},
 	"Email": {
+		"Your_Team": "your team",
 		"Receipt_Subject": "Your request {code} was submitted",
 		"Receipt_Content": "<p>Hello {name},</p><p>Your request <strong>{code}</strong> - {title} was submitted successfully.</p><p>Status: <strong>{status}</strong>. Next owner: <strong>{owner}</strong>.</p><p><a href=\"{link}\">View request</a></p>",
 		"Hod_Approval_Subject": "Approval needed: {code}",
-		"Hod_Approval_Content": "<p>Hello {name},</p><p>{requester} from your team submitted the request <strong>{code}</strong> - {title}. It is waiting for your approval.</p><p><a href=\"{link}\">Review request</a></p>",
+		"Hod_Approval_Content": "<p>Hello {name},</p><p>{requester} from {department} submitted the request <strong>{code}</strong> - {title}. It is waiting for your approval.</p><p><a href=\"{link}\">Review request</a></p>",
 		"Hod_Critical_Subject": "Critical defect sent to Technology: {code}",
-		"Hod_Critical_Content": "<p>Hello {name},</p><p>{requester} from your team reported the critical defect <strong>{code}</strong> - {title}. It was sent directly to Technology for immediate triage.</p><p><a href=\"{link}\">View request</a></p>"
+		"Hod_Critical_Content": "<p>Hello {name},</p><p>{requester} from {department} reported the critical defect <strong>{code}</strong> - {title}. It was sent directly to Technology for immediate triage.</p><p><a href=\"{link}\">View request</a></p>",
+		"Decision_Subject": "Your request {code} is now: {status}",
+		"Decision_Content": "<p>Hello {name},</p><p>{decider} updated your request <strong>{code}</strong> - {title}.</p><p>Status: <strong>{status}</strong>. Next owner: <strong>{owner}</strong>.</p>{reason}<p><a href=\"{link}\">View request</a></p>",
+		"Decision_Reason": "<p>Reason: {reason}</p>",
+		"Tech_Review_Subject": "Tech review needed: {code}",
+		"Tech_Review_Content": "<p>Hello {name},</p><p>The request <strong>{code}</strong> - {title} was approved by {decider} and is waiting for your review.</p><p><a href=\"{link}\">Review request</a></p>"
 	}
 }

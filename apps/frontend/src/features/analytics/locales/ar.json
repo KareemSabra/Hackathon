@@ -2,7 +2,6 @@
   "title": "التحليلات",
   "description": "أرقام ورسوم بيانية لطلباتك.",
   "rangeLabel": "الفترة الزمنية",
-  "refresh": "تحديث",
   "retry": "إعادة المحاولة",
   "empty": "لا توجد بيانات لهذه الفترة بعد.",
   "scope": {
@@ -102,9 +101,13 @@
   },
   "activity": {
     "title": "آخر النشاطات",
-    "description": "أحدث تغييرات الحالة.",
+    "description": "أحدث تغييرات الحالة على الطلبات التي يمكنك رؤيتها.",
     "untitled": "طلب بلا عنوان",
-    "by": "بواسطة {name}"
+    "submitted": "قام <actor>{name}</actor> بتقديم طلب",
+    "changed": "قام <actor>{name}</actor> بتحديث حالة طلب",
+    "draft": "مسودة",
+    "emptyTitle": "لا يوجد نشاط بعد",
+    "emptyDescription": "ستظهر هنا تغييرات الحالة على طلباتك."
   },
   "organization": {
     "title": "المؤسسة",

@@ -25,12 +25,4 @@ export default class DepartmentsPolicy {
 	public async canDelete(): Promise<boolean> {
 		return await this.context.authUser.authorize(DepartmentPermission.Delete)
 	}
-
-	public async canDeactivate(): Promise<boolean> {
-		return await this.context.authUser.authorize(DepartmentPermission.Deactivate)
-	}
-
-	public async canActivate(): Promise<boolean> {
-		return await this.context.authUser.authorize(DepartmentPermission.Activate)
-	}
 }

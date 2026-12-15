@@ -8,8 +8,6 @@
 	"Super_Admin_Role_Not_Found_Message": "No active super admin role exists. Please create one first.",
 	"User_Already_Activated_Message": "The user is already activated",
 	"User_Already_Deactivated_Message": "The user is already deactivated",
-	"male": "Male",
-	"female": "Female",
 	"Validation": {
 		"Full_Name_Min_Length_Error": "Full name must be at least 2 characters long",
 		"Full_Name_Max_Length_Error": "Full name must be less than 100 characters long",
@@ -29,8 +27,7 @@
 		"Contract_Renew_At_Future_Error": "Contract renewal date must be a future date.",
 		"License_Renew_At_Future_Error": "License renewal date must be a future date.",
 		"Job_Title_Min_Length_Error": "Job title must be at least 2 characters long.",
-		"Job_Title_Max_Length_Error": "Job title must be less than 100 characters long.",
-		"Gender_Invalid_Error": "Gender must be a valid gender."
+		"Job_Title_Max_Length_Error": "Job title must be less than 100 characters long."
 	},
 	"Invitation_Sent_Message": "We emailed the user a new link to create their password",
 	"Invitation_Already_Accepted_Message": "This user has already created their password"

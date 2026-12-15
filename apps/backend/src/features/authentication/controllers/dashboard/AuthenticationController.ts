@@ -1,4 +1,3 @@
-import { eq } from 'drizzle-orm'
 import { DateTime } from 'luxon'
 
 import { portalConfig } from '../../constants/portalConfig'
@@ -41,9 +40,7 @@ export default class AuthenticationController {
 	public static async register({ response, validator, i18n, env, logger }: HTTPContext) {
 		const body = await validator.validateBody(AuthenticationValidator, 'register')
 
-		const department = await Departments.findBy(departments.id, body.department_id, {
-			filters: [eq(departments.isActive, true)],
-		})
+		const department = await Departments.findBy(departments.id, body.department_id)
 
 		if (!department) {
 			throw new BadRequestException({

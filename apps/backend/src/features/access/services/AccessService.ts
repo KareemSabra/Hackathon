@@ -43,6 +43,8 @@ export default class AccessService {
 					level: this.levelOf(user),
 					isFullAccess: Boolean(user.role?.hasFullAccess),
 					headedDepartmentIds: (user.headOfDepartments ?? []).map((head) => head.departmentId),
+					isTechHead: Boolean(user.isTechHead),
+					isTech: Boolean(user.isTech),
 				}
 			})()
 

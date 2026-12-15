@@ -72,7 +72,6 @@ export default class AccessController {
 				departments: allDepartments.map((department) => ({
 					id: department.id,
 					name: department.name,
-					is_active: department.isActive,
 					heads: department.heads
 						.filter((head) => head.user && !head.user.deletedAt)
 						.map((head) => ({

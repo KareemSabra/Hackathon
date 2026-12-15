@@ -47,11 +47,9 @@
       "department": "القسم",
       "submitted": "تاريخ التقديم"
     },
-    "noDrafts": "لا توجد مسودات محفوظة.",
     "untitledDraft": "مسودة بدون عنوان",
     "continueDraft": "متابعة",
-    "deleteDraft": "حذف",
-    "deleteDraftConfirm": "هل تريد حذف هذه المسودة؟"
+    "deleteDraft": "حذف"
   },
   "quickView": {
     "openDetails": "فتح التفاصيل",
@@ -60,6 +58,62 @@
     "latestComments": "آخر التعليقات",
     "noComments": "لا توجد تعليقات بعد.",
     "evidenceCount": "{count, plural, one {# ملف مرفق} two {# ملفان مرفقان} few {# ملفات مرفقة} many {# ملفاً مرفقاً} other {# ملف مرفق}}"
+  },
+  "move": {
+    "label": "نقل إلى",
+    "placeholder": "انقل إلى حالة",
+    "cancel": "إلغاء",
+    "saving": "جارٍ الحفظ...",
+    "confirm": "نقل",
+    "noteLabel": "ملاحظة",
+    "notePlaceholder": "أضف ملاحظة (اختياري)",
+    "reasonPlaceholder": "اذكر السبب (مطلوب)",
+    "title": "هل تريد النقل إلى {status}؟",
+    "closeHint": "سيتم إغلاق {code} كمنجز.",
+    "declineHint": "سيتم رفض {code} وسيتم إبلاغ مقدم الطلب بالسبب.",
+    "backHint": "سيعود {code} إلى حالة سابقة، يرجى ذكر السبب.",
+    "moveHint": "سيتم نقل {code} إلى {status}.",
+    "dragHint": "اسحب البطاقة إلى حالة أخرى لنقلها.",
+    "notAllowed": "لا يمكن نقل هذا الطلب إلى هناك."
+  },
+  "decision": {
+    "sectionTitle": "القرارات",
+    "cancel": "إلغاء",
+    "saving": "جارٍ الحفظ...",
+    "by": "بواسطة {name}",
+    "reasonLabel": "السبب",
+    "reasonPlaceholder": "اذكر السبب (مطلوب)",
+    "noteLabel": "ملاحظة",
+    "notePlaceholder": "أضف ملاحظة (اختياري)",
+    "outcome": {
+      "approved": "تمت الموافقة",
+      "rejected": "تم الرفض",
+      "declined": "تم الرفض"
+    },
+    "hod": {
+      "prompt": "هذا الطلب بانتظار موافقتك بصفتك رئيس القسم.",
+      "approve": "موافقة",
+      "negative": "رفض",
+      "approveTitle": "هل تريد الموافقة على هذا الطلب؟",
+      "approveHint": "سيتم إرسال {code} إلى فريق التقنية للمراجعة.",
+      "approveConfirm": "موافقة",
+      "negativeTitle": "هل تريد رفض هذا الطلب؟",
+      "negativeHint": "سيتم إغلاق {code} كطلب مرفوض وسيتم إبلاغ مقدم الطلب بالسبب.",
+      "negativeConfirm": "رفض",
+      "summaryTitle": "رئيس القسم"
+    },
+    "tech": {
+      "prompt": "هذا الطلب بانتظار مراجعتك التقنية.",
+      "approve": "موافقة",
+      "negative": "رفض",
+      "approveTitle": "هل تريد الموافقة على هذا الطلب؟",
+      "approveHint": "سينتقل {code} إلى مرحلة التقييم.",
+      "approveConfirm": "موافقة",
+      "negativeTitle": "هل تريد رفض هذا الطلب؟",
+      "negativeHint": "سيتم وضع علامة مرفوض على {code} وسيتم إبلاغ مقدم الطلب بالسبب.",
+      "negativeConfirm": "رفض",
+      "summaryTitle": "رئيس قسم التقنية"
+    }
   },
   "details": {
     "back": "العودة إلى الطلبات",
@@ -278,5 +332,59 @@
     "loadError": "تعذر تحميل التعليقات.",
     "retry": "حاول مرة أخرى",
     "cannotComment": "التعليقات غير متاحة للمسودات."
+  },
+  "filters": {
+    "type": {
+      "defect": "عطل",
+      "feature": "ميزة / تحسين"
+    },
+    "typeHint": {
+      "defect": "شيء معطّل أو لا يعمل كما هو متوقع",
+      "feature": "إمكانية جديدة أو تحسين لإمكانية موجودة"
+    },
+    "impact": {
+      "critical": "حرج",
+      "high": "عالٍ",
+      "medium": "متوسط",
+      "low": "منخفض"
+    },
+    "impactHint": {
+      "critical": "العمليات متوقفة",
+      "high": "تعطّل كبير",
+      "medium": "تأثير جزئي ويوجد حل بديل",
+      "low": "مشكلة أو تحسين بسيط"
+    },
+    "scopeHint": {
+      "all": "كل الطلبات التي يمكنك رؤيتها",
+      "mine": "الطلبات التي قدمتها",
+      "team": "طلبات الأقسام التي ترأسها"
+    },
+    "noResultsTitle": "لا توجد نتائج",
+    "noResultsFiltered": "لا توجد طلبات تطابق هذه الفلاتر. جرّب إزالة فلتر أو تغيير البحث."
+  },
+  "media": {
+    "open": "عرض {name}",
+    "download": "تنزيل",
+    "previous": "السابق",
+    "next": "التالي",
+    "position": "{current} من {total}"
+  },
+  "drafts": {
+    "count": "{count, plural, one {مسودة واحدة} two {مسودتان} few {# مسودات} many {# مسودة} other {# مسودة}}",
+    "hint": "المسودات مرئية لك فقط حتى تقدمها.",
+    "badge": "مسودة",
+    "module": "الوحدة",
+    "noModule": "لم تُحدد وحدة بعد",
+    "lastEdited": "آخر تعديل",
+    "editedAgo": "عُدّلت {time}",
+    "emptyTitle": "لا توجد مسودات بعد",
+    "emptyDescription": "احفظ الطلب كمسودة لإكماله لاحقاً، وستجده هنا.",
+    "startRequest": "بدء طلب جديد",
+    "deleteTitle": "حذف هذه المسودة؟",
+    "deleteDescription": "سيتم حذف \"{title}\". لا يمكن التراجع عن ذلك.",
+    "deleteLabel": "حذف المسودة {title}",
+    "cancel": "إلغاء",
+    "confirmDelete": "حذف المسودة",
+    "deleting": "جارٍ الحذف..."
   }
 }

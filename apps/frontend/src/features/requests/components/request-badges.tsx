@@ -29,6 +29,8 @@ const STATUS_STYLES: Record<RequestStatus, string> = {
     "bg-slate-500/15 text-slate-800 dark:bg-slate-500/20 dark:text-slate-300",
   declined_deferred:
     "bg-rose-500/15 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300",
+  with_tech_team:
+    "bg-blue-500/15 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300",
 }
 
 /** Solid dot of the same hue as the status badge; used on board column headers. */
@@ -45,6 +47,7 @@ export const STATUS_DOT_STYLES: Record<RequestStatus, string> = {
   released: "bg-emerald-500",
   closed: "bg-slate-500",
   declined_deferred: "bg-rose-500",
+  with_tech_team: "bg-blue-500",
 }
 
 const IMPACT_STYLES: Record<BusinessImpact, string> = {

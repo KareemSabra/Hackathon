@@ -7,6 +7,7 @@ import type { PlainLog } from '../../types/PlainLog'
 
 import { OrderBy } from '@/core/database/enums/OrderBy'
 import type { ValidatorContext } from '@/core/validator/types/ValidatorContext'
+import { LogAction } from '@/enums/Action'
 
 export default class LogsValidator {
 	constructor(protected context: ValidatorContext) {}
@@ -25,6 +26,7 @@ export default class LogsValidator {
 			search: z.string().min(1).max(255).optional(),
 			reference_id: z.uuidv7().optional(),
 			reference_type: z.enum(LogReferenceType).optional(),
+			action: z.enum(LogAction).optional(),
 			user_id: z.uuidv7().optional(),
 		})
 	}

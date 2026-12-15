@@ -1,6 +1,7 @@
 import { Elysia } from 'elysia'
 
 import AuthenticationController from '../controllers/dashboard/AuthenticationController'
+
 import DepartmentsController from '@/features/departments/controllers/dashboard/DepartmentsController'
 
 export const authenticationRoutes = new Elysia({ prefix: '/auth' })

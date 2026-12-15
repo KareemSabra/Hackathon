@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAction } from "@/hooks/use-action"
 import { useErrorMessage } from "@/hooks/use-error-message"
+import { useGoBack } from "@/hooks/use-go-back"
 import { cn } from "@/lib/utils"
 
 import { useRequest } from "../hooks/use-request"
@@ -18,6 +19,8 @@ import { requestsService } from "../services/requests-service"
 import type { RequestDetails } from "../types"
 
 import { CommentsThread } from "./comments-thread"
+import { DecisionActions } from "./decision-actions"
+import { DecisionSummary } from "./decision-summary"
 import { EvidenceGallery } from "./evidence-gallery"
 import {
   errorAlertClassName,
@@ -33,6 +36,7 @@ import {
 } from "./request-badges"
 import { RequestField } from "./request-field"
 import { RequestSection as Section } from "./request-section"
+import { StatusSelector } from "./status-selector"
 import { StatusTimeline } from "./status-timeline"
 
 export function RequestDetailsView({ id }: { id: string }) {
@@ -74,33 +78,39 @@ export function RequestDetailsView({ id }: { id: string }) {
     )
   }
 
-  return <Loaded token={token} request={request} />
+  return <Loaded token={token} request={request} onDecided={reload} />
 }
 
+/** Returns to the previous page (board, drafts, home...), or the board when opened directly. */
 function BackLink() {
   const t = useTranslations("requests.details")
+  const goBack = useGoBack("/requests")
 
   return (
-    <Link
-      href="/requests"
+    <button
+      type="button"
+      onClick={goBack}
       className="inline-flex h-9 w-fit items-center gap-2 rounded-full border border-border bg-(--radar-card) px-3.5 text-[13px] font-bold text-(--radar-heading) shadow-sm transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-(--radar-red)/20"
     >
       <ArrowLeftIcon className="size-4 rtl:rotate-180" />
       {t("back")}
-    </Link>
+    </button>
   )
 }
 
 function Loaded({
   token,
   request,
+  onDecided,
 }: {
   token: string | null
   request: RequestDetails
+  onDecided: () => void
 }) {
   const t = useTranslations("requests.details")
   const tBoard = useTranslations("requests.board")
   const tLabels = useTranslations("requests.labels")
+  const tDecision = useTranslations("requests.decision")
   const format = useFormatter()
   const router = useRouter()
   const errorMessage = useErrorMessage()
@@ -180,6 +190,16 @@ function Loaded({
             {errorMessage(removal.error)}
           </p>
         ) : null}
+        <DecisionActions
+          token={token}
+          request={request}
+          onDecided={() => onDecided()}
+        />
+        <StatusSelector
+          token={token}
+          request={request}
+          onMoved={() => onDecided()}
+        />
       </header>
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -317,9 +337,27 @@ function Loaded({
             </dl>
           </Section>
 
+          {request.hod_decision || request.tech_decision ? (
+            <Section title={tDecision("sectionTitle")}>
+              <div className="flex flex-col gap-5">
+                {request.hod_decision ? (
+                  <DecisionSummary stage="hod" decision={request.hod_decision} />
+                ) : null}
+                {request.tech_decision ? (
+                  <DecisionSummary stage="tech" decision={request.tech_decision} />
+                ) : null}
+              </div>
+            </Section>
+          ) : null}
+
           {request.is_draft ? null : (
             <Section title={t("sectionHistory")}>
-              <StatusTimeline token={token} requestId={request.id} />
+              {/* Remounted on every status change so the timeline reloads */}
+              <StatusTimeline
+                key={`${request.status.id}:${request.updated_at ?? ""}`}
+                token={token}
+                requestId={request.id}
+              />
             </Section>
           )}
         </aside>

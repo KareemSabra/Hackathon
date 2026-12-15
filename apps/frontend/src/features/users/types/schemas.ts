@@ -51,9 +51,6 @@ export function createUserSchema(
           .transform(toEgyptNationalNumber)
           .pipe(optionalOnEdit(z.string().regex(EGYPT_NATIONAL_REGEX, t("phoneEgyptInvalid"))))
       : optionalOnEdit(z.string().trim().regex(PHONE_REGEX, t("phoneInvalid"))),
-    gender: isCreate
-      ? z.enum(["male", "female"], t("genderRequired"))
-      : z.enum(["male", "female", ""]),
     is_super_admin: z.boolean(),
     // "" means "no department".
     department_id: z.string(),
@@ -65,7 +62,6 @@ export type UserFormValues = {
   full_name: string
   email: string
   phone: string
-  gender: "male" | "female" | ""
   is_super_admin: boolean
   department_id: string
   is_active: boolean

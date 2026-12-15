@@ -6,12 +6,14 @@
     "users": "Users",
     "departments": "Departments",
     "permissions": "Permissions",
+    "logs": "Audit logs",
     "logout": "Logout"
   },
   "metadata": {
     "users": "Users | Portal",
     "departments": "Departments | Portal",
-    "permissions": "Permissions | Portal"
+    "permissions": "Permissions | Portal",
+    "logs": "Audit logs | Portal"
   },
   "users": {
     "title": "Users",
@@ -24,6 +26,10 @@
   "permissions": {
     "title": "Permissions",
     "description": "Who can see and change what: super admins, department heads and users."
+  },
+  "logs": {
+    "title": "Audit logs",
+    "description": "See who created, updated, or deleted records."
   },
   "newRequest": "New request"
 }
