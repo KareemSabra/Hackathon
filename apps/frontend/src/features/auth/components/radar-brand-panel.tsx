@@ -1,5 +1,7 @@
 import { PlusIcon, RadarIcon, TriangleAlertIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+
+import { RadarSpeedLines } from "@/components/radar-speed-lines"
 import { cn } from "@/lib/utils"
 
 /** Brand words stay in English in every language (product name and program tag). */
@@ -37,7 +39,7 @@ export function RadarBrandPanel() {
           <span className="block">{PRODUCT_NAME[0]}</span>
           {/* The speed lines always sit to the left of "Radar", as in the logo. */}
           <span dir="ltr" className="flex items-center gap-3.5 rtl:justify-end">
-            <SpeedLines />
+            <RadarSpeedLines />
             <span>{PRODUCT_NAME[1]}</span>
           </span>
         </h1>
@@ -66,24 +68,6 @@ export function RadarBrandPanel() {
         ))}
       </ul>
     </section>
-  )
-}
-
-/** The red speed lines taken from the Denamo logo mark. */
-function SpeedLines() {
-  return (
-    <svg
-      aria-hidden
-      width="96"
-      height="40"
-      viewBox="0 0 96 40"
-      className="h-[0.48em] w-auto flex-none"
-    >
-      <path
-        d="M96 4 L8 6 L96 9 Z M96 13 L0 15.5 L96 18 Z M96 22 L4 24.5 L96 27 Z M96 31 L14 33.5 L96 36 Z"
-        fill="var(--radar-red)"
-      />
-    </svg>
   )
 }
 

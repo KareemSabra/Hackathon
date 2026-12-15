@@ -40,6 +40,7 @@
   },
   "quickView": {
     "openDetails": "فتح التفاصيل",
+    "close": "إغلاق",
     "loadError": "تعذر تحميل هذا الطلب.",
     "latestComments": "آخر التعليقات",
     "noComments": "لا توجد تعليقات بعد.",

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
@@ -24,6 +24,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useAction } from "@/hooks/use-action"
 import { useErrorMessage } from "@/hooks/use-error-message"
+import { cn } from "@/lib/utils"
 
 import {
   AFFECTED_DEPARTMENTS,
@@ -49,7 +50,15 @@ import {
 
 import { FieldFrame, FormSelect, FormText, FormTextarea } from "./form-fields"
 import { FileUploader } from "./file-uploader"
+import {
+  errorAlertClassName,
+  ghostButtonClassName,
+  outlineButtonClassName,
+  pageTitleClassName,
+  primaryButtonClassName,
+} from "./radar-styles"
 import { RequestField } from "./request-field"
+import { RequestSection as Section } from "./request-section"
 import { RequestSuccess } from "./request-success"
 
 const EMPTY_VALUES: RequestFormValues = {
@@ -176,15 +185,6 @@ const SERVER_FIELD_MAP: Record<string, keyof RequestFormValues> = {
   supporting_ids: "supporting",
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground sm:p-5">
-      <h2 className="text-base font-semibold">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
 type Intent = "submit" | "draft"
 
 /** Create form, or edit form when `request` is given (drafts and requests waiting for HOD approval). */
@@ -298,7 +298,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
     <FormProvider {...methods}>
       <form
         noValidate
-        className="mx-auto flex w-full max-w-3xl flex-col gap-5"
+        className="mx-auto flex w-full max-w-3xl flex-col gap-6"
         onSubmit={handleSubmit(
           (values) => {
             setShowSummary(false)
@@ -308,25 +308,24 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
           () => setShowSummary(true)
         )}
       >
-        <header className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">
+        <header className="flex flex-col gap-2">
+          <h1 className={pageTitleClassName}>
             {request
               ? request.is_draft
                 ? t("editDraftTitle")
                 : t("editTitle", { code: request.code ?? "" })
               : t("newTitle")}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[15px] leading-[1.55] text-muted-foreground">
             {request ? t("editDescription") : t("newDescription")}
           </p>
-          <p className="text-xs text-muted-foreground">{t("requiredHint")}</p>
+          <p className="text-xs font-semibold text-muted-foreground">
+            {t("requiredHint")}
+          </p>
         </header>
 
         {showSummary && Object.keys(formState.errors).length > 0 ? (
-          <div
-            role="alert"
-            className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
+          <div role="alert" className={errorAlertClassName}>
             {t("validationSummary")}
           </div>
         ) : null}
@@ -334,7 +333,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
         <Section title={t("sectionGeneral")}>
           <FieldGroup>
             <Field>
-              <FieldLabel>{t("requestType")}</FieldLabel>
+              <FieldLabel className="font-bold">{t("requestType")}</FieldLabel>
               <Controller
                 name="type"
                 control={control}
@@ -348,7 +347,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
                     {REQUEST_TYPES.map((option) => (
                       <label
                         key={option}
-                        className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm has-data-checked:border-primary has-data-checked:bg-accent"
+                        className="flex cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-(--radar-field-border) bg-(--radar-field) p-3.5 text-sm font-bold transition-colors hover:border-(--radar-blue)/40 has-data-checked:border-(--radar-red) has-data-checked:bg-(--radar-red)/5 has-focus-visible:ring-4 has-focus-visible:ring-(--radar-red)/20"
                       >
                         <RadioGroupItem value={option} />
                         {tOptions(`type.${option}`)}
@@ -359,7 +358,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
               />
             </Field>
 
-            <dl className="grid gap-4 rounded-lg bg-muted/50 p-3 sm:grid-cols-3">
+            <dl className="grid gap-4 rounded-xl border border-border bg-(--radar-footer) p-4 sm:grid-cols-3">
               <RequestField label={t("requesterReadOnly")} empty="-">
                 {requester?.full_name}
               </RequestField>
@@ -547,9 +546,9 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
                 control={control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={!!fieldState.error}>
-                    <FieldLabel>
+                    <FieldLabel className="font-bold">
                       {tLabels("affectedDepartments")}
-                      <span aria-hidden className="text-destructive">
+                      <span aria-hidden className="text-(--radar-red)">
                         *
                       </span>
                     </FieldLabel>
@@ -557,7 +556,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
                       {AFFECTED_DEPARTMENTS.map((department) => (
                         <label
                           key={department}
-                          className="flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm"
+                          className="flex cursor-pointer items-center gap-2.5 rounded-xl border-[1.5px] border-(--radar-field-border) bg-(--radar-field) p-3 text-sm font-semibold transition-colors hover:border-(--radar-blue)/40 has-data-checked:border-(--radar-red) has-data-checked:bg-(--radar-red)/5"
                         >
                           <Checkbox
                             checked={field.value.includes(department)}
@@ -635,7 +634,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
         {type === "defect" && impact === "critical" ? (
           <div
             role="status"
-            className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-200"
+            className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm leading-relaxed text-amber-900 dark:text-amber-200"
           >
             <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
             {t("criticalNotice")}
@@ -643,28 +642,26 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
         ) : null}
 
         {save.error ? (
-          <div
-            role="alert"
-            className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
+          <div role="alert" className={errorAlertClassName}>
             {errorMessage(save.error)}
           </div>
         ) : null}
         {notice ? (
-          <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
+          <p role="status" className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
             {notice}
           </p>
         ) : null}
         {busy ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm font-medium text-muted-foreground">
             {t("uploadingBlocked")}
           </p>
         ) : null}
 
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="ghost"
+            className={ghostButtonClassName}
             disabled={save.isPending}
             onClick={() => router.push(cancelHref)}
           >
@@ -674,6 +671,7 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
             <Button
               type="button"
               variant="outline"
+              className={outlineButtonClassName}
               disabled={save.isPending || busy}
               onClick={() => void send(getValues(), true)}
             >
@@ -682,7 +680,11 @@ export function RequestForm({ request }: { request?: RequestDetails }) {
                 : t("saveDraft")}
             </Button>
           )}
-          <Button type="submit" disabled={save.isPending || busy}>
+          <Button
+            type="submit"
+            className={cn(primaryButtonClassName, "h-[50px] text-[15px]")}
+            disabled={save.isPending || busy}
+          >
             {isEditingSubmitted
               ? save.isPending
                 ? t("savingChanges")

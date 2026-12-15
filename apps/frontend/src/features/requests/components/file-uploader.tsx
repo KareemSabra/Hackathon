@@ -160,14 +160,19 @@ export function FileUploader({
           addFiles(event.dataTransfer.files)
         }}
         className={cn(
-          "flex flex-col items-center gap-1.5 rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50",
-          isDragging && "border-primary bg-accent",
+          "flex flex-col items-center gap-1.5 rounded-2xl border-[1.5px] border-dashed border-(--radar-field-border) bg-(--radar-field) px-4 py-8 text-center text-sm text-muted-foreground transition-colors outline-none hover:border-(--radar-red) hover:bg-(--radar-red)/5 focus-visible:border-(--radar-red) focus-visible:ring-4 focus-visible:ring-(--radar-red)/20",
+          isDragging && "border-(--radar-red) bg-(--radar-red)/5",
           invalid && "border-destructive"
         )}
       >
-        <UploadCloudIcon className="size-6" />
-        <span className="font-medium text-foreground">{label}</span>
-        <span>{t("dropHere")}</span>
+        <span
+          aria-hidden
+          className="mb-1 flex size-12 items-center justify-center rounded-2xl bg-(--radar-chip) text-(--radar-chip-foreground)"
+        >
+          <UploadCloudIcon className="size-6" />
+        </span>
+        <span className="text-[15px] font-bold text-foreground">{label}</span>
+        <span className="font-medium">{t("dropHere")}</span>
         <span className="text-xs">
           {t("limits", {
             maxFiles: rules.maxFiles,
@@ -201,7 +206,7 @@ export function FileUploader({
           {value.map((file) => (
             <li
               key={file.id}
-              className="flex items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-sm"
+              className="flex items-center gap-2 rounded-xl border border-border bg-(--radar-field) px-3.5 py-2 text-sm font-medium"
             >
               <span dir="ltr" className="min-w-0 flex-1 truncate text-start">
                 {file.name}
@@ -223,7 +228,7 @@ export function FileUploader({
           {pending.map((item) => (
             <li
               key={item.key}
-              className="flex items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-sm"
+              className="flex items-center gap-2 rounded-xl border border-border bg-(--radar-field) px-3.5 py-2 text-sm font-medium"
             >
               <span dir="ltr" className="min-w-0 flex-1 truncate text-start">
                 {item.file.name}

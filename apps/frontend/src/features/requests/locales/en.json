@@ -40,6 +40,7 @@
   },
   "quickView": {
     "openDetails": "Open details",
+    "close": "Close",
     "loadError": "We could not load this request.",
     "latestComments": "Latest comments",
     "noComments": "No comments yet.",

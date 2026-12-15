@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { cn } from "@/lib/utils"
 
 import {
   BUSINESS_IMPACTS,
@@ -20,6 +21,14 @@ import {
   REQUEST_TYPES,
 } from "../constants"
 import type { RequestFilters, RequestScope } from "../types"
+
+import {
+  ghostButtonClassName,
+  inputClassName,
+  selectPopupClassName,
+  selectTriggerClassName,
+  surfaceClassName,
+} from "./radar-styles"
 
 const ALL = "all"
 
@@ -82,15 +91,20 @@ export function BoardFilters({ filters, onChange, showScope }: BoardFiltersProps
   ]
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-2.5 p-3",
+        surfaceClassName
+      )}
+    >
       <div className="relative w-full sm:w-72">
-        <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <SearchIcon className="pointer-events-none absolute start-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t("searchPlaceholder")}
           aria-label={t("searchPlaceholder")}
-          className="ps-8"
+          className={cn(inputClassName, "ps-10")}
         />
       </div>
 
@@ -120,7 +134,7 @@ export function BoardFilters({ filters, onChange, showScope }: BoardFiltersProps
       {hasFilters ? (
         <Button
           variant="ghost"
-          size="sm"
+          className={cn(ghostButtonClassName, "text-(--radar-heading)")}
           onClick={() => {
             setSearch("")
             onChange({})
@@ -143,16 +157,25 @@ function FilterSelect({
   value: string | undefined
   onChange: (value: string | null) => void
 }) {
+  const active = value !== undefined && value !== ALL
+
   return (
     <Select
       value={value ?? ALL}
       onValueChange={onChange}
       items={items}
     >
-      <SelectTrigger className="w-full sm:w-auto sm:min-w-36">
+      <SelectTrigger
+        className={cn(
+          selectTriggerClassName,
+          "w-full font-semibold sm:w-auto sm:min-w-36",
+          active &&
+            "border-(--radar-blue) bg-(--radar-chip) text-(--radar-chip-foreground) dark:bg-(--radar-chip)"
+        )}
+      >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false}>
+      <SelectContent alignItemWithTrigger={false} className={selectPopupClassName}>
         {items.map((item) => (
           <SelectItem key={item.value} value={item.value}>
             {item.label}

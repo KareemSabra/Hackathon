@@ -19,7 +19,16 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 
+import { cn } from "@/lib/utils"
+
 import type { RequestFormValues } from "../types/schemas"
+
+import {
+  inputClassName,
+  selectPopupClassName,
+  selectTriggerClassName,
+  textareaClassName,
+} from "./radar-styles"
 
 type FieldName = Exclude<
   keyof RequestFormValues,
@@ -61,10 +70,10 @@ export function FieldFrame({
 }) {
   return (
     <Field data-invalid={!!error} className={className}>
-      <FieldLabel htmlFor={name}>
+      <FieldLabel htmlFor={name} className="font-bold">
         {label}
         {required ? (
-          <span aria-hidden className="text-destructive">
+          <span aria-hidden className="text-(--radar-red)">
             *
           </span>
         ) : null}
@@ -91,7 +100,7 @@ export function FormText({
         id={base.name}
         type={type}
         dir={dir}
-        className={dir ? "text-start" : undefined}
+        className={cn(inputClassName, dir && "text-start")}
         placeholder={placeholder}
         aria-invalid={!!error}
         {...register(base.name)}
@@ -113,6 +122,7 @@ export function FormTextarea({
       <Textarea
         id={base.name}
         rows={rows}
+        className={textareaClassName}
         placeholder={placeholder}
         aria-invalid={!!error}
         {...register(base.name)}
@@ -146,12 +156,12 @@ export function FormSelect({
           >
             <SelectTrigger
               id={base.name}
-              className="w-full"
+              className={cn(selectTriggerClassName, "w-full")}
               aria-invalid={!!error}
             >
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
-            <SelectContent alignItemWithTrigger={false}>
+            <SelectContent alignItemWithTrigger={false} className={selectPopupClassName}>
               {options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}

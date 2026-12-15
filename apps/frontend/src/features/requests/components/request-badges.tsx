@@ -31,6 +31,22 @@ const STATUS_STYLES: Record<RequestStatus, string> = {
     "bg-rose-500/15 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300",
 }
 
+/** Solid dot of the same hue as the status badge; used on board column headers. */
+export const STATUS_DOT_STYLES: Record<RequestStatus, string> = {
+  pending_hod_approval: "bg-amber-500",
+  hod_rejection: "bg-red-500",
+  pending_tech_review: "bg-violet-500",
+  under_assessment: "bg-indigo-500",
+  planned: "bg-sky-500",
+  in_progress: "bg-blue-500",
+  testing: "bg-cyan-500",
+  pending_uat: "bg-teal-500",
+  ready_for_release: "bg-lime-500",
+  released: "bg-emerald-500",
+  closed: "bg-slate-500",
+  declined_deferred: "bg-rose-500",
+}
+
 const IMPACT_STYLES: Record<BusinessImpact, string> = {
   critical: "bg-red-500/15 text-red-800 dark:bg-red-500/20 dark:text-red-300",
   high: "bg-orange-500/15 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300",
@@ -38,6 +54,8 @@ const IMPACT_STYLES: Record<BusinessImpact, string> = {
     "bg-yellow-500/15 text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-300",
   low: "bg-slate-500/15 text-slate-800 dark:bg-slate-500/20 dark:text-slate-300",
 }
+
+const BADGE_BASE = "h-6 px-2.5 py-0 text-xs font-semibold"
 
 export function StatusBadge({
   status,
@@ -49,8 +67,12 @@ export function StatusBadge({
   return (
     <Badge
       variant="ghost"
-      className={cn("h-auto py-0.5", STATUS_STYLES[status.id], className)}
+      className={cn(BADGE_BASE, STATUS_STYLES[status.id], className)}
     >
+      <span
+        aria-hidden
+        className={cn("size-1.5 rounded-full", STATUS_DOT_STYLES[status.id])}
+      />
       {status.title}
     </Badge>
   )
@@ -66,7 +88,14 @@ export function TypeBadge({
   const Icon = type.id === "defect" ? BugIcon : LightbulbIcon
 
   return (
-    <Badge variant="outline" className={cn("h-auto py-0.5", className)}>
+    <Badge
+      variant="outline"
+      className={cn(
+        BADGE_BASE,
+        "border-(--radar-field-border)/60 bg-(--radar-chip) text-(--radar-chip-foreground)",
+        className
+      )}
+    >
       <Icon data-icon="inline-start" />
       {type.title}
     </Badge>
@@ -83,7 +112,7 @@ export function ImpactBadge({
   return (
     <Badge
       variant="ghost"
-      className={cn("h-auto py-0.5", IMPACT_STYLES[impact.id], className)}
+      className={cn(BADGE_BASE, IMPACT_STYLES[impact.id], className)}
     >
       {impact.title}
     </Badge>
@@ -92,7 +121,9 @@ export function ImpactBadge({
 
 export function ExpeditedBadge({ label }: { label: string }) {
   return (
-    <Badge variant="destructive" className="h-auto py-0.5">
+    <Badge
+      className={cn(BADGE_BASE, "bg-(--radar-red) text-white dark:bg-(--radar-red)")}
+    >
       <AlertTriangleIcon data-icon="inline-start" />
       {label}
     </Badge>

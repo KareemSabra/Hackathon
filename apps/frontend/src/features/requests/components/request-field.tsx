@@ -20,12 +20,12 @@ export function RequestField({
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-1", className)}>
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-bold text-muted-foreground">{label}</dt>
       <dd
         className={cn(
-          "text-sm break-words",
+          "text-sm leading-relaxed font-medium break-words",
           multiline && "whitespace-pre-wrap",
-          !hasValue && "text-muted-foreground"
+          !hasValue && "font-normal text-muted-foreground"
         )}
       >
         {hasValue ? children : empty}

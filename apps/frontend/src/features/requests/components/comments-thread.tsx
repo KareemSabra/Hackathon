@@ -13,6 +13,13 @@ import { cn } from "@/lib/utils"
 import { useRequestComments } from "../hooks/use-request-comments"
 import type { CommentKind, RequestComment } from "../types"
 
+import {
+  errorAlertClassName,
+  ghostButtonClassName,
+  primaryButtonClassName,
+  textareaClassName,
+} from "./radar-styles"
+
 type CommentsThreadProps = {
   token: string | null
   requestId: string
@@ -28,9 +35,9 @@ export function CommentsThread({ token, requestId, canComment }: CommentsThreadP
   return (
     <div className="flex flex-col gap-4">
       {thread.error ? (
-        <p className="text-sm text-destructive">
+        <p role="alert" className={errorAlertClassName}>
           {t("loadError")}{" "}
-          <button type="button" className="font-medium underline" onClick={thread.reload}>
+          <button type="button" className="font-bold underline" onClick={thread.reload}>
             {t("retry")}
           </button>
         </p>
@@ -64,7 +71,7 @@ export function CommentsThread({ token, requestId, canComment }: CommentsThreadP
       )}
 
       {thread.actionError ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className={errorAlertClassName}>
           {errorMessage(thread.actionError)}
         </p>
       ) : null}
@@ -103,9 +110,9 @@ function CommentItem({
   const [draft, setDraft] = useState(comment.body)
 
   return (
-    <article className="flex flex-col gap-2 rounded-xl border bg-card p-3">
+    <article className="flex flex-col gap-2.5 rounded-xl border border-border bg-(--radar-footer) p-4">
       <header className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span className="text-sm font-medium text-foreground">
+        <span className="text-sm font-bold text-foreground">
           {comment.author?.full_name}
         </span>
         {comment.author?.department ? (
@@ -113,7 +120,7 @@ function CommentItem({
         ) : null}
         <Badge
           variant={comment.kind.id === "feedback" ? "default" : "secondary"}
-          className="h-auto py-0.5"
+          className="h-6 px-2.5 py-0 text-xs font-semibold"
         >
           {comment.kind.title}
         </Badge>
@@ -132,16 +139,17 @@ function CommentItem({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             rows={3}
+            className={textareaClassName}
           />
           <div className="flex gap-2">
             <Button
-              size="sm"
+              className={`${primaryButtonClassName} h-9 px-4 text-[13px]`}
               disabled={isSaving || draft.trim() === ""}
               onClick={() => onSave(draft.trim())}
             >
               {t("save")}
             </Button>
-            <Button size="sm" variant="ghost" onClick={onCancel}>
+            <Button variant="ghost" className={`${ghostButtonClassName} h-9 text-[13px]`} onClick={onCancel}>
               {t("cancel")}
             </Button>
           </div>
@@ -203,9 +211,13 @@ function CommentComposer({
         placeholder={t("placeholder")}
         aria-label={t("placeholder")}
         rows={3}
+        className={textareaClassName}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-lg border p-0.5" role="group">
+        <div
+          className="inline-flex rounded-xl border-[1.5px] border-(--radar-field-border) bg-(--radar-field) p-0.5"
+          role="group"
+        >
           {(["comment", "feedback"] as const).map((option) => (
             <button
               key={option}
@@ -213,9 +225,9 @@ function CommentComposer({
               aria-pressed={kind === option}
               onClick={() => setKind(option)}
               className={cn(
-                "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                "h-8 rounded-lg px-3.5 text-xs font-bold transition-colors outline-none focus-visible:ring-4 focus-visible:ring-(--radar-red)/20",
                 kind === option
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-(--radar-blue) text-white"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -225,8 +237,7 @@ function CommentComposer({
         </div>
         <Button
           type="submit"
-          size="sm"
-          className="ms-auto"
+          className={`${primaryButtonClassName} ms-auto`}
           disabled={isSaving || body.trim() === ""}
         >
           {isSaving ? t("sending") : t("send")}

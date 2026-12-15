@@ -6,10 +6,12 @@ import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useErrorMessage } from "@/hooks/use-error-message"
+import { cn } from "@/lib/utils"
 
 import { useRequest } from "../hooks/use-request"
 import { useSessionToken } from "../hooks/use-session-token"
 
+import { errorAlertClassName, outlineButtonClassName } from "./radar-styles"
 import { RequestForm } from "./request-form"
 
 export function EditRequestView({ id }: { id: string }) {
@@ -24,13 +26,17 @@ export function EditRequestView({ id }: { id: string }) {
 
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3">
-        <p className="text-sm text-destructive">
+        <p role="alert" className={errorAlertClassName}>
           {notFound
             ? tDetails("notFound")
             : `${t("loadError")} ${errorMessage(error)}`}
         </p>
         {notFound ? null : (
-          <Button variant="outline" size="sm" onClick={reload}>
+          <Button
+            variant="outline"
+            onClick={reload}
+            className={cn(outlineButtonClassName, "h-9 px-4 text-[13px]")}
+          >
             {tDetails("retry")}
           </Button>
         )}
@@ -41,8 +47,8 @@ export function EditRequestView({ id }: { id: string }) {
   if (isLoading || !request) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <Skeleton className="h-8 w-1/2" />
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-10 w-1/2 bg-(--radar-card)/70" />
+        <Skeleton className="h-64 w-full rounded-2xl bg-(--radar-card)/70" />
       </div>
     )
   }
@@ -51,7 +57,12 @@ export function EditRequestView({ id }: { id: string }) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3">
         <p className="text-sm text-muted-foreground">{t("notEditable")}</p>
-        <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/requests/${id}`} />}>
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link href={`/requests/${id}`} />}
+          className={cn(outlineButtonClassName, "h-9 px-4 text-[13px]")}
+        >
           {tDetails("back")}
         </Button>
       </div>

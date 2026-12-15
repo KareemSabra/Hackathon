@@ -26,10 +26,10 @@ export function StatusTimeline({
   }
 
   return (
-    <ol className="flex flex-col gap-4 border-s ps-4">
+    <ol className="flex flex-col gap-5 border-s-2 border-border ps-5">
       {history.map((entry) => (
         <li key={entry.id} className="relative flex flex-col gap-1">
-          <span className="absolute -start-[1.3rem] top-1.5 size-2 rounded-full bg-primary" />
+          <span className="absolute -start-[1.6rem] top-1.5 size-2.5 rounded-full bg-(--radar-red) ring-4 ring-(--radar-card)" />
           <div className="flex flex-wrap items-center gap-1.5">
             {entry.from_status ? (
               <>
@@ -41,7 +41,7 @@ export function StatusTimeline({
             ) : null}
             <StatusBadge status={entry.to_status} />
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs font-medium text-muted-foreground">
             {entry.changed_by ? `${t("historyBy", { name: entry.changed_by.full_name })} · ` : ""}
             {format.dateTime(new Date(entry.created_at), {
               dateStyle: "medium",

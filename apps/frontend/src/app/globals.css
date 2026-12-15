@@ -148,6 +148,23 @@
     font-family: var(--font-display), var(--font-sans), sans-serif;
 }
 
+/*
+ * Requests app surface. Layered on top of `.radar` so the shadcn primitives
+ * (buttons, inputs, badges, sheets) pick up the same brand look as the auth
+ * screens; the auth pages themselves are not affected.
+ */
+.radar-app {
+    --radar-column: #dae0e6;
+    --background: #ffffff;
+    --card: #ffffff;
+    --popover: #ffffff;
+    --muted: #eef1f4;
+    --accent: #eef1f4;
+    --accent-foreground: #111675;
+    --secondary: #e4e9ec;
+    --secondary-foreground: #111675;
+}
+
 /* Dark mode uses neutral grays; the blue brand panel stays blue. */
 .dark .radar {
     --radar-page: #121212;
@@ -166,6 +183,18 @@
     --border: #333335;
     --input: #414042;
     --destructive: #ff9a8c;
+}
+
+.dark .radar-app {
+    --radar-column: #19191a;
+    --background: #161617;
+    --card: #1e1e1f;
+    --popover: #1e1e1f;
+    --muted: #2a2a2c;
+    --accent: #2a2a2c;
+    --accent-foreground: #ffffff;
+    --secondary: #2a2a2c;
+    --secondary-foreground: #e4e9ec;
 }
 
 html[lang="ar"] .radar {

@@ -1,6 +1,5 @@
 "use client"
 
-import type { ReactNode } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
@@ -11,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAction } from "@/hooks/use-action"
 import { useErrorMessage } from "@/hooks/use-error-message"
+import { cn } from "@/lib/utils"
 
 import { useRequest } from "../hooks/use-request"
 import { useSessionToken } from "../hooks/use-session-token"
@@ -20,12 +20,19 @@ import type { RequestDetails } from "../types"
 import { CommentsThread } from "./comments-thread"
 import { EvidenceGallery } from "./evidence-gallery"
 import {
+  errorAlertClassName,
+  outlineButtonClassName,
+  pageTitleClassName,
+  primaryButtonClassName,
+} from "./radar-styles"
+import {
   ExpeditedBadge,
   ImpactBadge,
   StatusBadge,
   TypeBadge,
 } from "./request-badges"
 import { RequestField } from "./request-field"
+import { RequestSection as Section } from "./request-section"
 import { StatusTimeline } from "./status-timeline"
 
 export function RequestDetailsView({ id }: { id: string }) {
@@ -38,13 +45,17 @@ export function RequestDetailsView({ id }: { id: string }) {
     const notFound = (error as { status?: number }).status === 404
 
     return (
-      <div className="flex flex-col items-start gap-3">
+      <div className="flex flex-col items-start gap-4">
         <BackLink />
-        <p className="text-sm text-destructive">
+        <p role="alert" className={errorAlertClassName}>
           {notFound ? t("notFound") : `${t("loadError")} ${errorMessage(error)}`}
         </p>
         {notFound ? null : (
-          <Button variant="outline" size="sm" onClick={reload}>
+          <Button
+            variant="outline"
+            onClick={reload}
+            className={cn(outlineButtonClassName, "h-9 px-4 text-[13px]")}
+          >
             {t("retry")}
           </Button>
         )}
@@ -54,11 +65,11 @@ export function RequestDetailsView({ id }: { id: string }) {
 
   if (isLoading || !request) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         <BackLink />
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="h-40 w-full" />
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-10 w-2/3 bg-(--radar-card)/70" />
+        <Skeleton className="h-44 w-full rounded-2xl bg-(--radar-card)/70" />
+        <Skeleton className="h-64 w-full rounded-2xl bg-(--radar-card)/70" />
       </div>
     )
   }
@@ -72,20 +83,11 @@ function BackLink() {
   return (
     <Link
       href="/requests"
-      className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      className="inline-flex h-9 w-fit items-center gap-2 rounded-full border border-border bg-(--radar-card) px-3.5 text-[13px] font-bold text-(--radar-heading) shadow-sm transition-colors outline-none hover:bg-muted focus-visible:ring-4 focus-visible:ring-(--radar-red)/20"
     >
       <ArrowLeftIcon className="size-4 rtl:rotate-180" />
       {t("back")}
     </Link>
-  )
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground">
-      <h2 className="text-base font-semibold">{title}</h2>
-      {children}
-    </section>
   )
 }
 
@@ -108,21 +110,27 @@ function Loaded({
   const date = request.submitted_at ?? request.created_at
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <BackLink />
 
-      <header className="flex flex-col gap-3">
+      <header className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span dir="ltr" className="font-mono text-sm text-muted-foreground">
+          <span
+            dir="ltr"
+            className="rounded-md border border-(--radar-field-border)/60 bg-(--radar-card) px-2.5 py-1.5 text-xs leading-none font-bold tracking-[.04em] text-(--radar-chip-foreground)"
+          >
             {request.code ?? "-"}
           </span>
           {request.is_draft ? (
-            <Badge variant="secondary" className="h-auto py-0.5">
+            <Badge
+              variant="secondary"
+              className="h-6 border border-(--radar-field-border)/60 bg-(--radar-chip) px-2.5 py-0 text-xs font-semibold text-(--radar-chip-foreground)"
+            >
               {t("draftBadge")}
             </Badge>
           ) : null}
         </div>
-        <h1 className="text-2xl leading-tight font-semibold break-words">
+        <h1 className={cn(pageTitleClassName, "break-words")}>
           {request.title ?? tBoard("untitledDraft")}
         </h1>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -139,19 +147,20 @@ function Loaded({
         <div className="flex flex-wrap items-center gap-2">
           {request.can_edit ? (
             <Button
-              size="sm"
-              nativeButton={false} render={<Link href={`/requests/${request.id}/edit`} />}
+              nativeButton={false}
+              render={<Link href={`/requests/${request.id}/edit`} />}
+              className={primaryButtonClassName}
             >
               <PencilIcon data-icon="inline-start" />
               {t("edit")}
             </Button>
           ) : request.is_owner && !request.is_draft ? (
-            <p className="text-xs text-muted-foreground">{t("editLocked")}</p>
+            <p className="text-[13px] font-medium text-muted-foreground">{t("editLocked")}</p>
           ) : null}
           {request.can_delete && request.is_draft ? (
             <Button
-              size="sm"
               variant="outline"
+              className={outlineButtonClassName}
               disabled={removal.isPending}
               onClick={async () => {
                 if (!window.confirm(t("deleteDraftConfirm"))) return
@@ -167,7 +176,7 @@ function Loaded({
           ) : null}
         </div>
         {removal.error ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className={errorAlertClassName}>
             {errorMessage(removal.error)}
           </p>
         ) : null}

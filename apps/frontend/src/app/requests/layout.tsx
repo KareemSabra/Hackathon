@@ -4,9 +4,11 @@ export default function RequestsLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-[1800px] flex-col gap-6 px-4 py-4 sm:px-6">
+    <div className="radar radar-app flex min-h-svh flex-col bg-(--radar-page) text-foreground">
       <RequestsHeader />
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col px-4 pt-6 pb-10 sm:px-6 lg:px-8">
+        {children}
+      </main>
     </div>
   )
 }

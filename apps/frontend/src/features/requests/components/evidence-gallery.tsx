@@ -33,7 +33,7 @@ export function EvidenceGallery({ files }: { files: (RequestFile | null)[] }) {
           {media.map((file) => (
             <li
               key={file.id}
-              className="overflow-hidden rounded-xl border bg-muted/40"
+              className="overflow-hidden rounded-2xl border border-border bg-(--radar-footer)"
             >
               {isImage(file) ? (
                 <a href={file.file_url} target="_blank" rel="noreferrer">
@@ -72,7 +72,7 @@ export function EvidenceGallery({ files }: { files: (RequestFile | null)[] }) {
                 href={file.file_url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 rounded-lg border bg-card p-3 text-sm transition-colors hover:bg-accent"
+                className="flex items-center gap-3 rounded-xl border border-border bg-(--radar-field) p-3.5 text-sm font-medium transition-colors hover:border-(--radar-blue)/40 hover:bg-accent"
               >
                 <FileIcon className="size-4 shrink-0 text-muted-foreground" />
                 <span dir="ltr" className="min-w-0 flex-1 truncate text-start">
@@ -81,7 +81,7 @@ export function EvidenceGallery({ files }: { files: (RequestFile | null)[] }) {
                 <span className="shrink-0 text-xs text-muted-foreground">
                   {formatSize(file.file_size)}
                 </span>
-                <span className="shrink-0 text-xs font-medium underline">
+                <span className="shrink-0 text-xs font-bold text-(--radar-heading) underline underline-offset-3">
                   {t("downloadFile")}
                 </span>
               </a>
