@@ -3,16 +3,22 @@
   "version": "0.0.1",
   "private": true,
   "packageManager": "bun@1.4.3",
-  "workspaces": [
-    "apps/*"
-  ],
   "scripts": {
-    "dev": "turbo run dev",
-    "dev:frontend": "turbo run dev --filter=@hackathon/frontend",
-    "dev:backend": "turbo run dev --filter=@hackathon/backend",
-    "build": "turbo run build",
-    "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck",
+    "install:all": "bun run frontend:install && bun run backend:install",
+    "frontend:install": "bun install --cwd apps/frontend",
+    "backend:install": "bun install --cwd apps/backend",
+    "dev": "turbo run dev:frontend dev:backend",
+    "dev:frontend": "bun run --cwd apps/frontend dev",
+    "dev:backend": "bun run --cwd apps/backend dev",
+    "build": "turbo run build:frontend build:backend",
+    "build:frontend": "bun run --cwd apps/frontend build",
+    "build:backend": "bun run --cwd apps/backend build",
+    "lint": "turbo run lint:frontend lint:backend",
+    "lint:frontend": "bun run --cwd apps/frontend lint",
+    "lint:backend": "bun run --cwd apps/backend lint",
+    "typecheck": "turbo run typecheck:frontend typecheck:backend",
+    "typecheck:frontend": "bun run --cwd apps/frontend typecheck",
+    "typecheck:backend": "bun run --cwd apps/backend typecheck",
     "prepare": "husky"
   },
   "devDependencies": {

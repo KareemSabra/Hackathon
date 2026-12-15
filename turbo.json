@@ -3,20 +3,33 @@
   "envMode": "loose",
   "globalDependencies": ["**/.env*"],
   "tasks": {
-    "dev": {
+    "dev:frontend": {
       "cache": false,
       "persistent": true
     },
-    "build": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "build/**"]
+    "dev:backend": {
+      "cache": false,
+      "persistent": true
     },
-    "lint": {
-      "dependsOn": ["^lint"]
+    "build:frontend": {
+      "inputs": ["apps/frontend/**", "!apps/frontend/.next/**", "!apps/frontend/node_modules/**", "!apps/frontend/.turbo/**"],
+      "outputs": ["apps/frontend/.next/**", "!apps/frontend/.next/cache/**"]
     },
-    "typecheck": {
-      "dependsOn": ["^typecheck"]
+    "build:backend": {
+      "inputs": ["apps/backend/**", "!apps/backend/build/**", "!apps/backend/node_modules/**", "!apps/backend/.turbo/**"],
+      "outputs": ["apps/backend/build/**"]
+    },
+    "lint:frontend": {
+      "inputs": ["apps/frontend/**", "!apps/frontend/.next/**", "!apps/frontend/node_modules/**", "!apps/frontend/.turbo/**"]
+    },
+    "lint:backend": {
+      "inputs": ["apps/backend/**", "!apps/backend/build/**", "!apps/backend/node_modules/**", "!apps/backend/.turbo/**"]
+    },
+    "typecheck:frontend": {
+      "inputs": ["apps/frontend/**", "!apps/frontend/.next/**", "!apps/frontend/node_modules/**", "!apps/frontend/.turbo/**", "!apps/frontend/tsconfig.tsbuildinfo"]
+    },
+    "typecheck:backend": {
+      "inputs": ["apps/backend/**", "!apps/backend/build/**", "!apps/backend/node_modules/**", "!apps/backend/.turbo/**"]
     }
   }
 }

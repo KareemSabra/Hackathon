@@ -30,7 +30,7 @@ jobs:
 
             # Install Node Modules
             - name: Install node_modules
-              run: bun install
+              run: bun install && bun run install:all
 
             # Run Tests
             - name: Run ESlint
