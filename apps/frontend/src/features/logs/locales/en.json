@@ -1,4 +1,8 @@
 {
+  "forbidden": {
+    "title": "Super admins only",
+    "description": "Only super admins can view audit logs."
+  },
   "list": {
     "searchPlaceholder": "Search by person, record name, code or id…",
     "filterAction": "Filter by action",

@@ -49,7 +49,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: ShieldCheck,
     levels: ["super_admin"],
   },
-  { href: "/dashboard/logs", label: "logs", icon: ScrollText },
+  { href: "/dashboard/logs", label: "logs", icon: ScrollText, levels: ["super_admin"] },
 ]
 
 function initials(name: string) {

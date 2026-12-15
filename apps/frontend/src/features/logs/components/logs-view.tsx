@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
-import { Eye, Search } from "lucide-react"
+import { Eye, Lock, Search } from "lucide-react"
 
 import { InlineAlert } from "@/components/inline-alert"
 import { PaginationBar } from "@/components/pagination-bar"
@@ -24,6 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useAccess } from "@/features/access"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { cn } from "@/lib/utils"
 import {
@@ -62,7 +63,29 @@ const filterPopupClassName = cn(
   "w-auto min-w-(--anchor-width) max-w-[min(20rem,var(--available-width))] [&_[data-slot=select-item]>span]:whitespace-normal"
 )
 
+/** Audit logs are listed only for a super admin; everyone else sees a locked state. */
 export function LogsView() {
+  const t = useTranslations("logs")
+  const { isSuperAdmin, isLoading } = useAccess()
+
+  if (isLoading) {
+    return <p className="text-sm text-muted-foreground">{t("list.loading")}</p>
+  }
+
+  if (!isSuperAdmin) {
+    return (
+      <div className={cn("flex flex-col items-center gap-3 p-10 text-center", surfaceClassName)}>
+        <Lock className="size-8 text-muted-foreground" aria-hidden />
+        <p className="font-semibold">{t("forbidden.title")}</p>
+        <p className="text-sm text-muted-foreground">{t("forbidden.description")}</p>
+      </div>
+    )
+  }
+
+  return <LogsTable />
+}
+
+function LogsTable() {
   const t = useTranslations("logs")
   const format = useFormatter()
   const errorMessage = useErrorMessage()
