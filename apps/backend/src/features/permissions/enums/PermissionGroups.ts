@@ -4,4 +4,5 @@ export enum PermissionGroups {
 	Logs = 'logs',
 	Roles = 'roles',
 	LogFields = 'log_fields',
+	Departments = 'departments',
 }

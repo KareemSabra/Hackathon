@@ -18,7 +18,6 @@ export const dashboardRoutes = new Elysia({ prefix: '/dashboard' })
 	.get('/health', async () => await Health.check())
 	.use(systemEnumsRoutes)
 	.use(authenticationRoutes)
-	.use(departmentsRoutes)
 	.guard(
 		{
 			beforeHandle: async (context) => {
@@ -29,6 +28,7 @@ export const dashboardRoutes = new Elysia({ prefix: '/dashboard' })
 			router
 				.use(profileRoutes)
 				.use(usersRoutes)
+				.use(departmentsRoutes)
 				.use(rolesRoutes)
 				.use(attachmentsRoutes)
 				.use(permissionsRoutes)

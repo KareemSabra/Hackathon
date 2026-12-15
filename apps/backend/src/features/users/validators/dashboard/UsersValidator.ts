@@ -12,6 +12,7 @@ import { exists, distinct, unique } from '@/core/validator/rules'
 import type { ValidatorContext } from '@/core/validator/types/ValidatorContext'
 import { Gender } from '@/enums/Gender'
 import { attachments } from '@/features/attachments/schemas/attachments'
+import { departments } from '@/features/departments/schemas/departments'
 import { roles } from '@/features/roles/schemas/roles'
 
 export default class UsersValidator {
@@ -33,6 +34,10 @@ export default class UsersValidator {
 				.string()
 				.transform((val) => val.split(','))
 				.refine((ids) => ids.every((id) => z.uuidv7().safeParse(id).success))
+				.optional(),
+			department_id: z
+				.uuidv7()
+				.check(exists({ table: departments, column: departments.id }))
 				.optional(),
 			is_verified: z.preprocess((val) => Utilities.boolean(val), z.boolean()).optional(),
 			is_active: z.preprocess((val) => Utilities.boolean(val), z.boolean()).optional(),

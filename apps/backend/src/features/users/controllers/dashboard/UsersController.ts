@@ -29,6 +29,7 @@ export default class UsersController {
 		const fetchedUsers: PaginatedResults<User> = await Users.paginateAll({
 			filters: [
 				query.role_ids ? inArray(users.roleId, query.role_ids) : undefined,
+				query.department_id ? eq(users.departmentId, query.department_id) : undefined,
 				query.is_active === undefined ? undefined : eq(users.isActive, query.is_active),
 				query.is_verified === undefined ? undefined : isNotNull(users.verifiedAt),
 				query.from_date ? gte(users.createdAt, new Date(query.from_date)) : undefined,

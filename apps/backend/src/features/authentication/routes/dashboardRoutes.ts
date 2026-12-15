@@ -1,8 +1,10 @@
 import { Elysia } from 'elysia'
 
 import AuthenticationController from '../controllers/dashboard/AuthenticationController'
+import DepartmentsController from '@/features/departments/controllers/dashboard/DepartmentsController'
 
 export const authenticationRoutes = new Elysia({ prefix: '/auth' })
+	.get('/departments', DepartmentsController.publicIndex)
 	.post('/register', AuthenticationController.register)
 	.post('/verify_link', AuthenticationController.verifyLink)
 	.post('/set_password', AuthenticationController.setPassword)
