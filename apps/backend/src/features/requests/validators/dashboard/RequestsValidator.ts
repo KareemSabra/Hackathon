@@ -8,7 +8,7 @@ import { BusinessImpact } from '../../enums/BusinessImpact'
 import { DeviceBrowser } from '../../enums/DeviceBrowser'
 import { IssueFrequency } from '../../enums/IssueFrequency'
 import { RequestModule } from '../../enums/RequestModule'
-import { RequestStatus } from '../../enums/RequestStatus'
+import { RequestStatus, techStatuses, WITH_TECH_TEAM } from '../../enums/RequestStatus'
 import { RequestType } from '../../enums/RequestType'
 import { WorkaroundAnswer } from '../../enums/WorkaroundAnswer'
 import { requestColumns } from '../../schemas/requests'
@@ -49,7 +49,7 @@ export default class RequestsValidator {
 			order_by: z.enum(OrderBy).optional(),
 			page: z.preprocess((val) => Number(val), z.number().int().positive()).optional(),
 			per_page: z.preprocess((val) => Number(val), z.number().int().positive().max(100)).optional(),
-			status: z.enum(RequestStatus).optional(),
+			status: z.enum([...Object.values(RequestStatus), WITH_TECH_TEAM]).optional(),
 			is_draft: z.preprocess((val) => Utilities.boolean(val), z.boolean()).optional(),
 			...this.filters(),
 		})
@@ -64,6 +64,39 @@ export default class RequestsValidator {
 
 	show() {
 		return z.object({ id: z.uuidv7() })
+	}
+
+	/** Approving may carry an optional note, rejecting or declining needs a reason. */
+	private decision(negative: 'reject' | 'decline') {
+		const reason = z.string().trim().max(2000)
+
+		return z.discriminatedUnion('decision', [
+			z.object({ decision: z.literal('approve'), reason: reason.nullish() }),
+			z.object({
+				decision: z.literal(negative),
+				reason: z
+					.string({ error: this.t('Reason_Required') })
+					.trim()
+					.min(1, { error: this.t('Reason_Required') })
+					.max(2000),
+			}),
+		])
+	}
+
+	/** Moving a request between the technology statuses, closing it or declining it. */
+	move() {
+		return z.object({
+			status: z.enum([...techStatuses, RequestStatus.Closed, RequestStatus.DeclinedDeferred]),
+			reason: z.string().trim().max(2000).nullish(),
+		})
+	}
+
+	hodDecision() {
+		return this.decision('reject')
+	}
+
+	techDecision() {
+		return this.decision('decline')
 	}
 
 	/** The body decides the strictness: drafts are saved with relaxed validation, submissions are strict. */

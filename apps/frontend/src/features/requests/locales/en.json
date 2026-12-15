@@ -61,6 +61,62 @@
     "noComments": "No comments yet.",
     "evidenceCount": "{count, plural, one {# file attached} other {# files attached}}"
   },
+  "move": {
+    "label": "Move to",
+    "placeholder": "Move to a status",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "confirm": "Move",
+    "noteLabel": "Note",
+    "notePlaceholder": "Add a note (optional)",
+    "reasonPlaceholder": "Explain why (required)",
+    "title": "Move to {status}?",
+    "closeHint": "{code} will be closed as done.",
+    "declineHint": "{code} will be declined. The requester will be told why.",
+    "backHint": "{code} goes back to an earlier status, please explain why.",
+    "moveHint": "{code} will be moved to {status}.",
+    "dragHint": "Drag a card to another status to move it.",
+    "notAllowed": "This request cannot be moved there."
+  },
+  "decision": {
+    "sectionTitle": "Decisions",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "by": "by {name}",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "Explain why (required)",
+    "noteLabel": "Note",
+    "notePlaceholder": "Add a note (optional)",
+    "outcome": {
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "declined": "Declined"
+    },
+    "hod": {
+      "prompt": "This request is waiting for your approval as head of department.",
+      "approve": "Approve",
+      "negative": "Reject",
+      "approveTitle": "Approve this request?",
+      "approveHint": "{code} will be sent to Technology for review.",
+      "approveConfirm": "Approve",
+      "negativeTitle": "Reject this request?",
+      "negativeHint": "{code} will be closed as rejected and the requester will be told why.",
+      "negativeConfirm": "Reject",
+      "summaryTitle": "Head of department"
+    },
+    "tech": {
+      "prompt": "This request is waiting for your technology review.",
+      "approve": "Approve",
+      "negative": "Decline",
+      "approveTitle": "Approve this request?",
+      "approveHint": "{code} will move to assessment.",
+      "approveConfirm": "Approve",
+      "negativeTitle": "Decline this request?",
+      "negativeHint": "{code} will be marked as declined and the requester will be told why.",
+      "negativeConfirm": "Decline",
+      "summaryTitle": "Head of Technology"
+    }
+  },
   "details": {
     "back": "Back to requests",
     "edit": "Edit",

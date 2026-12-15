@@ -1,6 +1,6 @@
 {
   "id": "981c3ec3-f8e7-4636-ac62-a3e01be1bf0a",
-  "prevId": "d0ff4b1b-036e-499e-8f59-8cfde7dbb0ff",
+  "prevId": "25ee66e0-98f9-48fc-8203-347838432128",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1314,6 +1314,13 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "is_tech_head": {
+          "name": "is_tech_head",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "created_at": {
           "name": "created_at",

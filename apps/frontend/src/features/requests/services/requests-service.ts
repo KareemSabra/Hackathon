@@ -3,6 +3,8 @@ import { apiRequest } from "@/lib/api-client"
 import type {
   BoardColumn,
   CommentKind,
+  DecisionPayload,
+  MovePayload,
   MutationResponse,
   Paginated,
   RequestBrief,
@@ -81,6 +83,25 @@ export const requestsService = {
       method: "DELETE",
       token,
     }),
+
+  move: (token: string, id: string, payload: MovePayload) =>
+    apiRequest<MutationResponse<RequestDetails>>(`/requests/${id}/move`, {
+      method: "POST",
+      body: payload,
+      token,
+    }),
+
+  hodDecision: (token: string, id: string, payload: DecisionPayload) =>
+    apiRequest<MutationResponse<RequestDetails>>(
+      `/requests/${id}/hod-decision`,
+      { method: "POST", body: payload, token }
+    ),
+
+  techDecision: (token: string, id: string, payload: DecisionPayload) =>
+    apiRequest<MutationResponse<RequestDetails>>(
+      `/requests/${id}/tech-decision`,
+      { method: "POST", body: payload, token }
+    ),
 
   history: (token: string, id: string, signal?: AbortSignal) =>
     apiRequest<{ data: StatusHistoryEntry[] }>(`/requests/${id}/history`, {

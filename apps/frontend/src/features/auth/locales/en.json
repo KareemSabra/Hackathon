@@ -83,6 +83,8 @@
     "logout": "Logout",
     "role": "Role",
     "roleHod": "Head of department",
+    "roleTechHead": "Head of Technology",
+    "roleTech": "Technology",
     "roleMember": "Team member",
     "newRequest": "New request",
     "loading": "Loading your account..."

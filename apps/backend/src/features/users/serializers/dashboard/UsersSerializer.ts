@@ -40,6 +40,8 @@ export default class UsersSerializer {
 			job_title: user.jobTitle,
 			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
 			is_hod: (user.headOfDepartments ?? []).length > 0,
+			is_tech_head: user.isTechHead,
+			is_tech: user.isTech,
 			head_department_ids: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 		}
 	}
@@ -68,6 +70,8 @@ export default class UsersSerializer {
 			job_title: user.jobTitle,
 			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
 			is_hod: (user.headOfDepartments ?? []).length > 0,
+			is_tech_head: user.isTechHead,
+			is_tech: user.isTech,
 			head_department_ids: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 			created_at: user.createdAt,
 			updated_at: user.updatedAt,
@@ -102,6 +106,8 @@ export default class UsersSerializer {
 			job_title: user.jobTitle,
 			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
 			is_hod: (user.headOfDepartments ?? []).length > 0,
+			is_tech_head: user.isTechHead,
+			is_tech: user.isTech,
 			head_department_ids: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 			created_at: user.createdAt,
 			updated_at: user.updatedAt,

@@ -10,6 +10,8 @@ type DevAccount = {
 	fullName: string
 	email: string
 	isHod: boolean
+	isTechHead: boolean
+	isTech: boolean
 }
 
 type DevDepartment = {
@@ -20,15 +22,29 @@ type DevDepartment = {
 	users: DevAccount[]
 }
 
-/** Development accounts used to try department routing by hand. */
+/** Development accounts used to try department routing and technology decisions by hand. */
 const devDepartments: DevDepartment[] = [
 	{
 		name: 'Commercial - Sales',
 		password: 'Aabb!122',
 		resetPassword: false,
 		users: [
-			{ fullName: 'Sales HOD', email: 'sales.hod@yourparts.com', isHod: true },
-			{ fullName: 'Sales Employee', email: 'sales.employee@yourparts.com', isHod: false },
+			{ fullName: 'Sales HOD', email: 'sales.hod@yourparts.com', isHod: true, isTechHead: false, isTech: false },
+			{
+				fullName: 'Sales Employee',
+				email: 'sales.employee@yourparts.com',
+				isHod: false,
+				isTechHead: false,
+				isTech: false,
+			},
+			{ fullName: 'Tech Head', email: 'tech.head@yourparts.com', isHod: false, isTechHead: true, isTech: false },
+			{
+				fullName: 'Tech Member',
+				email: 'tech.member@yourparts.com',
+				isHod: false,
+				isTechHead: false,
+				isTech: true,
+			},
 		],
 	},
 	{
@@ -36,8 +52,14 @@ const devDepartments: DevDepartment[] = [
 		password: 'Password1!',
 		resetPassword: true,
 		users: [
-			{ fullName: 'Kariman Mostafa', email: 'kariman.mostafa@yourparts.com', isHod: true },
-			{ fullName: 'Nabil Mohamed', email: 'nabil.mohamed@yourparts.com', isHod: false },
+			{ fullName: 'Kariman Mostafa', email: 'kariman.mostafa@yourparts.com', isHod: true, isTechHead: false, isTech: false },
+			{
+				fullName: 'Nabil Mohamed',
+				email: 'nabil.mohamed@yourparts.com',
+				isHod: false,
+				isTechHead: false,
+				isTech: false,
+			},
 		],
 	},
 ]
@@ -67,19 +89,31 @@ export default class DepartmentHeadsSeeder {
 							verifiedAt: new Date(),
 							isActive: true,
 							departmentId: department.id,
+							isTechHead: devUser.isTechHead,
+							isTech: devUser.isTech,
 						})
 						.returning()
-				} else if (group.resetPassword) {
+				} else if (
+					group.resetPassword ||
+					user.isTechHead !== devUser.isTechHead ||
+					user.isTech !== devUser.isTech
+				) {
 					;[user] = await database
 						.update(users)
 						.set({
-							fullName: devUser.fullName,
-							password,
-							departmentId: department.id,
-							verifiedAt: user.verifiedAt ?? new Date(),
-							isActive: true,
-							deletedAt: null,
-							updatedAt: new Date(),
+							...(group.resetPassword
+								? {
+										fullName: devUser.fullName,
+										password,
+										departmentId: department.id,
+										verifiedAt: user.verifiedAt ?? new Date(),
+										isActive: true,
+										deletedAt: null,
+										updatedAt: new Date(),
+									}
+								: {}),
+							isTechHead: devUser.isTechHead,
+							isTech: devUser.isTech,
 						})
 						.where(eq(users.id, user.id))
 						.returning()

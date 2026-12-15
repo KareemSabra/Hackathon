@@ -83,6 +83,8 @@
     "logout": "تسجيل الخروج",
     "role": "الدور",
     "roleHod": "رئيس القسم",
+    "roleTechHead": "رئيس قسم التقنية",
+    "roleTech": "فريق التقنية",
     "roleMember": "عضو في الفريق",
     "newRequest": "طلب جديد",
     "loading": "جارٍ تحميل حسابك..."

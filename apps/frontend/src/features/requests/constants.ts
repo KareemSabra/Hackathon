@@ -12,6 +12,8 @@ export const REQUEST_STATUSES = [
   "released",
   "closed",
   "declined_deferred",
+  // Shown instead of the technology statuses to people outside technology
+  "with_tech_team",
 ] as const
 
 export const REQUEST_TYPES = ["defect", "feature"] as const
@@ -97,3 +99,24 @@ export const TITLE_LENGTH = { min: 8, max: 120 } as const
 
 /** Cards loaded per column on the board (and per "load more"). */
 export const BOARD_PAGE_SIZE = 10
+
+/** Technology statuses in delivery order; moving to an earlier one (or declining) needs a reason. */
+export const TECH_STATUSES = [
+  "under_assessment",
+  "planned",
+  "in_progress",
+  "testing",
+  "pending_uat",
+  "ready_for_release",
+  "released",
+] as const
+
+/** Moving back to an earlier technology status, or declining, must be explained. */
+export function moveNeedsReason(from: string, to: string) {
+  if (to === "declined_deferred") return true
+
+  const fromIndex = (TECH_STATUSES as readonly string[]).indexOf(from)
+  const toIndex = (TECH_STATUSES as readonly string[]).indexOf(to)
+
+  return fromIndex !== -1 && toIndex !== -1 && toIndex < fromIndex
+}

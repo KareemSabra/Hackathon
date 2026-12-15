@@ -7,8 +7,9 @@ import { departments } from '@/features/departments/schemas/departments'
 import { requestComments } from '@/features/requestComments/schemas/requestComments'
 import { BusinessImpact } from '@/features/requests/enums/BusinessImpact'
 import { RequestModule } from '@/features/requests/enums/RequestModule'
-import { RequestStatus, requestStatusOrder } from '@/features/requests/enums/RequestStatus'
+import { RequestStatus } from '@/features/requests/enums/RequestStatus'
 import { RequestType } from '@/features/requests/enums/RequestType'
+import RequestsPolicy from '@/features/requests/policies/RequestsPolicy'
 import { requests } from '@/features/requests/schemas/requests'
 import RequestsService from '@/features/requests/services/RequestsService'
 import type { RequestAccess } from '@/features/requests/types/RequestAccess'
@@ -434,10 +435,10 @@ export default class AnalyticsService {
 				drafts: num(draftRows[0]?.total),
 			},
 			trend,
-			by_status: requestStatusOrder.map((id) => ({
-				id,
-				label: t(`enums.request_status.${id}`),
-				total: statusCounts.get(id) ?? 0,
+			by_status: RequestsPolicy.boardColumns(access).map((column) => ({
+				id: column.id,
+				label: t(`enums.request_status.${column.id}`),
+				total: column.statuses.reduce((sum, status) => sum + (statusCounts.get(status) ?? 0), 0),
 			})),
 			by_type: Object.values(RequestType).map((id) => ({
 				id,

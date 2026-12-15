@@ -53,7 +53,8 @@
 		"ready_for_release": "Ready for Release",
 		"released": "Released",
 		"closed": "Closed",
-		"declined_deferred": "Declined / Deferred"
+		"declined_deferred": "Declined / Deferred",
+		"with_tech_team": "With Tech Team"
 	},
 	"request_owner": {
 		"hod": "HOD",
