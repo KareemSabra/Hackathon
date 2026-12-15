@@ -45,7 +45,8 @@
       "impact": "التأثير",
       "requester": "مقدم الطلب",
       "department": "القسم",
-      "submitted": "تاريخ التقديم"
+      "submitted": "تاريخ التقديم",
+      "sla": "وقت الاستجابة"
     },
     "untitledDraft": "مسودة بدون عنوان",
     "continueDraft": "متابعة",

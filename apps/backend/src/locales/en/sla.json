@@ -1,0 +1,18 @@
+{
+	"Settings_Updated_Message": "SLA settings updated successfully",
+	"Targets_Updated_Message": "SLA targets updated successfully",
+	"Holiday_Created_Message": "Holiday added successfully",
+	"Holiday_Deleted_Message": "Holiday removed successfully",
+	"Holiday_Not_Found_Message": "Holiday not found",
+	"Holiday_Exists_Message": "A holiday already exists on this date",
+	"Invalid_Time_Zone_Message": "Enter a valid time zone, for example Africa/Cairo",
+	"Invalid_Time_Message": "Enter a time as HH:mm",
+	"End_Before_Start_Message": "Closing time must be after opening time",
+	"Work_Days_Required_Message": "Select at least one working day",
+	"Email": {
+		"At_Risk_Subject": "SLA at risk: {code}",
+		"At_Risk_Content": "<p>Hello {name},</p><p>Request <strong>{code}</strong> - {title} is close to its response time target for <strong>{stage}</strong>.</p><p>It is due by <strong>{due}</strong> ({timeZone}).</p><p><a href=\"{link}\">View request</a></p>",
+		"Breached_Subject": "SLA breached: {code}",
+		"Breached_Content": "<p>Hello {name},</p><p>Request <strong>{code}</strong> - {title} missed its response time target for <strong>{stage}</strong>, which was due by <strong>{due}</strong> ({timeZone}).</p><p><a href=\"{link}\">View request</a></p>"
+	}
+}

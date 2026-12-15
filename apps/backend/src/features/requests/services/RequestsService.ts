@@ -18,6 +18,7 @@ import database from '@/core/database'
 import { OrderBy } from '@/core/database/enums/OrderBy'
 import BadRequestException from '@/core/exceptions/classes/BadRequestException'
 import type I18N from '@/core/i18n'
+import { logger } from '@/core/logger'
 import AccessService from '@/features/access/services/AccessService'
 import type { AttachmentReferenceType } from '@/features/attachments/enums/AttachmentReferenceType'
 import Attachments from '@/features/attachments/repositories/Attachments'
@@ -27,6 +28,9 @@ import { departmentHeads } from '@/features/departmentHeads/schemas/departmentHe
 import Departments from '@/features/departments/repositories/Departments'
 import type { Department } from '@/features/departments/types/Department'
 import RequestStatusHistories from '@/features/requestStatusHistory/repositories/RequestStatusHistories'
+import type { SlaStatus } from '@/features/sla/enums/SlaStatus'
+import RequestSlaService from '@/features/sla/services/RequestSlaService'
+import SlaQueryService from '@/features/sla/services/SlaQueryService'
 import Users from '@/features/users/repositories/Users'
 import { users } from '@/features/users/schemas/users'
 import type { User } from '@/features/users/types/User'
@@ -39,6 +43,7 @@ type RequestFilterOptions = {
 	business_impact?: BusinessImpact
 	status?: RequestStatusFilter
 	scope?: RequestScope
+	sla?: 'on_track' | 'at_risk' | 'breached'
 }
 
 export default class RequestsService {
@@ -105,6 +110,7 @@ export default class RequestsService {
 			query.type ? eq(requests.type, query.type) : undefined,
 			query.module ? eq(requests.module, query.module as never) : undefined,
 			query.business_impact ? eq(requests.businessImpact, query.business_impact) : undefined,
+			query.sla ? SlaQueryService.requestFilter(query.sla as SlaStatus.OnTrack, access) : undefined,
 			query.status === WITH_TECH_TEAM
 				? inArray(requests.status, techStatuses)
 				: (query.status
@@ -276,7 +282,22 @@ export default class RequestsService {
 			changedById: user.id,
 		})
 
+		await this.trackSla(submitted, null, status)
+
 		return submitted
+	}
+
+	/** Starts and stops the SLA clocks. A problem here is logged and never blocks the request itself. */
+	static async trackSla(
+		request: Pick<Request, 'id' | 'businessImpact' | 'code'>,
+		from: RequestStatus | null,
+		to: RequestStatus
+	): Promise<void> {
+		try {
+			await RequestSlaService.onTransition({ id: request.id, businessImpact: request.businessImpact }, from, to)
+		} catch (error) {
+			logger.error(`Failed to update the SLA clocks of request ${request.code ?? request.id}`, error)
+		}
 	}
 
 	// ----------------------------------------------------------------------------------------------------
@@ -308,6 +329,8 @@ export default class RequestsService {
 			changedById: user.id,
 			reason: reason?.trim() || null,
 		})
+
+		await this.trackSla(request, request.status, toStatus)
 
 		return (await Requests.findOrFail(request.id)) as Request
 	}

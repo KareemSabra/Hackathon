@@ -3,6 +3,8 @@ import DepartmentsSeeder from '@/features/departments/seeders/DepartmentsSeeder'
 import PermissionsSeeder from '@/features/permissions/seeders/PermissionsSeeder'
 import RequestsSeeder from '@/features/requests/seeders/RequestsSeeder'
 import RolesSeeder from '@/features/roles/seeders/RolesSeeder'
+import SlaBackfillSeeder from '@/features/sla/seeders/SlaBackfillSeeder'
+import SlaSeeder from '@/features/sla/seeders/SlaSeeder'
 import UsersSeeder from '@/features/users/seeders/UsersSeeder'
 
 export default async function seed(seeders: string[] = []) {
@@ -30,6 +32,14 @@ export default async function seed(seeders: string[] = []) {
 			}
 			case 'requests_demo': {
 				await RequestsSeeder.seed()
+				break
+			}
+			case 'sla': {
+				await SlaSeeder.seed()
+				break
+			}
+			case 'sla_backfill': {
+				await SlaBackfillSeeder.seed()
 				break
 			}
 			default: {

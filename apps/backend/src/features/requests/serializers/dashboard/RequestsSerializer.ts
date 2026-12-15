@@ -16,6 +16,9 @@ import DepartmentsSerializer from '@/features/departments/serializers/dashboard/
 import RequestStatusHistories from '@/features/requestStatusHistory/repositories/RequestStatusHistories'
 import { requestStatusHistory } from '@/features/requestStatusHistory/schemas/requestStatusHistory'
 import type { RequestStatusHistory } from '@/features/requestStatusHistory/types/RequestStatusHistory'
+import SlaSerializer from '@/features/sla/serializers/dashboard/SlaSerializer'
+import SlaConfigService from '@/features/sla/services/SlaConfigService'
+import SlaQueryService from '@/features/sla/services/SlaQueryService'
 import type { User } from '@/features/users/types/User'
 
 export default class RequestsSerializer {
@@ -83,6 +86,12 @@ export default class RequestsSerializer {
 			move_targets: RequestsPolicy.moveTargets(access, request).map((status) =>
 				this.context.localize('enums.request_status', status)
 			),
+			// The most urgent open response time of the request, `null` once nothing is running
+			sla: request.isDraft
+				? null
+				: new SlaSerializer(this.context).summary(
+						SlaQueryService.summarize(await SlaQueryService.clocksOf(request.id), access)
+					),
 			is_draft: request.isDraft,
 			is_expedited: request.isExpedited,
 			submitted_at: request.submittedAt,
@@ -138,8 +147,23 @@ export default class RequestsSerializer {
 					orderBy: [{ column: 'createdAt', direction: OrderBy.Asc }],
 				})
 
+		// Every response time of the request the user may see, one entry per attempt
+		const slaSerializer = new SlaSerializer(this.context)
+		const slaConfig = request.isDraft ? null : await SlaConfigService.load()
+		const slaStages = SlaQueryService.visibleStages(access)
+		const slaClocks =
+			request.isDraft || !slaConfig
+				? []
+				: (await SlaQueryService.clocksOf(request.id))
+						.filter((clock) => slaStages.includes(clock.stage))
+						.map((clock) => slaSerializer.clock(clock, slaConfig))
+
 		return {
 			...(await this.brief(request)),
+			sla_clocks: slaClocks,
+			sla_time_zone: slaConfig?.settings.timeZone ?? null,
+			// Length of a business day in minutes, to show long durations as days
+			sla_day_minutes: slaConfig ? slaConfig.settings.workEndMinute - slaConfig.settings.workStartMinute : null,
 			related_record_id: request.relatedRecordId,
 			hod_decision: this.decision(history as RequestStatusHistory[], RequestStatus.PendingHodApproval, {
 				[RequestStatus.PendingTechReview]: 'approved',

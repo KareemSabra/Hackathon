@@ -31,6 +31,7 @@ import { DonutChart } from "./donut-chart"
 import { KpiGrid } from "./kpi-grid"
 import { MyQueue } from "./my-queue"
 import { RankedList } from "./ranked-list"
+import { SlaSection } from "./sla-section"
 import { TrendChart } from "./trend-chart"
 
 const RANGES: AnalyticsRange[] = ["7d", "30d", "90d", "365d", "all"]
@@ -245,6 +246,8 @@ function AnalyticsContent({
           <RankedList items={overview.top_requesters} />
         </ChartCard>
       </div>
+
+      <SlaSection sla={overview.sla} />
 
       <div className="flex flex-col gap-3">
         <h3 className="text-lg leading-tight font-extrabold text-(--radar-heading)">

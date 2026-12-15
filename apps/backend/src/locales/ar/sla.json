@@ -1,0 +1,18 @@
+{
+	"Settings_Updated_Message": "تم تحديث إعدادات اتفاقية مستوى الخدمة بنجاح",
+	"Targets_Updated_Message": "تم تحديث أهداف اتفاقية مستوى الخدمة بنجاح",
+	"Holiday_Created_Message": "تمت إضافة العطلة بنجاح",
+	"Holiday_Deleted_Message": "تمت إزالة العطلة بنجاح",
+	"Holiday_Not_Found_Message": "العطلة غير موجودة",
+	"Holiday_Exists_Message": "توجد عطلة بالفعل في هذا التاريخ",
+	"Invalid_Time_Zone_Message": "أدخل منطقة زمنية صحيحة، مثل Africa/Cairo",
+	"Invalid_Time_Message": "أدخل الوقت بصيغة HH:mm",
+	"End_Before_Start_Message": "يجب أن يكون وقت الإغلاق بعد وقت الافتتاح",
+	"Work_Days_Required_Message": "اختر يوم عمل واحداً على الأقل",
+	"Email": {
+		"At_Risk_Subject": "اتفاقية مستوى الخدمة معرّضة للتأخر: {code}",
+		"At_Risk_Content": "<p>مرحباً {name}،</p><p>الطلب <strong>{code}</strong> - {title} يقترب من هدف وقت الاستجابة لمرحلة <strong>{stage}</strong>.</p><p>الموعد النهائي: <strong>{due}</strong> ({timeZone}).</p><p><a href=\"{link}\">عرض الطلب</a></p>",
+		"Breached_Subject": "تم تجاوز اتفاقية مستوى الخدمة: {code}",
+		"Breached_Content": "<p>مرحباً {name}،</p><p>الطلب <strong>{code}</strong> - {title} تجاوز هدف وقت الاستجابة لمرحلة <strong>{stage}</strong> والذي كان موعده <strong>{due}</strong> ({timeZone}).</p><p><a href=\"{link}\">عرض الطلب</a></p>"
+	}
+}

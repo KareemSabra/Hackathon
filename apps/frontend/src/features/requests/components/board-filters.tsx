@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { SLA_FILTERS } from "@/features/sla"
 import { cn } from "@/lib/utils"
 
 import {
@@ -48,6 +49,7 @@ export function BoardFilters({
   const t = useTranslations("requests.board")
   const tOptions = useTranslations("requests.options")
   const tFilters = useTranslations("requests.filters")
+  const tSla = useTranslations("sla.filter")
   const [search, setSearch] = useState(filters.search ?? "")
 
   // Search waits for a pause in typing; other filters apply immediately.
@@ -97,6 +99,13 @@ export function BoardFilters({
       hint: tFilters(`impactHint.${value}`),
     })),
   ]
+  const slaItems: FilterItem[] = [
+    { value: ALL, label: tSla("all") },
+    ...SLA_FILTERS.map((value) => ({
+      value,
+      label: tSla(value),
+    })),
+  ]
   const scopeItems: FilterItem[] = [
     { value: ALL, label: t("scopeAll"), hint: tFilters("scopeHint.all") },
     {
@@ -138,6 +147,11 @@ export function BoardFilters({
         items={impactItems}
         value={filters.business_impact}
         onChange={(value) => set("business_impact", value)}
+      />
+      <FilterSelect
+        items={slaItems}
+        value={filters.sla}
+        onChange={(value) => set("sla", value)}
       />
       {showScope ? (
         <FilterSelect

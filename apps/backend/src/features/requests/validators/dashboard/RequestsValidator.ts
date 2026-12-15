@@ -20,6 +20,7 @@ import { distinct } from '@/core/validator/rules'
 import type { ValidatorContext } from '@/core/validator/types/ValidatorContext'
 
 const scopes = ['mine', 'team'] as const
+const slaFilters = ['on_track', 'at_risk', 'breached'] as const
 
 export default class RequestsValidator {
 	constructor(protected context: ValidatorContext) {}
@@ -35,6 +36,7 @@ export default class RequestsValidator {
 			module: z.enum(RequestModule).optional(),
 			business_impact: z.enum(BusinessImpact).optional(),
 			scope: z.enum(scopes).optional(),
+			sla: z.enum(slaFilters).optional(),
 		}
 	}
 

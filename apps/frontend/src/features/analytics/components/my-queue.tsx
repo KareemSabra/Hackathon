@@ -11,13 +11,34 @@ import type { AnalyticsOverview } from "../types"
 /** What the signed-in user personally has to do or follow. Always about *their* requests, whatever the range. */
 export function MyQueue({ queue }: { queue: AnalyticsOverview["my_queue"] }) {
   const t = useTranslations("analytics.queue")
+  const tSla = useTranslations("sla.queue")
 
-  const items = [
+  const items: {
+    id: string
+    label: string
+    value: number
+    urgent: boolean
+    href?: string
+  }[] = [
     { id: "approval", label: t("awaitingApproval"), value: queue.awaiting_my_approval, urgent: true },
     { id: "uat", label: t("awaitingUat"), value: queue.awaiting_my_uat, urgent: true },
     { id: "open", label: t("myOpen"), value: queue.my_open, urgent: false },
     { id: "total", label: t("myTotal"), value: queue.my_total, urgent: false },
     { id: "drafts", label: t("drafts"), value: queue.drafts, urgent: false },
+    {
+      id: "sla_at_risk",
+      label: tSla("atRisk"),
+      value: queue.sla_at_risk,
+      urgent: true,
+      href: "/requests?sla=at_risk",
+    },
+    {
+      id: "sla_breached",
+      label: tSla("breached"),
+      value: queue.sla_breached,
+      urgent: true,
+      href: "/requests?sla=breached",
+    },
   ]
 
   return (
@@ -36,16 +57,28 @@ export function MyQueue({ queue }: { queue: AnalyticsOverview["my_queue"] }) {
           {t("openBoard")}
         </Link>
       </div>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((item) => (
           <div
             key={item.id}
             className={cn(
-              "flex flex-col-reverse gap-0.5 rounded-xl border border-border bg-(--radar-footer) px-4 py-3",
+              "relative flex flex-col-reverse gap-0.5 rounded-xl border border-border bg-(--radar-footer) px-4 py-3",
               item.urgent && item.value > 0 && "border-(--radar-red)/40 bg-(--radar-red)/5"
             )}
           >
-            <dt className="text-[13px] text-muted-foreground">{item.label}</dt>
+            <dt className="text-[13px] text-muted-foreground">
+              {item.href ? (
+                // Stretched link: the whole tile opens the board filtered to these requests
+                <Link
+                  href={item.href}
+                  className="outline-none after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:after:ring-2 focus-visible:after:ring-(--radar-red)/40"
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                item.label
+              )}
+            </dt>
             <dd
               className={cn(
                 "text-2xl font-extrabold text-(--radar-heading) tabular-nums",

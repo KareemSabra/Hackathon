@@ -10,6 +10,8 @@ import type {
   WORKAROUND_ANSWERS,
 } from "../constants"
 
+import type { SlaClock, SlaFilter, SlaSummary } from "@/features/sla"
+
 export type RequestStatus = (typeof REQUEST_STATUSES)[number]
 export type RequestType = (typeof REQUEST_TYPES)[number]
 export type RequestModule = (typeof REQUEST_MODULES)[number]
@@ -55,6 +57,8 @@ export type RequestBrief = {
   current_owner: Option | null
   /** Statuses a technology person can move this request to (empty for everyone else). */
   move_targets: Option<RequestStatus>[]
+  /** The most urgent running response time; `null` when none is running. */
+  sla: SlaSummary | null
   is_draft: boolean
   is_expedited: boolean
   submitted_at: string | null
@@ -96,6 +100,11 @@ export type RequestDetails = RequestBrief & {
   can_tech_decide: boolean
   hod_decision: RequestDecision | null
   tech_decision: RequestDecision | null
+  /** Every response time the user may see, one entry per attempt. */
+  sla_clocks: SlaClock[]
+  sla_time_zone: string | null
+  /** Length of a business day in minutes. */
+  sla_day_minutes: number | null
 }
 
 /** Body of the move endpoint; a reason is required to go back or to decline. */
@@ -140,6 +149,7 @@ export type RequestFilters = {
   module?: RequestModule
   business_impact?: BusinessImpact
   scope?: RequestScope
+  sla?: SlaFilter
 }
 
 export type StatusHistoryEntry = {

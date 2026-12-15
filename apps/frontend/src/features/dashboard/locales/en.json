@@ -7,13 +7,15 @@
     "departments": "Departments",
     "permissions": "Permissions",
     "logs": "Audit logs",
-    "logout": "Logout"
+    "logout": "Logout",
+    "sla": "Response times (SLA)"
   },
   "metadata": {
     "users": "Users | Portal",
     "departments": "Departments | Portal",
     "permissions": "Permissions | Portal",
-    "logs": "Audit logs | Portal"
+    "logs": "Audit logs | Portal",
+    "sla": "Response times | Portal"
   },
   "users": {
     "title": "Users",
@@ -31,5 +33,9 @@
     "title": "Audit logs",
     "description": "See who created, updated, or deleted records."
   },
-  "newRequest": "New request"
+  "newRequest": "New request",
+  "sla": {
+    "title": "Response times (SLA)",
+    "description": "Set how fast each stage must respond, the working hours that count and the holidays."
+  }
 }

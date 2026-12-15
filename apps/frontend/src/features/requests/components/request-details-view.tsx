@@ -8,6 +8,7 @@ import { ArrowLeftIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { SlaBadge, SlaProgress } from "@/features/sla"
 import { useAction } from "@/hooks/use-action"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { useGoBack } from "@/hooks/use-go-back"
@@ -111,6 +112,7 @@ function Loaded({
   const tBoard = useTranslations("requests.board")
   const tLabels = useTranslations("requests.labels")
   const tDecision = useTranslations("requests.decision")
+  const tSla = useTranslations("sla.progress")
   const format = useFormatter()
   const router = useRouter()
   const errorMessage = useErrorMessage()
@@ -152,6 +154,7 @@ function Loaded({
           {request.is_expedited ? (
             <ExpeditedBadge label={tBoard("expedited")} />
           ) : null}
+          <SlaBadge sla={request.sla} />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -336,6 +339,16 @@ function Loaded({
               </RequestField>
             </dl>
           </Section>
+
+          {request.is_draft ? null : (
+            <Section title={tSla("title")}>
+              <SlaProgress
+                clocks={request.sla_clocks}
+                timeZone={request.sla_time_zone}
+                dayMinutes={request.sla_day_minutes}
+              />
+            </Section>
+          )}
 
           {request.hod_decision || request.tech_decision ? (
             <Section title={tDecision("sectionTitle")}>

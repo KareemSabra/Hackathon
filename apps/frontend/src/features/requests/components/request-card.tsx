@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl"
 
+import { SlaBadge } from "@/features/sla"
 import { cn } from "@/lib/utils"
 
 import type { RequestBrief } from "../types"
@@ -60,6 +61,7 @@ export function RequestCard({ request, onOpen, active }: RequestCardProps) {
           <ImpactBadge impact={request.business_impact} />
         ) : null}
         {request.is_expedited ? <ExpeditedBadge label={t("expedited")} /> : null}
+        <SlaBadge sla={request.sla} />
       </div>
 
       {request.requester ? (

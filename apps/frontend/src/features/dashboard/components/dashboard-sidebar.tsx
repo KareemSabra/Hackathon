@@ -10,6 +10,7 @@ import {
   LogOut,
   ScrollText,
   ShieldCheck,
+  Timer,
   Users,
   type LucideIcon,
 } from "lucide-react"
@@ -26,6 +27,7 @@ type NavItem = {
     | "users"
     | "departments"
     | "permissions"
+    | "sla"
     | "logs"
   icon: LucideIcon
   /** Levels that see the item; every level when omitted. */
@@ -47,6 +49,12 @@ const NAV_ITEMS: NavItem[] = [
     href: "/dashboard/permissions",
     label: "permissions",
     icon: ShieldCheck,
+    levels: ["super_admin"],
+  },
+  {
+    href: "/dashboard/sla",
+    label: "sla",
+    icon: Timer,
     levels: ["super_admin"],
   },
   { href: "/dashboard/logs", label: "logs", icon: ScrollText },

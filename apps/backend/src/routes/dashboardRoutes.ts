@@ -14,6 +14,7 @@ import { permissionsRoutes } from '@/features/permissions/routes/dashboardRoutes
 import { profileRoutes } from '@/features/profile/routes/dashboardRoutes'
 import { requestsRoutes } from '@/features/requests/routes/dashboardRoutes'
 import { rolesRoutes } from '@/features/roles/routes/dashboardRoutes'
+import { slaRoutes } from '@/features/sla/routes/dashboardRoutes'
 import { systemEnumsRoutes } from '@/features/systemEnums/routes/dashboardRoutes'
 import { usersRoutes } from '@/features/users/routes/dashboardRoutes'
 
@@ -41,4 +42,5 @@ export const dashboardRoutes = new Elysia({ prefix: '/dashboard' })
 				.use(logsRoutes)
 				.use(requestsRoutes)
 				.use(analyticsRoutes)
+				.use(slaRoutes)
 	)

@@ -14,6 +14,7 @@ import { requests } from '@/features/requests/schemas/requests'
 import RequestsService from '@/features/requests/services/RequestsService'
 import type { RequestAccess } from '@/features/requests/types/RequestAccess'
 import { requestStatusHistory } from '@/features/requestStatusHistory/schemas/requestStatusHistory'
+import SlaAnalyticsService from '@/features/sla/services/SlaAnalyticsService'
 import { users } from '@/features/users/schemas/users'
 
 type Translate = (key: string) => string
@@ -352,6 +353,15 @@ export default class AnalyticsService {
 				: Promise.resolve(null),
 		])
 
+		// Response times (SLA), scoped like everything else
+		const slaOverview = await SlaAnalyticsService.overview(
+			access,
+			RequestsService.visibilityFilter(access),
+			since,
+			(column) => this.bucketExpression(column, bucket),
+			t
+		)
+
 		// ------------------------------------------------------------------------------------------------
 		// Shape the response
 		// ------------------------------------------------------------------------------------------------
@@ -432,8 +442,11 @@ export default class AnalyticsService {
 				my_open: num(queue?.myOpen),
 				my_total: num(queue?.myTotal),
 				awaiting_my_uat: num(queue?.awaitingMyUat),
+				sla_at_risk: slaOverview.queue.at_risk,
+				sla_breached: slaOverview.queue.breached,
 				drafts: num(draftRows[0]?.total),
 			},
+			sla: slaOverview.sla,
 			trend,
 			by_status: RequestsPolicy.boardColumns(access).map((column) => ({
 				id: column.id,

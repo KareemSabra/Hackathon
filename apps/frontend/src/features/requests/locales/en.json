@@ -45,7 +45,8 @@
       "impact": "Impact",
       "requester": "Requester",
       "department": "Department",
-      "submitted": "Submitted"
+      "submitted": "Submitted",
+      "sla": "SLA"
     },
     "untitledDraft": "Untitled draft",
     "continueDraft": "Continue",

@@ -12,6 +12,10 @@ import {
 } from '@/features/requestStatusHistory/schemas/requestStatusHistory'
 import { rolePermissions, rolePermissionsRelations } from '@/features/rolePermissions/schemas/rolePermissions'
 import { roles, rolesRelations } from '@/features/roles/schemas/roles'
+import { requestSlaClocks, requestSlaClocksRelations } from '@/features/sla/schemas/requestSlaClocks'
+import { slaHolidays } from '@/features/sla/schemas/slaHolidays'
+import { slaSettings } from '@/features/sla/schemas/slaSettings'
+import { slaTargets } from '@/features/sla/schemas/slaTargets'
 import { users, usersRelations } from '@/features/users/schemas/users'
 import { verificationCodes, verificationCodesRelations } from '@/features/verificationCodes/schemas/verificationCodes'
 
@@ -42,4 +46,9 @@ export const databaseSchema = {
 	requestCommentsRelations,
 	requestStatusHistory,
 	requestStatusHistoryRelations,
+	slaSettings,
+	slaHolidays,
+	slaTargets,
+	requestSlaClocks,
+	requestSlaClocksRelations,
 }

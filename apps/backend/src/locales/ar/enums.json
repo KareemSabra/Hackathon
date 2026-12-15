@@ -121,5 +121,19 @@
 	"request_comment_kind": {
 		"comment": "تعليق",
 		"feedback": "ملاحظات"
+	},
+	"sla_stage": {
+		"hod_decision": "قرار رئيس القسم",
+		"tech_review": "المراجعة التقنية",
+		"assessment": "التقييم",
+		"delivery": "التسليم"
+	},
+	"sla_status": {
+		"on_track": "في الموعد",
+		"at_risk": "معرّض للتأخر",
+		"breached": "متأخر",
+		"paused": "متوقف مؤقتاً",
+		"met": "تم في الموعد",
+		"met_late": "تم متأخراً"
 	}
 }

@@ -16,6 +16,8 @@ import { REQUEST_STATUSES } from "../constants"
 import { useRequestsBoard } from "../hooks/use-requests-board"
 import { useStatusMove } from "../hooks/use-status-move"
 import { useSessionToken } from "../hooks/use-session-token"
+import type { SlaFilter } from "@/features/sla"
+
 import type { RequestBrief, RequestFilters, RequestStatus } from "../types"
 
 import { BoardColumn } from "./board-column"
@@ -33,7 +35,14 @@ export type BoardTab = "board" | "drafts"
 
 type BoardView = "kanban" | "table"
 
-export function RequestsBoardView({ tab }: { tab: BoardTab }) {
+export function RequestsBoardView({
+  tab,
+  sla,
+}: {
+  tab: BoardTab
+  /** Opens the board already filtered, e.g. from the My Queue counts. */
+  sla?: SlaFilter
+}) {
   const t = useTranslations("requests.board")
   const router = useRouter()
   const { token, user } = useSessionToken()
@@ -71,16 +80,26 @@ export function RequestsBoardView({ tab }: { tab: BoardTab }) {
       {tab === "drafts" ? (
         <DraftsList token={token} />
       ) : (
-        <Board token={token} showScope={!!user?.is_hod} />
+        <Board token={token} showScope={!!user?.is_hod} initialSla={sla} />
       )}
     </div>
   )
 }
 
-function Board({ token, showScope }: { token: string | null; showScope: boolean }) {
+function Board({
+  token,
+  showScope,
+  initialSla,
+}: {
+  token: string | null
+  showScope: boolean
+  initialSla?: SlaFilter
+}) {
   const t = useTranslations("requests.board")
   const errorMessage = useErrorMessage()
-  const [filters, setFilters] = useState<RequestFilters>({})
+  const [filters, setFilters] = useState<RequestFilters>(
+    initialSla ? { sla: initialSla } : {}
+  )
   // Remounts the filter bar so its search box empties too
   const [filtersKey, setFiltersKey] = useState(0)
   const [selected, setSelected] = useState<RequestBrief | null>(null)

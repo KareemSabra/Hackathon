@@ -15,6 +15,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { SlaBadge } from "@/features/sla"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { getDirection } from "@/i18n/config"
 
@@ -145,6 +146,7 @@ function QuickViewBody({
             <ImpactBadge impact={brief.business_impact} />
           ) : null}
           {brief.is_expedited ? <ExpeditedBadge label={tBoard("expedited")} /> : null}
+          <SlaBadge sla={brief.sla} />
         </div>
       </div>
 

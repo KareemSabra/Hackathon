@@ -121,5 +121,19 @@
 	"request_comment_kind": {
 		"comment": "Comment",
 		"feedback": "Feedback"
+	},
+	"sla_stage": {
+		"hod_decision": "HOD decision",
+		"tech_review": "Tech review",
+		"assessment": "Assessment",
+		"delivery": "Delivery"
+	},
+	"sla_status": {
+		"on_track": "On track",
+		"at_risk": "At risk",
+		"breached": "Breached",
+		"paused": "Paused",
+		"met": "Met",
+		"met_late": "Met late"
 	}
 }

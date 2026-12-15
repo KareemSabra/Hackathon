@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { SlaBadge } from "@/features/sla"
 import { cn } from "@/lib/utils"
 
 import type { BoardColumnView } from "../hooks/use-requests-board"
@@ -55,6 +56,7 @@ export function RequestsTable({
               <TableHead>{t("columns.status")}</TableHead>
               <TableHead>{t("columns.type")}</TableHead>
               <TableHead>{t("columns.impact")}</TableHead>
+              <TableHead>{t("columns.sla")}</TableHead>
               <TableHead>{t("columns.requester")}</TableHead>
               <TableHead>{t("columns.department")}</TableHead>
               <TableHead>{t("columns.submitted")}</TableHead>
@@ -64,7 +66,7 @@ export function RequestsTable({
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={8}
+                  colSpan={9}
                   className="py-10 text-center text-muted-foreground"
                 >
                   <InboxIcon aria-hidden className="mx-auto mb-2 size-5 opacity-60" />
@@ -117,6 +119,13 @@ export function RequestsTable({
                     <TableCell>
                       {request.business_impact ? (
                         <ImpactBadge impact={request.business_impact} />
+                      ) : (
+                        <span className="text-muted-foreground">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {request.sla ? (
+                        <SlaBadge sla={request.sla} />
                       ) : (
                         <span className="text-muted-foreground">-</span>
                       )}

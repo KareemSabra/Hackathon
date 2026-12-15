@@ -1,0 +1,125 @@
+{
+  "badge": {
+    "tooltip": "{stage}: due {due}",
+    "tooltipPaused": "{stage}: paused",
+    "label": "Response time"
+  },
+  "filter": {
+    "label": "Response time",
+    "all": "Any response time",
+    "on_track": "On track",
+    "at_risk": "At risk",
+    "breached": "Breached"
+  },
+  "progress": {
+    "title": "Response times",
+    "description": "Counted in business hours ({timeZone}); nights, weekends and holidays do not count.",
+    "empty": "No response time is running for this request yet.",
+    "attempt": "Attempt {number}",
+    "dueIn": "Due in {time}",
+    "overdue": "Overdue by {time}",
+    "paused": "Paused while it waits on the requester",
+    "took": "Took {time}",
+    "target": "Target {time}",
+    "used": "{time} used",
+    "started": "Started {date}",
+    "due": "Due {date}",
+    "ended": "Finished {date}",
+    "barLabel": "{stage}: {time} used of {target}"
+  },
+  "settings": {
+    "tabs": {
+      "targets": "Targets",
+      "hours": "Working hours",
+      "holidays": "Holidays"
+    },
+    "saved": "Saved.",
+    "targets": {
+      "title": "Response time targets",
+      "description": "How long each stage may take, in business hours, by the business impact of the request. A change applies to clocks that start from now on.",
+      "stage": "Stage",
+      "unit": "business hours",
+      "dayHint": "One working day is {time} long.",
+      "save": "Save targets",
+      "saving": "Saving..."
+    },
+    "hours": {
+      "title": "Working hours",
+      "description": "Response times only run inside these hours.",
+      "timeZone": "Time zone",
+      "timeZoneHint": "For example Africa/Cairo.",
+      "workDays": "Working days",
+      "start": "Opens",
+      "end": "Closes",
+      "atRisk": "At risk after",
+      "atRiskHint": "A response time is at risk once this share of its target has passed.",
+      "save": "Save working hours",
+      "saving": "Saving..."
+    },
+    "holidays": {
+      "title": "Holidays",
+      "description": "Days off that do not count, even on a working day.",
+      "date": "Date",
+      "name": "Name",
+      "namePlaceholder": "For example Eid al-Fitr",
+      "add": "Add holiday",
+      "adding": "Adding...",
+      "empty": "No holidays yet.",
+      "remove": "Remove {name}",
+      "added": "Holiday added.",
+      "removed": "Holiday removed."
+    },
+    "loading": "Loading...",
+    "retry": "Retry"
+  },
+  "analytics": {
+    "title": "Response times (SLA)",
+    "description": "How often the HOD, Technology and delivery stages answered within their target. Counted in business hours.",
+    "compliance": "Within target",
+    "complianceHint": "{met} of {total} responses",
+    "complianceEmpty": "No response has reached its target yet",
+    "breachedNow": "Breached now",
+    "breachedNowHint": "Running past their deadline",
+    "atRiskNow": "At risk",
+    "atRiskNowHint": "Close to their deadline",
+    "running": "Running",
+    "runningHint": "Open response times",
+    "stages": {
+      "title": "Average response vs target",
+      "description": "Average business time taken by finished responses, next to the average target.",
+      "actual": "Actual",
+      "target": "Target",
+      "compliance": "{rate}% within target"
+    },
+    "trend": {
+      "title": "Compliance over time",
+      "description": "Share of responses within their target, by when the clock started.",
+      "rate": "Within target",
+      "breached": "Breached"
+    },
+    "department": {
+      "title": "Breaches by department",
+      "description": "Responses that missed their target.",
+      "total": "Responses",
+      "breached": "Breached"
+    },
+    "module": {
+      "title": "Breaches by module",
+      "description": "Responses that missed their target."
+    },
+    "impact": {
+      "title": "Breaches by impact",
+      "description": "Responses that missed their target."
+    },
+    "breachedList": {
+      "title": "Past their deadline",
+      "description": "Running responses that are overdue, oldest deadline first.",
+      "empty": "Nothing is overdue.",
+      "overdue": "{time} overdue"
+    }
+  },
+  "queue": {
+    "atRisk": "My response times at risk",
+    "breached": "My response times breached"
+  }
+}

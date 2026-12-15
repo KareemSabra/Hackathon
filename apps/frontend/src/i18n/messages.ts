@@ -12,6 +12,8 @@ import departmentsAr from "@/features/departments/locales/ar.json"
 import departmentsEn from "@/features/departments/locales/en.json"
 import requestsAr from "@/features/requests/locales/ar.json"
 import requestsEn from "@/features/requests/locales/en.json"
+import slaAr from "@/features/sla/locales/ar.json"
+import slaEn from "@/features/sla/locales/en.json"
 import usersAr from "@/features/users/locales/ar.json"
 import usersEn from "@/features/users/locales/en.json"
 
@@ -33,6 +35,7 @@ const en = {
   departments: departmentsEn,
   logs: logsEn,
   requests: requestsEn,
+  sla: slaEn,
   users: usersEn,
 }
 
@@ -47,6 +50,7 @@ const ar: Messages = {
   departments: departmentsAr,
   logs: logsAr,
   requests: requestsAr,
+  sla: slaAr,
   users: usersAr,
 }
 
