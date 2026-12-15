@@ -9,7 +9,9 @@
 	},
 	"reference_type": {
 		"users": "مستخدم",
-		"avatars": "الصور الرمزية"
+		"avatars": "الصور الرمزية",
+		"request_evidence": "أدلة الطلب",
+		"request_supporting": "مواد داعمة للطلب"
 	},
 	"permission_groups": {
 		"users": "المستخدمون",
@@ -35,6 +37,92 @@
 	"log_reference_type": {
 		"user": "مستخدم",
 		"role": "الدور",
-		"role_permission": "صلاحية الدور"
+		"role_permission": "صلاحية الدور",
+		"request": "طلب",
+		"request_comment": "تعليق على طلب"
+	},
+	"request_type": {
+		"defect": "عطل",
+		"feature": "ميزة جديدة / تحسين"
+	},
+	"request_status": {
+		"pending_hod_approval": "بانتظار موافقة رئيس القسم",
+		"hod_rejection": "رفض رئيس القسم",
+		"pending_tech_review": "بانتظار المراجعة التقنية",
+		"under_assessment": "قيد التقييم",
+		"planned": "مخطط له",
+		"in_progress": "قيد التنفيذ",
+		"testing": "قيد الاختبار",
+		"pending_uat": "بانتظار قبول المستخدم",
+		"ready_for_release": "جاهز للإصدار",
+		"released": "تم الإصدار",
+		"closed": "مغلق",
+		"declined_deferred": "مرفوض / مؤجل"
+	},
+	"request_owner": {
+		"hod": "رئيس القسم",
+		"product": "المنتج",
+		"product_engineering": "المنتج + الهندسة",
+		"engineering": "الهندسة",
+		"qa": "ضمان الجودة",
+		"requester": "مقدم الطلب",
+		"tech_head_engineering": "رئيس التقنية + الهندسة",
+		"technology": "التقنية",
+		"technology_requester": "التقنية + مقدم الطلب",
+		"decision_owner": "رئيس التقنية / المنتج / ضمان الجودة"
+	},
+	"business_impact": {
+		"critical": "حرج - العمليات متوقفة",
+		"high": "عالٍ - تعطّل كبير",
+		"medium": "متوسط - تأثير جزئي / يوجد حل بديل",
+		"low": "منخفض - مشكلة أو تحسين بسيط"
+	},
+	"request_module": {
+		"sales_customers": "المبيعات والعملاء",
+		"purchasing_suppliers": "المشتريات والموردون",
+		"inventory_warehousing": "المخزون والمستودعات",
+		"logistics_dispatching": "اللوجستيات والتوزيع",
+		"catalog_master_data": "الكتالوج والبيانات الرئيسية",
+		"worker_app": "تطبيق العامل",
+		"courier_app": "تطبيق المندوب",
+		"other": "أخرى"
+	},
+	"issue_frequency": {
+		"every_time": "في كل مرة",
+		"often": "غالباً",
+		"sometimes": "أحياناً",
+		"once": "حدثت مرة واحدة",
+		"not_sure": "غير متأكد"
+	},
+	"affected_scope": {
+		"only_me": "أنا فقط",
+		"my_team": "فريقي",
+		"multiple_departments": "عدة أقسام",
+		"all_users": "جميع المستخدمين",
+		"not_sure": "غير متأكد"
+	},
+	"device_browser": {
+		"chrome": "كروم",
+		"safari": "سفاري",
+		"edge": "إيدج",
+		"iphone": "آيفون",
+		"android": "أندرويد",
+		"firefox": "فايرفوكس"
+	},
+	"workaround_answer": {
+		"yes": "نعم",
+		"no": "لا",
+		"not_sure": "غير متأكد"
+	},
+	"affected_department": {
+		"operations": "العمليات",
+		"commercial": "التجاري",
+		"logistics": "اللوجستيات",
+		"finance": "المالية",
+		"other": "أخرى"
+	},
+	"request_comment_kind": {
+		"comment": "تعليق",
+		"feedback": "ملاحظات"
 	}
 }

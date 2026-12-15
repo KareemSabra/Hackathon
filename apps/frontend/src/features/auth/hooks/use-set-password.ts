@@ -20,7 +20,7 @@ export function useSetPassword(token: string) {
 
       if (response) {
         saveSession({ user: response.user, token: response.token })
-        router.replace("/dashboard")
+        router.replace("/requests")
       }
 
       return response

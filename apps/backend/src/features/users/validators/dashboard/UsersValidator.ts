@@ -12,6 +12,7 @@ import { exists, distinct, unique } from '@/core/validator/rules'
 import type { ValidatorContext } from '@/core/validator/types/ValidatorContext'
 import { Gender } from '@/enums/Gender'
 import { attachments } from '@/features/attachments/schemas/attachments'
+import { departments } from '@/features/departments/schemas/departments'
 import { roles } from '@/features/roles/schemas/roles'
 
 export default class UsersValidator {
@@ -131,6 +132,10 @@ export default class UsersValidator {
 			gender: z.enum(Gender, {
 				message: this.context.i18n.t('users.Validation.Gender_Invalid_Error'),
 			}),
+			head_department_ids: z
+				.array(z.uuidv7().check(exists({ table: departments, column: departments.id })))
+				.check(distinct({ message: this.context.i18n.t('validation.array.distinct') }))
+				.optional(),
 		})
 	}
 
@@ -233,6 +238,10 @@ export default class UsersValidator {
 				.enum(Gender, {
 					message: this.context.i18n.t('users.Validation.Gender_Invalid_Error'),
 				})
+				.optional(),
+			head_department_ids: z
+				.array(z.uuidv7().check(exists({ table: departments, column: departments.id })))
+				.check(distinct({ message: this.context.i18n.t('validation.array.distinct') }))
 				.optional(),
 		})
 	}

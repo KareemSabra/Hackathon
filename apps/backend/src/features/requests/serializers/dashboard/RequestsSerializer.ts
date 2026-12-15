@@ -1,0 +1,117 @@
+import { requestStatusOwners } from '../../constants/requestStatusOwners'
+import { RequestType } from '../../enums/RequestType'
+import RequestsPolicy from '../../policies/RequestsPolicy'
+import RequestsService from '../../services/RequestsService'
+import type { Request } from '../../types/Request'
+
+import type { SerializerContext } from '@/core/serializer/types/SerializerContext'
+import { AttachmentReferenceType } from '@/features/attachments/enums/AttachmentReferenceType'
+import AttachmentsSerializer from '@/features/attachments/serializers/dashboard/AttachmentsSerializer'
+import DepartmentsSerializer from '@/features/departments/serializers/dashboard/DepartmentsSerializer'
+import type { User } from '@/features/users/types/User'
+
+export default class RequestsSerializer {
+	constructor(protected context: SerializerContext) {}
+
+	private person(user: User | null | undefined) {
+		if (!user) return null
+
+		return {
+			id: user.id,
+			full_name: user.fullName,
+			email: user.email,
+			department: user.department ? { id: user.department.id, name: user.department.name } : null,
+		}
+	}
+
+	private owner(request: Request) {
+		return this.context.localize('enums.request_owner', requestStatusOwners[request.status])
+	}
+
+	// ----------------------------------------------------------------------------------------------------
+	// MARK: Brief (board cards and lists)
+	// ----------------------------------------------------------------------------------------------------
+	async brief(request: Request | null) {
+		if (!request) return null
+
+		return {
+			id: request.id,
+			code: request.code,
+			type: this.context.localize('enums.request_type', request.type),
+			status: this.context.localize('enums.request_status', request.status),
+			title: request.title,
+			module: this.context.localize('enums.request_module', request.module),
+			module_other: request.moduleOther,
+			business_impact: this.context.localize('enums.business_impact', request.businessImpact),
+			requester: this.person(request.requester),
+			department: await new DepartmentsSerializer(this.context).summary(request.department ?? null),
+			current_owner: this.owner(request),
+			is_draft: request.isDraft,
+			is_expedited: request.isExpedited,
+			submitted_at: request.submittedAt,
+			created_at: request.createdAt,
+			updated_at: request.updatedAt,
+		}
+	}
+
+	// ----------------------------------------------------------------------------------------------------
+	// MARK: Full details
+	// ----------------------------------------------------------------------------------------------------
+	async full(request: Request | null) {
+		if (!request) return null
+
+		const access = await RequestsService.getAccess(this.context.authUser)
+		const attachmentsSerializer = new AttachmentsSerializer(this.context)
+		const files = request.attachments ?? []
+		const details = request.details ?? {}
+
+		const evidence = files.filter((file) => file.referenceType === AttachmentReferenceType.RequestEvidence)
+		const supporting = files.filter((file) => file.referenceType === AttachmentReferenceType.RequestSupporting)
+
+		const typeDetails =
+			request.type === RequestType.Defect
+				? {
+						affected_screen: details.affectedScreen ?? null,
+						steps_to_reproduce: details.stepsToReproduce ?? null,
+						actual_result: details.actualResult ?? null,
+						expected_result: details.expectedResult ?? null,
+						issue_frequency: this.context.localize('enums.issue_frequency', details.issueFrequency),
+						affected_scope: this.context.localize('enums.affected_scope', details.affectedScope),
+						has_workaround: this.context.localize('enums.workaround_answer', details.hasWorkaround),
+						workaround_description: details.workaroundDescription ?? null,
+						device_browser: this.context.localize('enums.device_browser', details.deviceBrowser),
+						additional_notes: details.additionalNotes ?? null,
+					}
+				: {
+						current_process: details.currentProcess ?? null,
+						requested_functionality: details.requestedFunctionality ?? null,
+						expected_outcome: details.expectedOutcome ?? null,
+						affected_departments: (details.affectedDepartments ?? []).map((department) =>
+							this.context.localize('enums.affected_department', department)
+						),
+						preferred_delivery_date: details.preferredDeliveryDate ?? null,
+						deadline_reason: details.deadlineReason ?? null,
+						additional_details: details.additionalDetails ?? null,
+					}
+
+		return {
+			...(await this.brief(request)),
+			related_record_id: request.relatedRecordId,
+			approving_hod: this.person(request.approvingHod),
+			...typeDetails,
+			evidence: await Promise.all(evidence.map((file) => attachmentsSerializer.summary(file))),
+			supporting_files: await Promise.all(supporting.map((file) => attachmentsSerializer.summary(file))),
+			can_edit: RequestsPolicy.canEdit(access, request),
+			can_delete: RequestsPolicy.canDelete(access, request),
+			can_comment: RequestsPolicy.canComment(access, request),
+			is_owner: RequestsPolicy.isOwner(access, request),
+		}
+	}
+
+	// ----------------------------------------------------------------------------------------------------
+	// MARK: Upserted
+	// ----------------------------------------------------------------------------------------------------
+	async upserted(request: Request | null) {
+		return this.full(request)
+	}
+}

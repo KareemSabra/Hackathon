@@ -9,7 +9,7 @@ export default class ResourceNotFoundException extends Error {
 		this.error = error
 	}
 
-	name: string = 'Resource_NOT_FOUND_EXCEPTION'
+	name: string = 'RESOURCE_NOT_FOUND_EXCEPTION'
 	message: string = this.message
 	error: unknown = null
 }

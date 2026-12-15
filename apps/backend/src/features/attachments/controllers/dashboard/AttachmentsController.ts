@@ -63,32 +63,30 @@ export default class AttachmentsController {
 		const body = await validator.validateBody(AttachmentsValidator, 'create')
 
 		const referenceType = body.reference_type
+		const extension = body.file.name.split('.').pop()?.toLowerCase() ?? ''
 
 		const contentType = body.file.type.includes('vnd.openxmlformats-officedocument')
-			? `application/${body.file.name.split('.').pop()}`
-			: body.file.type
-		const fileType = contentType.split('/')[1]
-
-		const originalFileName = body.file.name
+			? `application/${extension}`
+			: body.file.type || 'application/octet-stream'
 		const fileSize = Number((body.file.size / 1024 / 1024).toFixed(2))
 
 		try {
-			const uploadResponse = await AttachmentsServices.uploadFile(body.file, referenceType)
+			const uploaded = await AttachmentsServices.uploadFile(body.file, referenceType)
 
-			// const attachment = await Attachments.create({
-			// 	referenceType,
-			// 	fileName: uploadResponse.display_name,
-			// 	originalFileName,
-			// 	contentType,
-			// 	fileType,
-			// 	fileSize,
-			// 	fileUrl: uploadResponse.url,
-			// 	// metadata: uploadResponse,
-			// })
+			// The attachment stays unattached (no referenceId) until the owning resource links it, e.g. on request create
+			const attachment = await Attachments.create({
+				referenceType,
+				fileName: uploaded.fileName,
+				originalFileName: body.file.name,
+				contentType,
+				fileType: extension,
+				fileSize,
+				fileUrl: uploaded.url,
+			})
 
-			// return response.created(await serializer.serializeOne(AttachmentsSerializer, 'upserted', attachment))
+			return response.created(await serializer.serializeOne(AttachmentsSerializer, 'upserted', attachment))
 		} catch (error: any) {
-			logger.error('ImageKit upload error:', error)
+			logger.error('Attachment upload error:', error)
 
 			return response.badRequest({
 				message: i18n.t('attachments.Attachment_Upload_Caught_Message'),

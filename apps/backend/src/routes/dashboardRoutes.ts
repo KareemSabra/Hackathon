@@ -3,12 +3,14 @@ import Elysia from 'elysia'
 import Health from '@/core/health'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
 import { attachmentsRoutes } from '@/features/attachments/routes/dashboardRoutes'
+import { uploadsRoutes } from '@/features/attachments/routes/uploadsRoutes'
 import AuthMiddleware from '@/features/authentication/middlewares/dashboard/AuthMiddleware'
 import { authenticationRoutes } from '@/features/authentication/routes/dashboardRoutes'
 import { departmentsRoutes } from '@/features/departments/routes/dashboardRoutes'
 import { logsRoutes } from '@/features/logs/routes/dashboardRoutes'
 import { permissionsRoutes } from '@/features/permissions/routes/dashboardRoutes'
 import { profileRoutes } from '@/features/profile/routes/dashboardRoutes'
+import { requestsRoutes } from '@/features/requests/routes/dashboardRoutes'
 import { rolesRoutes } from '@/features/roles/routes/dashboardRoutes'
 import { systemEnumsRoutes } from '@/features/systemEnums/routes/dashboardRoutes'
 import { usersRoutes } from '@/features/users/routes/dashboardRoutes'
@@ -19,6 +21,7 @@ export const dashboardRoutes = new Elysia({ prefix: '/dashboard' })
 	.use(systemEnumsRoutes)
 	.use(authenticationRoutes)
 	.use(departmentsRoutes)
+	.use(uploadsRoutes)
 	.guard(
 		{
 			beforeHandle: async (context) => {
@@ -33,4 +36,5 @@ export const dashboardRoutes = new Elysia({ prefix: '/dashboard' })
 				.use(attachmentsRoutes)
 				.use(permissionsRoutes)
 				.use(logsRoutes)
+				.use(requestsRoutes)
 	)

@@ -1,0 +1,63 @@
+"use client"
+
+import Link from "next/link"
+import { useTranslations } from "next-intl"
+
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { useErrorMessage } from "@/hooks/use-error-message"
+
+import { useRequest } from "../hooks/use-request"
+import { useSessionToken } from "../hooks/use-session-token"
+
+import { RequestForm } from "./request-form"
+
+export function EditRequestView({ id }: { id: string }) {
+  const t = useTranslations("requests.form")
+  const tDetails = useTranslations("requests.details")
+  const errorMessage = useErrorMessage()
+  const { token } = useSessionToken()
+  const { request, isLoading, error, reload } = useRequest(token, id)
+
+  if (error) {
+    const notFound = (error as { status?: number }).status === 404
+
+    return (
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3">
+        <p className="text-sm text-destructive">
+          {notFound
+            ? tDetails("notFound")
+            : `${t("loadError")} ${errorMessage(error)}`}
+        </p>
+        {notFound ? null : (
+          <Button variant="outline" size="sm" onClick={reload}>
+            {tDetails("retry")}
+          </Button>
+        )}
+      </div>
+    )
+  }
+
+  if (isLoading || !request) {
+    return (
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+        <Skeleton className="h-8 w-1/2" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    )
+  }
+
+  if (!request.can_edit) {
+    return (
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3">
+        <p className="text-sm text-muted-foreground">{t("notEditable")}</p>
+        <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/requests/${id}`} />}>
+          {tDetails("back")}
+        </Button>
+      </div>
+    )
+  }
+
+  // Keyed by id so the form always starts from the loaded request
+  return <RequestForm key={request.id} request={request} />
+}

@@ -1,3 +1,4 @@
+import DepartmentHeadsSeeder from '@/features/departmentHeads/seeders/DepartmentHeadsSeeder'
 import DepartmentsSeeder from '@/features/departments/seeders/DepartmentsSeeder'
 import PermissionsSeeder from '@/features/permissions/seeders/PermissionsSeeder'
 import RolesSeeder from '@/features/roles/seeders/RolesSeeder'
@@ -20,6 +21,10 @@ export default async function seed(seeders: string[] = []) {
 			}
 			case 'permissions': {
 				await PermissionsSeeder.seed()
+				break
+			}
+			case 'department_heads': {
+				await DepartmentHeadsSeeder.seed()
 				break
 			}
 			default: {

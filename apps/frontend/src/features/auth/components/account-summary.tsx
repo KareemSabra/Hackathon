@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 
@@ -41,7 +42,10 @@ export function AccountSummary() {
           <dd className="font-medium">{user.department?.name ?? "-"}</dd>
         </div>
       </dl>
-      <Button variant="outline" size="lg" className="mt-6 w-full" onClick={logout}>
+      <Button size="lg" className="mt-6 w-full" nativeButton={false} render={<Link href="/requests" />}>
+        {t("openRequests")}
+      </Button>
+      <Button variant="outline" size="lg" className="mt-2 w-full" onClick={logout}>
         {t("logout")}
       </Button>
     </AuthCard>

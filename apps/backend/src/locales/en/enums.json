@@ -9,7 +9,9 @@
 	},
 	"reference_type": {
 		"users": "User",
-		"avatars": "Avatars"
+		"avatars": "Avatars",
+		"request_evidence": "Request evidence",
+		"request_supporting": "Request supporting material"
 	},
 	"permission_groups": {
 		"users": "Users",
@@ -35,6 +37,92 @@
 	"log_reference_type": {
 		"user": "User",
 		"role": "Role",
-		"role_permission": "Role Permission"
+		"role_permission": "Role Permission",
+		"request": "Request",
+		"request_comment": "Request Comment"
+	},
+	"request_type": {
+		"defect": "Defect",
+		"feature": "New feature / enhancement"
+	},
+	"request_status": {
+		"pending_hod_approval": "Pending HOD Approval",
+		"hod_rejection": "HOD Rejection",
+		"pending_tech_review": "Pending Tech Review",
+		"under_assessment": "Under Assessment",
+		"planned": "Planned",
+		"in_progress": "In Progress",
+		"testing": "Testing",
+		"pending_uat": "Pending UAT",
+		"ready_for_release": "Ready for Release",
+		"released": "Released",
+		"closed": "Closed",
+		"declined_deferred": "Declined / Deferred"
+	},
+	"request_owner": {
+		"hod": "HOD",
+		"product": "Product",
+		"product_engineering": "Product + Engineering",
+		"engineering": "Engineering",
+		"qa": "QA",
+		"requester": "Requester",
+		"tech_head_engineering": "Head of Technology + Engineering",
+		"technology": "Technology",
+		"technology_requester": "Technology + Requester",
+		"decision_owner": "Tech HOD / Product / QA"
+	},
+	"business_impact": {
+		"critical": "Critical - operations blocked",
+		"high": "High - major disruption",
+		"medium": "Medium - partial impact / workaround",
+		"low": "Low - minor issue / improvement"
+	},
+	"request_module": {
+		"sales_customers": "Sales & Customers",
+		"purchasing_suppliers": "Purchasing & Suppliers",
+		"inventory_warehousing": "Inventory & Warehousing",
+		"logistics_dispatching": "Logistics & Dispatching",
+		"catalog_master_data": "Catalog & Master Data",
+		"worker_app": "Worker App",
+		"courier_app": "Courier App",
+		"other": "Other"
+	},
+	"issue_frequency": {
+		"every_time": "Every time",
+		"often": "Often",
+		"sometimes": "Sometimes",
+		"once": "Happened once",
+		"not_sure": "Not sure"
+	},
+	"affected_scope": {
+		"only_me": "Only me",
+		"my_team": "My team",
+		"multiple_departments": "Multiple departments",
+		"all_users": "All users",
+		"not_sure": "Not sure"
+	},
+	"device_browser": {
+		"chrome": "Chrome",
+		"safari": "Safari",
+		"edge": "Edge",
+		"iphone": "iPhone",
+		"android": "Android",
+		"firefox": "Firefox"
+	},
+	"workaround_answer": {
+		"yes": "Yes",
+		"no": "No",
+		"not_sure": "Not sure"
+	},
+	"affected_department": {
+		"operations": "Operations",
+		"commercial": "Commercial",
+		"logistics": "Logistics",
+		"finance": "Finance",
+		"other": "Other"
+	},
+	"request_comment_kind": {
+		"comment": "Comment",
+		"feedback": "Feedback"
 	}
 }

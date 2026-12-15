@@ -16,9 +16,10 @@ export const envSchema = z.object({
 	// IMAGEKIT_PUBLIC_KEY: z.string(),
 	// IMAGEKIT_PRIVATE_KEY: z.string(),
 	// IMAGEKIT_URL_ENDPOINT: z.string(),
-	// CLOUDINARY_CLOUD_NAME: z.string(),
-	// CLOUDINARY_API_KEY: z.string(),
-	// CLOUDINARY_API_SECRET: z.string(),
+	// Cloudinary is optional: without it, uploads are stored on the local disk (see AttachmentsServices)
+	CLOUDINARY_CLOUD_NAME: z.string().optional(),
+	CLOUDINARY_API_KEY: z.string().optional(),
+	CLOUDINARY_API_SECRET: z.string().optional(),
 	// CLOUDINARY_API_ENVIRONMENT_VARIABLE: z.string(),
 	RESEND_API_KEY: z.string(),
 	VERIFICATION_DAYS: z.preprocess((val) => Number(val), z.number().int().positive()),

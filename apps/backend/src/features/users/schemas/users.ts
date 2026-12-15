@@ -4,6 +4,7 @@ import { boolean, index, pgEnum, pgTable, timestamp, uuid, varchar } from 'drizz
 import { timestampsColumns, uuidPrimaryColumn } from '@/core/drizzle/columns'
 import { Gender } from '@/enums/Gender'
 import { attachments } from '@/features/attachments/schemas/attachments'
+import { departmentHeads } from '@/features/departmentHeads/schemas/departmentHeads'
 import { departments } from '@/features/departments/schemas/departments'
 import { logs } from '@/features/logs/schemas/logs'
 import { roles } from '@/features/roles/schemas/roles'
@@ -50,6 +51,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 	logs: many(logs),
 	verificationCodes: many(verificationCodes),
 	attachments: many(attachments),
+	headOfDepartments: many(departmentHeads),
 }))
 
 export const userColumns = Object.keys(users)

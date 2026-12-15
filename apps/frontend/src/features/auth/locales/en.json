@@ -74,6 +74,7 @@
     "subtitle": "You are logged in to the portal.",
     "email": "Email",
     "department": "Department",
+    "openRequests": "My requests",
     "logout": "Logout"
   },
   "validation": {

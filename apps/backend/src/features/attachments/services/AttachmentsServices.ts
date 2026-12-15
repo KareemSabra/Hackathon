@@ -1,6 +1,8 @@
-import type { UploadApiResponse } from 'cloudinary'
 import { v2 as cloudinary } from 'cloudinary'
 import { customAlphabet } from 'nanoid'
+
+import { mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
 
 import Attachments from '../repositories/Attachments'
 import { attachments } from '../schemas/attachments'
@@ -9,7 +11,17 @@ import { env } from '@/core/env'
 import { logger } from '@/core/logger'
 import { convertFileToBase64 } from '@/helpers'
 
+export type UploadedFile = {
+	/** Name the file was stored with. */
+	fileName: string
+	/** Public URL the file can be loaded from. */
+	url: string
+}
+
 export default class AttachmentsServices {
+	/** Folder (relative to the backend root) where files are stored when Cloudinary is not configured. */
+	static readonly localUploadsDirectory = join(process.cwd(), 'uploads')
+
 	static async getBase64String(attachmentId: string): Promise<string> {
 		const attachment = await Attachments.findBy(attachments.id, attachmentId)
 
@@ -22,101 +34,68 @@ export default class AttachmentsServices {
 		return base64String
 	}
 
-	// static async uploadFile(file: File, referenceType: string) {
-	// 	const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyz0123456789', 21)
+	private static get isCloudinaryConfigured(): boolean {
+		const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = env.variables
 
-	// 	const publicKey = env.variables.IMAGEKIT_PUBLIC_KEY
-	// 	const privateKey = env.variables.IMAGEKIT_PRIVATE_KEY
-	// 	const urlEndpoint = env.variables.IMAGEKIT_URL_ENDPOINT
-	// 	const currentEnvironment = env.currentEnv
+		return Boolean(CLOUDINARY_CLOUD_NAME && CLOUDINARY_API_KEY && CLOUDINARY_API_SECRET)
+	}
 
-	// 	const filePath = `${currentEnvironment}/${referenceType}/`
-
-	// 	const contentType = file.type.includes('vnd.openxmlformats-officedocument')
-	// 		? `application/${file.name.split('.').pop()}`
-	// 		: file.type
-	// 	const fileType = contentType.split('/')[1]
-	// 	const fileName = `${nanoid()}.${fileType}`
-
-	// 	const fileBuffer = await file.arrayBuffer()
-
-	// 	logger.info('File Name:', fileName)
-	// 	logger.info('File Type:', fileType)
-	// 	logger.info('File Buffer:', fileBuffer)
-	// 	logger.info('File Path:', filePath)
-	// 	logger.info('File Content Type:', contentType)
-	// 	logger.info('File Reference Type:', referenceType)
-	// 	logger.info('File Current Environment:', currentEnvironment)
-	// 	// initialize imageKit service
-	// 	const imageKitService = new ImageKit({
-	// 		publicKey,
-	// 		privateKey,
-	// 		urlEndpoint,
-	// 	})
-
-	// 	logger.info('Uploading File to ImageKit...')
-	// 	logger.info(JSON.stringify(imageKitService))
-	// 	const uploadResponse = await imageKitService.upload({
-	// 		file: Buffer.from(fileBuffer),
-	// 		fileName,
-	// 		folder: filePath,
-	// 		useUniqueFileName: false,
-	// 	})
-
-	// 	logger.info('Upload Response:', uploadResponse)
-
-	// 	return uploadResponse
-	// }
-
-	static async uploadFile(file: File, referenceType: string): Promise<void> {
+	/**
+	 * Uploads a file to Cloudinary when it is configured, otherwise stores it on the local disk
+	 * (served by `GET /dashboard/uploads/:folder/:fileName`).
+	 */
+	static async uploadFile(file: File, referenceType: string): Promise<UploadedFile> {
 		const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyz0123456789', 21)
+		const extension = file.name.split('.').pop()?.toLowerCase() ?? 'bin'
+		const fileName = `${nanoid()}.${extension}`
+		const buffer = Buffer.from(await file.arrayBuffer())
 
-		// 	// Configuration
-		// 	cloudinary.config({
-		// 		cloud_name: env.variables.CLOUDINARY_CLOUD_NAME,
-		// 		api_key: env.variables.CLOUDINARY_API_KEY,
-		// 		api_secret: env.variables.CLOUDINARY_API_SECRET,
-		// 	})
+		if (this.isCloudinaryConfigured) {
+			const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = env.variables
 
-		// 	const currentEnvironment = env.currentEnv
-		// 	const filePath = `${currentEnvironment}/${referenceType}`
+			cloudinary.config({
+				cloud_name: CLOUDINARY_CLOUD_NAME,
+				api_key: CLOUDINARY_API_KEY,
+				api_secret: CLOUDINARY_API_SECRET,
+			})
 
-		// 	const contentType = file.type.includes('vnd.openxmlformats-officedocument')
-		// 		? `application/${file.name.split('.').pop()}`
-		// 		: file.type
-		// 	const fileType = contentType.split('/')[1]
-		// 	const fileName = `${nanoid()}.${fileType}`
+			try {
+				const result = await new Promise<{ secure_url: string }>((resolve, reject) => {
+					cloudinary.uploader
+						.upload_stream(
+							{
+								public_id: fileName.replace(/\.[^.]+$/, ''),
+								folder: `${env.currentEnv}/${referenceType}`,
+								resource_type: 'auto',
+								use_filename: false,
+								unique_filename: false,
+								overwrite: true,
+							},
+							(error, uploadResult) => {
+								if (error || !uploadResult) {
+									reject(error ?? new Error('Empty Cloudinary response'))
+									return
+								}
 
-		// 	// Convert file to buffer properly
-		// 	const fileBuffer = await file.arrayBuffer()
-		// 	const buffer = Buffer.from(fileBuffer)
+								resolve(uploadResult)
+							}
+						)
+						.end(buffer)
+				})
 
-		// 	// Convert to base64 for Cloudinary upload
-		// 	const base64Data = `data:${contentType};base64,${buffer.toString('base64')}`
+				return { fileName, url: result.secure_url }
+			} catch (error) {
+				logger.error('Cloudinary upload error:', error)
+				throw error
+			}
+		}
 
-		// 	logger.info('File Name:', fileName)
-		// 	logger.info('File Type:', fileType)
-		// 	logger.info('File Path:', filePath)
-		// 	logger.info('File Content Type:', contentType)
-		// 	logger.info('File Reference Type:', referenceType)
-		// 	logger.info('File Current Environment:', currentEnvironment)
-		// 	logger.info('Uploading File to Cloudinary...')
+		const directory = join(this.localUploadsDirectory, referenceType)
+		await mkdir(directory, { recursive: true })
+		await Bun.write(join(directory, fileName), buffer)
 
-		// 	try {
-		// 		const uploadResult = await cloudinary.uploader.upload(base64Data, {
-		// 			public_id: fileName,
-		// 			folder: filePath,
-		// 			use_filename: false,
-		// 			unique_filename: false,
-		// 			overwrite: true,
-		// 			resource_type: 'auto', // Auto-detect if it's image, video, or raw file
-		// 		})
+		const baseUrl = env.variables.APP_URL.replace(/\/$/, '')
 
-		// 		logger.info('Upload Response:', uploadResult)
-		// 		return uploadResult
-		// 	} catch (error) {
-		// 		logger.error('Cloudinary upload error:', error)
-		// 		throw new Error(`Failed to upload file to Cloudinary: ${error}`)
-		// 	}
+		return { fileName, url: `${baseUrl}/v1/dashboard/uploads/${referenceType}/${fileName}` }
 	}
 }

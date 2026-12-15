@@ -1,7 +1,8 @@
 {
 	"attachments": {
 		"Max_File_Size": "حجم الملف يجب أن يكون أقل من {maxSize}MB",
-		"Accepted_File_Extensions": "يجب أن يكون الملف أحد التنسيقات التالية: {acceptedExtensions}"
+		"Accepted_File_Extensions": "يجب أن يكون الملف أحد التنسيقات التالية: {acceptedExtensions}",
+		"File_Required": "الملف مطلوب"
 	},
 	"string": {
 		"required": "هذه الخانة مطلوبة",

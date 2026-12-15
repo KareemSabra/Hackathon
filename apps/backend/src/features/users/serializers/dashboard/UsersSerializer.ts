@@ -40,6 +40,8 @@ export default class UsersSerializer {
 			can_deactivate: user.isActive,
 			job_title: user.jobTitle,
 			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
+			is_hod: (user.headOfDepartments ?? []).length > 0,
+			head_department_ids: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 		}
 	}
 
@@ -67,6 +69,8 @@ export default class UsersSerializer {
 			role: await new RolesSerializer(this.context).summary(user.role ?? null),
 			job_title: user.jobTitle,
 			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
+			is_hod: (user.headOfDepartments ?? []).length > 0,
+			head_department_ids: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 			created_at: user.createdAt,
 			updated_at: user.updatedAt,
 			is_editable: true,
@@ -100,6 +104,8 @@ export default class UsersSerializer {
 			role: await new RolesSerializer(this.context).summary(user.role ?? null),
 			job_title: user.jobTitle,
 			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
+			is_hod: (user.headOfDepartments ?? []).length > 0,
+			head_department_ids: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 			created_at: user.createdAt,
 			updated_at: user.updatedAt,
 			is_editable: true,

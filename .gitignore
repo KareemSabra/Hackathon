@@ -51,3 +51,6 @@ pnpm-debug.log*
 
 # lockfiles other than bun.lock
 package-lock.json
+
+# local uploads (used when Cloudinary is not configured)
+uploads

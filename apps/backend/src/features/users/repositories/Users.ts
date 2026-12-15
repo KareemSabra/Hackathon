@@ -11,6 +11,7 @@ export default class Users extends BaseRepository {
 			role: true,
 			department: true,
 			attachments: true,
+			headOfDepartments: true,
 		}
 	}
 }

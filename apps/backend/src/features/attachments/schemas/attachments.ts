@@ -4,6 +4,7 @@ import { index, jsonb, pgEnum, pgTable, real, uuid, varchar } from 'drizzle-orm/
 import { AttachmentReferenceType } from '../enums/AttachmentReferenceType'
 
 import { timestampsColumns, uuidPrimaryColumn } from '@/core/drizzle/columns'
+import { requests } from '@/features/requests/schemas/requests'
 import { users } from '@/features/users/schemas/users'
 
 export const referenceTypeEnum = pgEnum('attachment_reference_type', AttachmentReferenceType)
@@ -31,6 +32,11 @@ export const attachmentsRelations = relations(attachments, ({ one }) => ({
 		fields: [attachments.referenceId],
 		references: [users.id],
 		relationName: 'userAttachments',
+	}),
+	request: one(requests, {
+		fields: [attachments.referenceId],
+		references: [requests.id],
+		relationName: 'requestAttachments',
 	}),
 }))
 

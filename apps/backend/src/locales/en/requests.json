@@ -1,0 +1,34 @@
+{
+	"Request_Not_Found_Message": "Request not found",
+	"Comment_Not_Found_Message": "Comment not found",
+	"Request_Submitted_Message": "Request submitted successfully",
+	"Draft_Saved_Message": "Draft saved successfully",
+	"Request_Updated_Message": "Request updated successfully",
+	"Request_Deleted_Message": "Request deleted successfully",
+	"Comment_Created_Message": "Comment added successfully",
+	"Comment_Updated_Message": "Comment updated successfully",
+	"Comment_Deleted_Message": "Comment deleted successfully",
+	"Request_Not_Editable_Message": "This request can no longer be edited once the HOD has approved it",
+	"Request_Not_Draft_Message": "Only drafts can be deleted or saved as a draft",
+	"Request_Type_Cannot_Change_Message": "The type of a submitted request cannot be changed",
+	"Invalid_Attachments_Message": "One or more attachments are invalid or already used by another request",
+	"Cannot_Comment_On_Draft_Message": "Comments can only be added to submitted requests",
+	"Critical_Defect_Notice": "This request will be sent directly to Technology for immediate triage. Your HOD will be notified.",
+	"Validation": {
+		"Required": "This field is required.",
+		"Title_Length_Error": "Title must be between 8 and 120 characters.",
+		"Module_Other_Required": "Please specify the module.",
+		"Evidence_Required": "Add at least one screenshot or video.",
+		"Files_Max_Error": "You can attach up to 5 files.",
+		"Affected_Departments_Required": "Select at least one department.",
+		"Comment_Body_Required": "Write a comment before sending."
+	},
+	"Email": {
+		"Receipt_Subject": "Your request {code} was submitted",
+		"Receipt_Content": "<p>Hello {name},</p><p>Your request <strong>{code}</strong> - {title} was submitted successfully.</p><p>Status: <strong>{status}</strong>. Next owner: <strong>{owner}</strong>.</p><p><a href=\"{link}\">View request</a></p>",
+		"Hod_Approval_Subject": "Approval needed: {code}",
+		"Hod_Approval_Content": "<p>Hello {name},</p><p>{requester} from your team submitted the request <strong>{code}</strong> - {title}. It is waiting for your approval.</p><p><a href=\"{link}\">Review request</a></p>",
+		"Hod_Critical_Subject": "Critical defect sent to Technology: {code}",
+		"Hod_Critical_Content": "<p>Hello {name},</p><p>{requester} from your team reported the critical defect <strong>{code}</strong> - {title}. It was sent directly to Technology for immediate triage.</p><p><a href=\"{link}\">View request</a></p>"
+	}
+}

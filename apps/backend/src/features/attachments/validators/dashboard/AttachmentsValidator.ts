@@ -1,6 +1,7 @@
 import { camelCase } from 'change-case'
 import { z } from 'zod/v4'
 
+import { getAttachmentRule } from '../../constants/attachmentRules'
 import { AttachmentReferenceType } from '../../enums/AttachmentReferenceType'
 import { attachmentColumns } from '../../schemas/attachments'
 import type { PlainAttachment } from '../../types/PlainAttachment'
@@ -34,50 +35,40 @@ export default class AttachmentsValidator {
 	}
 
 	create() {
-		const maxSize = 25 * 1024 * 1024
-		const acceptedExtensions = [
-			'png',
-			'jpeg',
-			'jpg',
-			'heif',
-			'pdf',
-			'docx',
-			'doc',
-			'pages',
-			'txt',
-			'sheet',
-			'xlsx',
-			'csv',
-			'numbers',
-			'pptx',
-			'ppt',
-			'key',
-		]
+		return z
+			.object({
+				file: z
+					.instanceof(File)
+					.refine((file) => {
+						return file && file.size > 0
+					}, this.context.i18n.t('validation.attachments.File_Required')),
+				reference_type: z.enum(AttachmentReferenceType),
+			})
+			.superRefine((data, ctx) => {
+				if (!data.file || data.file.size === 0) return
 
-		return z.object({
-			file: z
-				.instanceof(File)
-				.refine((file) => {
-					return file && file.size > 0
-				}, this.context.i18n.t('validation.attachments.File_Required'))
-				.refine(
-					(file) => {
-						return file.size <= maxSize
-					},
-					this.context.i18n.t('validation.attachments.Max_File_Size', { maxSize: 25 })
-				)
-				.refine(
-					(file) => {
-						if (!file) return false
-						const fileExtension = file.name.split('.').pop()?.toLowerCase()
-						return fileExtension ? acceptedExtensions.includes(fileExtension) : false
-					},
-					this.context.i18n.t('validation.attachments.Accepted_File_Extensions', {
-						acceptedExtensions: acceptedExtensions.join(', '),
+				const rule = getAttachmentRule(data.reference_type)
+
+				if (data.file.size > rule.maxSizeMB * 1024 * 1024) {
+					ctx.addIssue({
+						code: 'custom',
+						path: ['file'],
+						message: this.context.i18n.t('validation.attachments.Max_File_Size', { maxSize: rule.maxSizeMB }),
 					})
-				),
-			reference_type: z.enum(AttachmentReferenceType),
-		})
+				}
+
+				const fileExtension = data.file.name.split('.').pop()?.toLowerCase()
+
+				if (!fileExtension || !rule.extensions.includes(fileExtension)) {
+					ctx.addIssue({
+						code: 'custom',
+						path: ['file'],
+						message: this.context.i18n.t('validation.attachments.Accepted_File_Extensions', {
+							acceptedExtensions: rule.extensions.join(', '),
+						}),
+					})
+				}
+			})
 	}
 
 	update() {

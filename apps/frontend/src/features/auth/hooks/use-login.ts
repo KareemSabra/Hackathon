@@ -22,7 +22,7 @@ export function useLogin() {
 
       if (response) {
         saveSession({ user: response.user, token: response.token })
-        router.replace("/dashboard")
+        router.replace("/requests")
       }
 
       return response

@@ -1,0 +1,34 @@
+{
+	"Request_Not_Found_Message": "الطلب غير موجود",
+	"Comment_Not_Found_Message": "التعليق غير موجود",
+	"Request_Submitted_Message": "تم إرسال الطلب بنجاح",
+	"Draft_Saved_Message": "تم حفظ المسودة بنجاح",
+	"Request_Updated_Message": "تم تحديث الطلب بنجاح",
+	"Request_Deleted_Message": "تم حذف الطلب بنجاح",
+	"Comment_Created_Message": "تمت إضافة التعليق بنجاح",
+	"Comment_Updated_Message": "تم تحديث التعليق بنجاح",
+	"Comment_Deleted_Message": "تم حذف التعليق بنجاح",
+	"Request_Not_Editable_Message": "لا يمكن تعديل هذا الطلب بعد موافقة رئيس القسم عليه",
+	"Request_Not_Draft_Message": "يمكن حذف المسودات أو حفظها كمسودة فقط",
+	"Request_Type_Cannot_Change_Message": "لا يمكن تغيير نوع الطلب بعد إرساله",
+	"Invalid_Attachments_Message": "مرفق واحد أو أكثر غير صالح أو مستخدم في طلب آخر",
+	"Cannot_Comment_On_Draft_Message": "يمكن إضافة التعليقات على الطلبات المرسلة فقط",
+	"Critical_Defect_Notice": "سيتم إرسال هذا الطلب مباشرة إلى فريق التقنية للفرز العاجل، وسيتم إشعار رئيس القسم.",
+	"Validation": {
+		"Required": "هذا الحقل مطلوب.",
+		"Title_Length_Error": "يجب أن يتراوح طول العنوان بين 8 و120 حرفاً.",
+		"Module_Other_Required": "يرجى تحديد الوحدة.",
+		"Evidence_Required": "أضف لقطة شاشة أو فيديو واحداً على الأقل.",
+		"Files_Max_Error": "يمكنك إرفاق 5 ملفات كحد أقصى.",
+		"Affected_Departments_Required": "اختر قسماً واحداً على الأقل.",
+		"Comment_Body_Required": "اكتب تعليقاً قبل الإرسال."
+	},
+	"Email": {
+		"Receipt_Subject": "تم إرسال طلبك {code}",
+		"Receipt_Content": "<p>مرحباً {name}،</p><p>تم إرسال طلبك <strong>{code}</strong> - {title} بنجاح.</p><p>الحالة: <strong>{status}</strong>. المسؤول التالي: <strong>{owner}</strong>.</p><p><a href=\"{link}\">عرض الطلب</a></p>",
+		"Hod_Approval_Subject": "مطلوب موافقتك: {code}",
+		"Hod_Approval_Content": "<p>مرحباً {name}،</p><p>قام {requester} من فريقك بإرسال الطلب <strong>{code}</strong> - {title}، وهو بانتظار موافقتك.</p><p><a href=\"{link}\">مراجعة الطلب</a></p>",
+		"Hod_Critical_Subject": "تم إرسال عطل حرج إلى فريق التقنية: {code}",
+		"Hod_Critical_Content": "<p>مرحباً {name}،</p><p>أبلغ {requester} من فريقك عن العطل الحرج <strong>{code}</strong> - {title}، وتم إرساله مباشرة إلى فريق التقنية للفرز العاجل.</p><p><a href=\"{link}\">عرض الطلب</a></p>"
+	}
+}

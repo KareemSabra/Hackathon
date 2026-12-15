@@ -74,6 +74,7 @@
     "subtitle": "لقد سجلت الدخول إلى البوابة.",
     "email": "البريد الإلكتروني",
     "department": "القسم",
+    "openRequests": "طلباتي",
     "logout": "تسجيل الخروج"
   },
   "validation": {

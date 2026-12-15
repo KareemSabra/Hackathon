@@ -42,6 +42,7 @@ function getLanguage() {
 
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "DELETE"
+  /** A plain object is sent as JSON, a `FormData` as multipart (file uploads). */
   body?: unknown
   token?: string | null
   signal?: AbortSignal
@@ -60,10 +61,17 @@ export async function apiRequest<T>(
       headers: {
         Accept: "application/json",
         "Accept-Language": getLanguage(),
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(body === undefined || body instanceof FormData
+          ? {}
+          : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined
+          ? undefined
+          : body instanceof FormData
+            ? body
+            : JSON.stringify(body),
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {

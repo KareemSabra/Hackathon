@@ -10,6 +10,8 @@ export type AuthUser = {
   is_verified: boolean
   is_active: boolean
   department: Department | null
+  /** Head of department of at least one department (can see their team's requests). */
+  is_hod?: boolean
 }
 
 export type AuthToken = {

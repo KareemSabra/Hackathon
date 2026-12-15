@@ -25,6 +25,9 @@ export const errorsPlugin = new Elysia()
 
 		switch (code) {
 			case 'BAD_REQUEST_EXCEPTION': {
+				// Without this Elysia answers with 500 even though the body is the right error
+				set.status = 400
+
 				return response.badRequest({
 					message: error.message,
 					dev_error: env.isLocalhost || env.isDevelopment ? error.error : undefined,
@@ -32,6 +35,9 @@ export const errorsPlugin = new Elysia()
 			}
 
 			case 'UNAUTHORIZED_EXCEPTION': {
+				// Without this Elysia answers with 500 even though the body is the right error
+				set.status = 401
+
 				return response.unauthorized({
 					message: error.message,
 					dev_error: env.isLocalhost || env.isDevelopment ? error.error : undefined,
@@ -39,6 +45,9 @@ export const errorsPlugin = new Elysia()
 			}
 
 			case 'FORBIDDEN_EXCEPTION': {
+				// Without this Elysia answers with 500 even though the body is the right error
+				set.status = 403
+
 				return response.forbidden({
 					message: error.message,
 					dev_error: env.isLocalhost || env.isDevelopment ? error.error : undefined,
@@ -46,6 +55,9 @@ export const errorsPlugin = new Elysia()
 			}
 
 			case 'RESOURCE_NOT_FOUND_EXCEPTION': {
+				// Without this Elysia answers with 500 even though the body is the right error
+				set.status = 404
+
 				return response.notFound({
 					message: error.message,
 					dev_error: env.isLocalhost || env.isDevelopment ? error.error : undefined,
@@ -54,6 +66,8 @@ export const errorsPlugin = new Elysia()
 
 			case 'NOT_FOUND_EXCEPTION':
 			case 'NOT_FOUND': {
+				set.status = 404
+
 				return response.notFound({
 					method: request.method,
 					path: request.url,

@@ -13,6 +13,7 @@ import type { HTTPContext } from '@/core/http/types/HTTPContext'
 import { LogAction } from '@/enums/Action'
 import { AttachmentReferenceType } from '@/features/attachments/enums/AttachmentReferenceType'
 import Attachments from '@/features/attachments/repositories/Attachments'
+import DepartmentHeadsService from '@/features/departmentHeads/services/DepartmentHeadsService'
 import { LogReferenceType } from '@/features/logs/enums/LogReferenceType'
 import LogService from '@/features/logs/services/LogService'
 import { roles } from '@/features/roles/schemas/roles'
@@ -101,6 +102,10 @@ export default class UsersController {
 			})
 		}
 
+		if (body.head_department_ids) {
+			await DepartmentHeadsService.sync(user.id, body.head_department_ids)
+		}
+
 		await LogService.logCreate<User>({
 			referenceId: user.id,
 			referenceType: LogReferenceType.User,
@@ -141,6 +146,10 @@ export default class UsersController {
 				referenceId: user.id,
 				referenceType: AttachmentReferenceType.Avatars,
 			})
+		}
+
+		if (body.head_department_ids) {
+			await DepartmentHeadsService.sync(user.id, body.head_department_ids)
 		}
 
 		await LogService.logUpdate<User>({

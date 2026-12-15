@@ -1,7 +1,8 @@
 {
 	"attachments": {
 		"Max_File_Size": "File size must be less than {maxSize}MB",
-		"Accepted_File_Extensions": "File must be one of the following extensions: {acceptedExtensions}"
+		"Accepted_File_Extensions": "File must be one of the following extensions: {acceptedExtensions}",
+		"File_Required": "A file is required"
 	},
 	"string": {
 		"required": "This field is required",
