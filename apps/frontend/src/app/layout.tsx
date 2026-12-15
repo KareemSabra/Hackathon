@@ -1,4 +1,10 @@
-import { Geist_Mono, Noto_Sans_Arabic, Roboto } from "next/font/google"
+import {
+  Archivo,
+  Cairo,
+  Geist_Mono,
+  Noto_Sans_Arabic,
+  Roboto,
+} from "next/font/google"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale } from "next-intl/server"
 
@@ -14,6 +20,19 @@ const roboto = Roboto({ subsets: ["latin"], variable: "--font-sans" })
 const notoArabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
   variable: "--font-arabic",
+  preload: false,
+})
+
+// Denamo Radar brand fonts: Archivo for Latin (headlines in heavy italic), Cairo for Arabic.
+const archivo = Archivo({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+})
+
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  variable: "--font-cairo",
   preload: false,
 })
 
@@ -39,7 +58,9 @@ export default async function RootLayout({
         fontMono.variable,
         "font-sans",
         roboto.variable,
-        notoArabic.variable
+        notoArabic.variable,
+        archivo.variable,
+        cairo.variable
       )}
     >
       <body>

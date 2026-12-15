@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { ArrowRightIcon, LockIcon } from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
@@ -30,8 +31,8 @@ import { useDepartments } from "../hooks/use-departments"
 import { useRegister } from "../hooks/use-register"
 import { createRegisterSchema, type RegisterFormValues } from "../types/schemas"
 
-import { AuthCard } from "./auth-card"
 import { FormAlert } from "./form-alert"
+import { RadarCard, RadarCardTitle } from "./radar-auth-layout"
 
 type RegisterFormProps = {
   onSuccess: (submission: { email: string; departmentId: string }) => void
@@ -87,13 +88,15 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const hasFieldErrors = (error?.fieldErrors.length ?? 0) > 0
 
   return (
-    <AuthCard
-      title={t("title")}
-      description={t("description")}
+    <RadarCard
+      activeStep={1}
       footer={
         <span>
           {t("haveAccount")}{" "}
-          <Link href="/login" className="font-medium text-foreground underline">
+          <Link
+            href="/login"
+            className="font-bold text-(--radar-heading) underline underline-offset-3"
+          >
             {t("login")}
           </Link>
         </span>
@@ -101,10 +104,21 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
     >
       <form onSubmit={onSubmit} noValidate>
         <FieldGroup>
-          {error && !hasFieldErrors ? <FormAlert>{errorMessage(error)}</FormAlert> : null}
+          <div className="flex flex-col gap-2">
+            <RadarCardTitle>{t("title")}</RadarCardTitle>
+            <p className="text-[15px] leading-[1.55] text-muted-foreground">
+              {t("description")}
+            </p>
+          </div>
+
+          {error && !hasFieldErrors ? (
+            <FormAlert>{errorMessage(error)}</FormAlert>
+          ) : null}
 
           <Field data-invalid={!!errors.department_id}>
-            <FieldLabel htmlFor="department">{t("departmentLabel")}</FieldLabel>
+            <FieldLabel htmlFor="department" className="font-bold">
+              {t("departmentLabel")}
+            </FieldLabel>
             <Controller
               name="department_id"
               control={control}
@@ -121,7 +135,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
                 >
                   <SelectTrigger
                     id="department"
-                    className="w-full"
+                    className="w-full rounded-xl border-[1.5px] border-(--radar-field-border) bg-(--radar-field) ps-4 pe-4 text-[15px] text-foreground focus-visible:border-(--radar-red) focus-visible:ring-4 focus-visible:ring-(--radar-red)/20 data-[size=default]:h-[50px] dark:bg-(--radar-field) dark:hover:bg-(--radar-field)"
                     aria-invalid={!!errors.department_id}
                   >
                     <SelectValue
@@ -159,9 +173,15 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           </Field>
 
           <Field data-invalid={!!errors.username}>
-            <FieldLabel htmlFor="email">{t("emailLabel")}</FieldLabel>
-            <div dir="ltr" className="flex items-center gap-2">
+            <FieldLabel htmlFor="email" className="font-bold">
+              {t("emailLabel")}
+            </FieldLabel>
+            <div
+              dir="ltr"
+              className="flex items-stretch overflow-hidden rounded-xl border-[1.5px] border-(--radar-field-border) bg-(--radar-field) transition-[border-color,box-shadow] focus-within:border-(--radar-red) focus-within:ring-4 focus-within:ring-(--radar-red)/20 has-[[aria-invalid=true]]:border-destructive"
+            >
               <Input
+                className="h-[50px] rounded-none border-0 bg-transparent px-4 text-[15px] text-foreground focus-visible:ring-0 aria-invalid:ring-0 md:text-[15px] dark:bg-transparent"
                 id="email"
                 type="text"
                 inputMode="email"
@@ -183,21 +203,31 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
                   },
                 })}
               />
-              <span className="text-sm whitespace-nowrap text-muted-foreground">
+              <span className="flex items-center border-s border-border bg-(--radar-chip) px-4 font-(family-name:--font-display) text-[15px] font-semibold whitespace-nowrap text-(--radar-chip-foreground)">
                 {COMPANY_EMAIL_DOMAIN}
               </span>
             </div>
-            <FieldDescription>
+            <FieldError errors={[errors.username]} />
+            <FieldDescription className="flex items-center gap-1.5 text-[13px]">
+              <LockIcon aria-hidden className="size-[15px] shrink-0" />
               {t("emailHint", { domain: ltr(COMPANY_EMAIL_DOMAIN) })}
             </FieldDescription>
-            <FieldError errors={[errors.username]} />
           </Field>
 
-          <Button type="submit" size="lg" disabled={registration.isPending}>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={registration.isPending}
+            className="h-[54px] gap-2.5 rounded-xl bg-(--radar-red) text-base font-bold text-white hover:bg-(--radar-red-hover)"
+          >
             {registration.isPending ? t("submitting") : t("submit")}
+            <ArrowRightIcon
+              aria-hidden
+              className="size-[18px] rtl:-scale-x-100"
+            />
           </Button>
         </FieldGroup>
       </form>
-    </AuthCard>
+    </RadarCard>
   )
 }

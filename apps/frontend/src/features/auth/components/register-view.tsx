@@ -3,6 +3,7 @@
 import { useState } from "react"
 
 import { CheckEmailNotice } from "./check-email-notice"
+import { RadarAuthLayout } from "./radar-auth-layout"
 import { RegisterForm } from "./register-form"
 
 type Submission = { email: string; departmentId: string }
@@ -11,15 +12,17 @@ type Submission = { email: string; departmentId: string }
 export function RegisterView() {
   const [submission, setSubmission] = useState<Submission | null>(null)
 
-  if (submission) {
-    return (
-      <CheckEmailNotice
-        email={submission.email}
-        departmentId={submission.departmentId}
-        onChangeEmail={() => setSubmission(null)}
-      />
-    )
-  }
-
-  return <RegisterForm onSuccess={setSubmission} />
+  return (
+    <RadarAuthLayout>
+      {submission ? (
+        <CheckEmailNotice
+          email={submission.email}
+          departmentId={submission.departmentId}
+          onChangeEmail={() => setSubmission(null)}
+        />
+      ) : (
+        <RegisterForm onSuccess={setSubmission} />
+      )}
+    </RadarAuthLayout>
+  )
 }

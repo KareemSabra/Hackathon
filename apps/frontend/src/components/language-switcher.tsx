@@ -37,7 +37,11 @@ export function LanguageSwitcher() {
       items={locales.map((value) => ({ value, label: localeLabels[value] }))}
       disabled={isPending}
     >
-      <SelectTrigger size="default" aria-label={t("language")}>
+      <SelectTrigger
+        size="default"
+        aria-label={t("language")}
+        className="bg-background dark:bg-background"
+      >
         <GlobeIcon />
         <SelectValue />
       </SelectTrigger>

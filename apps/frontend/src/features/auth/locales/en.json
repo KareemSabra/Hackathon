@@ -28,6 +28,18 @@
     "resent": "A new link has been sent.",
     "changeEmail": "Use a different email"
   },
+  "radar": {
+    "lead": "One place to report defects, request new features, and follow every request from approval to production release.",
+    "stepsLabel": "Sign-up steps",
+    "stepVerify": "Verify email",
+    "stepPassword": "Create password",
+    "defectTitle": "Report a defect",
+    "defectText": "Steps, screenshots and impact in one form.",
+    "featureTitle": "Request a feature",
+    "featureText": "Describe the business need, not the solution.",
+    "trackTitle": "Track to release",
+    "trackText": "Get notified at every decision."
+  },
   "verify": {
     "loadingTitle": "Verifying your link",
     "loadingDescription": "Please wait while we check your verification link...",

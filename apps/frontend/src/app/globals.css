@@ -116,6 +116,62 @@
     --sidebar-ring: oklch(0.556 0 0);
 }
 
+/*
+ * Denamo Radar brand scope (register flow). Colors come from the Denamo brand
+ * guide: Apex Blue #111675, Ignite Red #C63627, Asphalt Gray #414042,
+ * Aero Gray #E4E9EC. The shadcn tokens are re-pointed so the form primitives
+ * inside `.radar` pick up the brand without changing other pages.
+ */
+.radar {
+    --radar-blue: #111675;
+    --radar-red: #c63627;
+    --radar-red-hover: #a92b1e;
+    --radar-page: #e4e9ec;
+    --radar-card: #ffffff;
+    --radar-heading: #111675;
+    --radar-step-active: #111675;
+    --radar-chip: #e4e9ec;
+    --radar-chip-foreground: #111675;
+    --radar-footer: #f4f6f8;
+    --radar-field: #ffffff;
+    --radar-field-border: #c9d0d6;
+    --radar-shadow: 0 24px 60px rgb(17 22 117 / 14%);
+    --foreground: #414042;
+    --card-foreground: #414042;
+    --muted-foreground: #5b5a5d;
+    --border: #d3d9de;
+    --input: #c9d0d6;
+    --primary: #c63627;
+    --primary-foreground: #ffffff;
+    --ring: #c63627;
+    --destructive: #b3261e;
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+/* Dark mode uses neutral grays; the blue brand panel stays blue. */
+.dark .radar {
+    --radar-page: #121212;
+    --radar-card: #1e1e1f;
+    --radar-heading: #ffffff;
+    --radar-step-active: #e4e9ec;
+    --radar-chip: #2a2a2c;
+    --radar-chip-foreground: #e4e9ec;
+    --radar-footer: #19191a;
+    --radar-field: #161617;
+    --radar-field-border: #414042;
+    --radar-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+    --foreground: #ededed;
+    --card-foreground: #ededed;
+    --muted-foreground: #adadb0;
+    --border: #333335;
+    --input: #414042;
+    --destructive: #ff9a8c;
+}
+
+html[lang="ar"] .radar {
+    font-family: var(--font-cairo), var(--font-arabic), sans-serif;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
