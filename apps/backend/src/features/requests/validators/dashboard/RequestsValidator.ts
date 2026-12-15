@@ -66,6 +66,31 @@ export default class RequestsValidator {
 		return z.object({ id: z.uuidv7() })
 	}
 
+	/** Approving may carry an optional note, rejecting or declining needs a reason. */
+	private decision(negative: 'reject' | 'decline') {
+		const reason = z.string().trim().max(2000)
+
+		return z.discriminatedUnion('decision', [
+			z.object({ decision: z.literal('approve'), reason: reason.nullish() }),
+			z.object({
+				decision: z.literal(negative),
+				reason: z
+					.string({ error: this.t('Reason_Required') })
+					.trim()
+					.min(1, { error: this.t('Reason_Required') })
+					.max(2000),
+			}),
+		])
+	}
+
+	hodDecision() {
+		return this.decision('reject')
+	}
+
+	techDecision() {
+		return this.decision('decline')
+	}
+
 	/** The body decides the strictness: drafts are saved with relaxed validation, submissions are strict. */
 	create() {
 		return this.context.body?.save_as_draft === true ? this.draftSchema() : this.submitSchema()

@@ -22,6 +22,7 @@ import { useRequest } from "../hooks/use-request"
 import { useRequestComments } from "../hooks/use-request-comments"
 import type { RequestBrief, RequestDetails } from "../types"
 
+import { DecisionActions } from "./decision-actions"
 import { primaryButtonClassName } from "./radar-styles"
 import {
   ExpeditedBadge,
@@ -35,6 +36,8 @@ type RequestQuickViewProps = {
   token: string | null
   request: RequestBrief | null
   onClose: () => void
+  /** Called after the HOD / Head of Technology approved or rejected the request from the panel. */
+  onDecided?: () => void
 }
 
 /** Side panel with the summary of a request; the full request lives on the details page. */
@@ -42,6 +45,7 @@ export function RequestQuickView({
   token,
   request,
   onClose,
+  onDecided,
 }: RequestQuickViewProps) {
   const locale = useLocale()
   const t = useTranslations("requests.quickView")
@@ -82,7 +86,7 @@ export function RequestQuickView({
                 <XIcon className="size-4" />
               </SheetClose>
             </SheetHeader>
-            <QuickViewBody token={token} brief={request} />
+            <QuickViewBody token={token} brief={request} onDecided={onDecided} />
             <div className="border-t border-border bg-(--radar-footer) p-4">
               <Button
                 className={`${primaryButtonClassName} h-[50px] w-full text-[15px]`}
@@ -103,9 +107,11 @@ export function RequestQuickView({
 function QuickViewBody({
   token,
   brief,
+  onDecided,
 }: {
   token: string | null
   brief: RequestBrief
+  onDecided?: () => void
 }) {
   const t = useTranslations("requests.quickView")
   const tBoard = useTranslations("requests.board")
@@ -135,6 +141,14 @@ function QuickViewBody({
           {brief.is_expedited ? <ExpeditedBadge label={tBoard("expedited")} /> : null}
         </div>
       </div>
+
+      {request ? (
+        <DecisionActions
+          token={token}
+          request={request}
+          onDecided={() => onDecided?.()}
+        />
+      ) : null}
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-2xl border border-border bg-(--radar-footer) p-4">
         <RequestField label={tLabels("requester")} empty={empty}>

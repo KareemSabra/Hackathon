@@ -61,6 +61,45 @@
     "noComments": "لا توجد تعليقات بعد.",
     "evidenceCount": "{count, plural, one {# ملف مرفق} two {# ملفان مرفقان} few {# ملفات مرفقة} many {# ملفاً مرفقاً} other {# ملف مرفق}}"
   },
+  "decision": {
+    "sectionTitle": "القرارات",
+    "cancel": "إلغاء",
+    "saving": "جارٍ الحفظ...",
+    "by": "بواسطة {name}",
+    "reasonLabel": "السبب",
+    "reasonPlaceholder": "اذكر السبب (مطلوب)",
+    "noteLabel": "ملاحظة",
+    "notePlaceholder": "أضف ملاحظة (اختياري)",
+    "outcome": {
+      "approved": "تمت الموافقة",
+      "rejected": "تم الرفض",
+      "declined": "تم الرفض"
+    },
+    "hod": {
+      "prompt": "هذا الطلب بانتظار موافقتك بصفتك رئيس القسم.",
+      "approve": "موافقة",
+      "negative": "رفض",
+      "approveTitle": "هل تريد الموافقة على هذا الطلب؟",
+      "approveHint": "سيتم إرسال {code} إلى فريق التقنية للمراجعة.",
+      "approveConfirm": "موافقة",
+      "negativeTitle": "هل تريد رفض هذا الطلب؟",
+      "negativeHint": "سيتم إغلاق {code} كطلب مرفوض وسيتم إبلاغ مقدم الطلب بالسبب.",
+      "negativeConfirm": "رفض",
+      "summaryTitle": "رئيس القسم"
+    },
+    "tech": {
+      "prompt": "هذا الطلب بانتظار مراجعتك التقنية.",
+      "approve": "موافقة",
+      "negative": "رفض",
+      "approveTitle": "هل تريد الموافقة على هذا الطلب؟",
+      "approveHint": "سينتقل {code} إلى مرحلة التقييم.",
+      "approveConfirm": "موافقة",
+      "negativeTitle": "هل تريد رفض هذا الطلب؟",
+      "negativeHint": "سيتم وضع علامة مرفوض على {code} وسيتم إبلاغ مقدم الطلب بالسبب.",
+      "negativeConfirm": "رفض",
+      "summaryTitle": "رئيس قسم التقنية"
+    }
+  },
   "details": {
     "back": "العودة إلى الطلبات",
     "edit": "تعديل",

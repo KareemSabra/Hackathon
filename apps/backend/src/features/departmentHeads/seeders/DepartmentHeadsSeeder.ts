@@ -6,10 +6,11 @@ import database from '@/core/database'
 import { departments } from '@/features/departments/schemas/departments'
 import { users } from '@/features/users/schemas/users'
 
-/** Development accounts: a HOD and an employee of "Commercial - Sales", both verified. */
+/** Development accounts: a HOD, an employee and the Head of Technology, all verified. */
 const devUsers = [
-	{ fullName: 'Sales HOD', email: 'sales.hod@yourparts.com', isHod: true },
-	{ fullName: 'Sales Employee', email: 'sales.employee@yourparts.com', isHod: false },
+	{ fullName: 'Sales HOD', email: 'sales.hod@yourparts.com', isHod: true, isTechHead: false },
+	{ fullName: 'Sales Employee', email: 'sales.employee@yourparts.com', isHod: false, isTechHead: false },
+	{ fullName: 'Tech Head', email: 'tech.head@yourparts.com', isHod: false, isTechHead: true },
 ]
 
 export default class DepartmentHeadsSeeder {
@@ -34,8 +35,11 @@ export default class DepartmentHeadsSeeder {
 						password,
 						verifiedAt: new Date(),
 						departmentId: department.id,
+						isTechHead: devUser.isTechHead,
 					})
 					.returning()
+			} else if (user.isTechHead !== devUser.isTechHead) {
+				await database.update(users).set({ isTechHead: devUser.isTechHead }).where(eq(users.id, user.id))
 			}
 
 			if (devUser.isHod) {

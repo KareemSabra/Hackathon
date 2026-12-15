@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "is_tech_head" boolean DEFAULT false NOT NULL;

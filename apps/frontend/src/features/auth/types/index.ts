@@ -12,6 +12,8 @@ export type AuthUser = {
   department: Department | null
   /** Head of department of at least one department (can see their team's requests). */
   is_hod?: boolean
+  /** Head of Technology (approves or declines requests waiting for tech review). */
+  is_tech_head?: boolean
 }
 
 export type AuthToken = {

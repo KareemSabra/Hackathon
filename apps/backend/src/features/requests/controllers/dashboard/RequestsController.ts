@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 
 import { requestConfig } from '../../constants/requestConfig'
-import { requestStatusOrder } from '../../enums/RequestStatus'
+import { RequestStatus, requestStatusOrder } from '../../enums/RequestStatus'
 import { RequestType } from '../../enums/RequestType'
 import RequestsPolicy from '../../policies/RequestsPolicy'
 import Requests from '../../repositories/Requests'
@@ -263,6 +263,76 @@ export default class RequestsController {
 		})
 
 		return response.ok({ data: await serializer.serializeMany(RequestStatusHistorySerializer, 'brief', entries) })
+	}
+
+	// ----------------------------------------------------------------------------------------------------
+	// MARK: Decisions (HOD approves/rejects, then the Head of Technology approves/declines)
+	// ----------------------------------------------------------------------------------------------------
+	public static async hodDecision(context: HTTPContext) {
+		return RequestsController.decide(context, 'hod')
+	}
+
+	public static async techDecision(context: HTTPContext) {
+		return RequestsController.decide(context, 'tech')
+	}
+
+	private static async decide(
+		{ response, validator, serializer, authUser, i18n }: HTTPContext,
+		stage: 'hod' | 'tech'
+	) {
+		const params = await validator.validateParam(RequestsValidator, 'show')
+		const body = (await validator.validateBody(
+			RequestsValidator,
+			stage === 'hod' ? 'hodDecision' : 'techDecision'
+		)) as { decision: 'approve' | 'reject' | 'decline'; reason?: string | null }
+
+		const access = await RequestsService.getAccess(authUser)
+		const existing = await RequestsController.findVisible(params.id, authUser, i18n)
+
+		const allowed =
+			stage === 'hod' ? RequestsPolicy.canHodDecide(access, existing) : RequestsPolicy.canTechDecide(access, existing)
+
+		if (!allowed) {
+			throw new ForbiddenException({
+				message: i18n.t('requests.Decision_Not_Allowed_Message'),
+				error: 'REQUEST_DECISION_FORBIDDEN',
+			})
+		}
+
+		const toStatus = RequestsService.decisionStatus(body.decision, stage)
+		const request = await RequestsService.transition(existing, toStatus, access.user, body.reason)
+
+		if (!request) {
+			throw new BadRequestException({ message: i18n.t('requests.Decision_Already_Made_Message'), error: undefined })
+		}
+
+		await LogService.logUpdate<Request>({
+			referenceId: request.id,
+			referenceType: LogReferenceType.Request,
+			userId: access.user.id,
+			action: LogAction.Update,
+			oldValue: existing,
+			newValue: request,
+		})
+
+		// Not awaited on purpose: emails never delay (or fail) the decision
+		void (async () => {
+			const techHeads = toStatus === RequestStatus.PendingTechReview ? await RequestsService.findTechHeads() : []
+
+			await RequestNotificationsService.notifyDecision(request, access.user, body.reason, techHeads, i18n)
+		})().catch(() => {})
+
+		const messages = {
+			[RequestStatus.PendingTechReview]: 'requests.Hod_Approved_Message',
+			[RequestStatus.HodRejection]: 'requests.Hod_Rejected_Message',
+			[RequestStatus.UnderAssessment]: 'requests.Tech_Approved_Message',
+			[RequestStatus.DeclinedDeferred]: 'requests.Tech_Declined_Message',
+		} as Partial<Record<RequestStatus, string>>
+
+		return response.ok({
+			message: i18n.t(messages[toStatus] ?? 'requests.Request_Updated_Message'),
+			data: await serializer.serializeOne(RequestsSerializer, 'full', request),
+		})
 	}
 
 	// ----------------------------------------------------------------------------------------------------

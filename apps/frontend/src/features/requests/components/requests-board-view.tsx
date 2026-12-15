@@ -183,6 +183,10 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
         token={token}
         request={selected}
         onClose={() => setSelected(null)}
+        onDecided={() => {
+          setSelected(null)
+          reload()
+        }}
       />
     </>
   )

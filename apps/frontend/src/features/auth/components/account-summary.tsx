@@ -18,7 +18,11 @@ export function AccountSummary() {
   if (!session) return null
 
   const { user } = session
-  const role = user.is_hod ? t("roleHod") : t("roleMember")
+  const role = user.is_tech_head
+    ? t("roleTechHead")
+    : user.is_hod
+      ? t("roleHod")
+      : t("roleMember")
 
   return (
     <section className="relative flex flex-wrap items-center gap-x-6 gap-y-5 overflow-hidden rounded-[22px] bg-(--radar-blue) px-6 py-6 text-white shadow-(--radar-shadow) sm:px-8">

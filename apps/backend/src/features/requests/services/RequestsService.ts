@@ -23,6 +23,8 @@ import { attachments } from '@/features/attachments/schemas/attachments'
 import DepartmentHeads from '@/features/departmentHeads/repositories/DepartmentHeads'
 import { departmentHeads } from '@/features/departmentHeads/schemas/departmentHeads'
 import RequestStatusHistories from '@/features/requestStatusHistory/repositories/RequestStatusHistories'
+import Users from '@/features/users/repositories/Users'
+import { users } from '@/features/users/schemas/users'
 import type { User } from '@/features/users/types/User'
 
 type RequestScope = 'mine' | 'team'
@@ -53,6 +55,7 @@ export default class RequestsService {
 					user,
 					isFullAccess: Boolean(user.role?.hasFullAccess),
 					headedDepartmentIds: (user.headOfDepartments ?? []).map((head) => head.departmentId),
+					isTechHead: Boolean(user.isTechHead),
 				}
 			})()
 
@@ -73,6 +76,9 @@ export default class RequestsService {
 
 		return or(
 			eq(requests.requesterId, me),
+			access.isTechHead
+				? and(submitted, notInArray(requests.status, [RequestStatus.PendingHodApproval, RequestStatus.HodRejection]))
+				: undefined,
 			access.headedDepartmentIds.length > 0
 				? and(submitted, inArray(requests.departmentId, access.headedDepartmentIds))
 				: undefined,
@@ -251,5 +257,54 @@ export default class RequestsService {
 		})
 
 		return submitted
+	}
+
+	// ----------------------------------------------------------------------------------------------------
+	// MARK: Decisions (HOD and Head of Technology)
+	// ----------------------------------------------------------------------------------------------------
+	/**
+	 * Moves a request to `toStatus` and records who did it, when and why in the status history.
+	 * The update only matches while the request is still in `fromStatus`, so two simultaneous decisions cannot both win.
+	 * Returns `null` when somebody else already decided.
+	 */
+	static async transition(
+		request: Request,
+		toStatus: RequestStatus,
+		user: User,
+		reason: string | null | undefined
+	): Promise<Request | null> {
+		const [updated] = await database
+			.update(requests)
+			.set({ status: toStatus, updatedAt: new Date() })
+			.where(and(eq(requests.id, request.id), eq(requests.status, request.status)))
+			.returning({ id: requests.id })
+
+		if (!updated) return null
+
+		await RequestStatusHistories.create({
+			requestId: request.id,
+			fromStatus: request.status,
+			toStatus,
+			changedById: user.id,
+			reason: reason?.trim() || null,
+		})
+
+		return (await Requests.findOrFail(request.id)) as Request
+	}
+
+	/** Statuses reached by each decision. */
+	static decisionStatus(decision: 'approve' | 'reject' | 'decline', stage: 'hod' | 'tech'): RequestStatus {
+		if (stage === 'hod') {
+			return decision === 'approve' ? RequestStatus.PendingTechReview : RequestStatus.HodRejection
+		}
+
+		return decision === 'approve' ? RequestStatus.UnderAssessment : RequestStatus.DeclinedDeferred
+	}
+
+	/** Active users flagged as Head of Technology (they are notified when a request reaches tech review). */
+	static async findTechHeads(): Promise<User[]> {
+		const heads = await Users.findAll({ filters: [eq(users.isTechHead, true), eq(users.isActive, true)] })
+
+		return heads as User[]
 	}
 }

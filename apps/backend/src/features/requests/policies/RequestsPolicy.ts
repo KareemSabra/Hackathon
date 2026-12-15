@@ -25,7 +25,31 @@ export default class RequestsPolicy {
 		// Drafts are private to their creator
 		if (request.isDraft) return this.isOwner(access, request)
 
-		return this.isOwner(access, request) || this.isHod(access, request) || access.isFullAccess
+		return (
+			this.isOwner(access, request) ||
+			this.isHod(access, request) ||
+			access.isFullAccess ||
+			(access.isTechHead && this.isTechStage(request))
+		)
+	}
+
+	/** Statuses the Head of Technology can see: everything that already passed (or skipped) the HOD. */
+	static isTechStage(request: Pick<RequestOwnership, 'status'>): boolean {
+		return request.status !== RequestStatus.PendingHodApproval && request.status !== RequestStatus.HodRejection
+	}
+
+	/** The HOD of the request approves or rejects it while it waits for approval. Full access roles do not decide. */
+	static canHodDecide(access: RequestAccess, request: RequestOwnership): boolean {
+		if (request.isDraft || request.status !== RequestStatus.PendingHodApproval) return false
+		if (!this.isHod(access, request)) return false
+
+		// A requester cannot approve their own request, unless they are the HOD assigned to it (the only HOD)
+		return !this.isOwner(access, request) || request.approvingHodId === access.user.id
+	}
+
+	/** The Head of Technology approves or declines requests waiting for tech review. */
+	static canTechDecide(access: RequestAccess, request: RequestOwnership): boolean {
+		return !request.isDraft && request.status === RequestStatus.PendingTechReview && access.isTechHead
 	}
 
 	/** Editing is enabled until the HOD approves, by the creator or the HOD. Drafts are edited by their creator. */

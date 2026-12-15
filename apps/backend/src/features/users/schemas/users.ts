@@ -28,6 +28,8 @@ export const users = pgTable(
 		roleId: uuid().references(() => roles.id),
 		departmentId: uuid().references((): AnyPgColumn => departments.id),
 		jobTitle: varchar(),
+		// The Head of Technology decides on requests waiting for tech review
+		isTechHead: boolean().notNull().default(false),
 		...timestampsColumns,
 	},
 	(table) => [
