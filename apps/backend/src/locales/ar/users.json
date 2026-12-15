@@ -31,5 +31,7 @@
 		"Job_Title_Min_Length_Error": "يجب أن يكون المسمى الوظيفي على الأقل حرفين.",
 		"Job_Title_Max_Length_Error": "يجب أن يكون المسمى الوظيفي أقل من 100 حرف.",
 		"Gender_Invalid_Error": "يجب أن يكون الجنس صالحاً."
-	}
+	},
+	"Invitation_Sent_Message": "أرسلنا للمستخدم رابطًا جديدًا لإنشاء كلمة المرور",
+	"Invitation_Already_Accepted_Message": "أنشأ هذا المستخدم كلمة المرور بالفعل"
 }

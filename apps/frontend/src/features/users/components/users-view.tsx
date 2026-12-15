@@ -6,6 +6,7 @@ import {
   Pencil,
   Plus,
   Power,
+  Mail,
   PowerOff,
   RefreshCw,
   Search,
@@ -25,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { AccessLevelBadge, type AccessLevel, useAccess } from "@/features/access"
 import { useAuthSession } from "@/features/auth"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { cn } from "@/lib/utils"
@@ -35,8 +37,8 @@ import {
   surfaceClassName,
 } from "@/lib/radar-styles"
 
-import { useToggleUserStatus } from "../hooks/use-user-actions"
-import { useDepartmentOptions, useRoleOptions } from "../hooks/use-user-options"
+import { useResendInvitation, useToggleUserStatus } from "../hooks/use-user-actions"
+import { useDepartmentOptions } from "../hooks/use-user-options"
 import { useUsersList } from "../hooks/use-users-list"
 import type { User } from "../types"
 
@@ -63,12 +65,15 @@ export function UsersView() {
   const errorMessage = useErrorMessage()
   const { session } = useAuthSession()
   const currentUserId = session?.user.id
+  const tLevels = useTranslations("access.levels")
+  // Department heads and users only view; super admins manage.
+  const { canManage } = useAccess()
 
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState<StatusFilter>("")
   const [departmentId, setDepartmentId] = useState("")
-  const [roleId, setRoleId] = useState("")
+  const [accessLevel, setAccessLevel] = useState<AccessLevel | "">("")
   const [page, setPage] = useState(1)
 
   const [formOpen, setFormOpen] = useState(false)
@@ -77,7 +82,6 @@ export function UsersView() {
   const [notice, setNotice] = useState<Notice>(null)
 
   const departments = useDepartmentOptions()
-  const roles = useRoleOptions()
 
   // Debounce the search box so typing does not fire a request per key.
   useEffect(() => {
@@ -95,7 +99,7 @@ export function UsersView() {
     search: search || undefined,
     is_active: STATUS_TO_PARAM[status],
     department_id: departmentId || undefined,
-    role_ids: roleId || undefined,
+    access_level: accessLevel || undefined,
     sort_by: "created_at",
     order_by: "desc",
   })
@@ -116,11 +120,14 @@ export function UsersView() {
     setFormOpen(true)
   }
 
-  const handleSaved = () => {
-    setNotice({
-      tone: "success",
-      message: editing ? t("notices.updated") : t("notices.created"),
-    })
+  const handleSaved = ({ invitationSent }: { invitationSent?: boolean }) => {
+    setNotice(
+      editing
+        ? { tone: "success", message: t("notices.updated") }
+        : invitationSent === false
+          ? { tone: "error", message: t("notices.createdNoInvitation") }
+          : { tone: "success", message: t("notices.created") }
+    )
     setFormOpen(false)
     list.refresh()
   }
@@ -137,12 +144,24 @@ export function UsersView() {
     }
   }
 
+  const resend = useResendInvitation()
+  const [resendingId, setResendingId] = useState<string | null>(null)
+
+  const handleResend = async (user: User) => {
+    setNotice(null)
+    setResendingId(user.id)
+    const response = await resend.run(user.id)
+    setResendingId(null)
+
+    if (response) setNotice({ tone: "success", message: response.message })
+  }
+
   const changeFilter = (apply: () => void) => {
     apply()
     setPage(1)
   }
 
-  const hasFilters = !!(search || status || departmentId || roleId)
+  const hasFilters = !!(search || status || departmentId || accessLevel)
 
   return (
     <div className="flex flex-col gap-4">
@@ -183,13 +202,16 @@ export function UsersView() {
         />
 
         <OptionSelect
-          value={roleId}
-          onChange={(value) => changeFilter(() => setRoleId(value))}
-          options={roles.options}
-          emptyLabel={t("list.allRoles")}
-          placeholder={t("list.allRoles")}
-          aria-label={t("list.filterRole")}
-          className="w-40"
+          value={accessLevel}
+          onChange={(value) => changeFilter(() => setAccessLevel(value as AccessLevel | ""))}
+          options={(["super_admin", "department_head", "user"] as const).map((level) => ({
+            value: level,
+            label: tLevels(`${level}.name`),
+          }))}
+          emptyLabel={t("list.allLevels")}
+          placeholder={t("list.allLevels")}
+          aria-label={t("list.filterLevel")}
+          className="w-44"
         />
 
         <Button
@@ -203,14 +225,16 @@ export function UsersView() {
           <RefreshCw className={list.isLoading ? "animate-spin" : undefined} />
         </Button>
 
-        <Button className={cn(primaryButtonClassName, "ms-auto")} onClick={openCreate}>
-          <Plus data-icon="inline-start" />
-          {t("list.create")}
-        </Button>
+        {canManage ? (
+          <Button className={cn(primaryButtonClassName, "ms-auto")} onClick={openCreate}>
+            <Plus data-icon="inline-start" />
+            {t("list.create")}
+          </Button>
+        ) : null}
       </div>
 
-      {toggle.error ? (
-        <InlineAlert>{errorMessage(toggle.error)}</InlineAlert>
+      {toggle.error || resend.error ? (
+        <InlineAlert>{errorMessage(toggle.error ?? resend.error)}</InlineAlert>
       ) : notice ? (
         <InlineAlert tone={notice.tone}>{notice.message}</InlineAlert>
       ) : null}
@@ -229,23 +253,25 @@ export function UsersView() {
           <TableHeader>
             <TableRow>
               <TableHead>{t("list.columns.user")}</TableHead>
-              <TableHead>{t("list.columns.role")}</TableHead>
+              <TableHead>{t("list.columns.level")}</TableHead>
               <TableHead>{t("list.columns.department")}</TableHead>
               <TableHead>{t("list.columns.status")}</TableHead>
               <TableHead>{t("list.columns.createdAt")}</TableHead>
-              <TableHead className="text-end">{t("list.columns.actions")}</TableHead>
+              {canManage ? (
+                <TableHead className="text-end">{t("list.columns.actions")}</TableHead>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody>
             {list.isLoading && list.users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={canManage ? 6 : 5} className="py-10 text-center text-muted-foreground">
                   {t("list.loading")}
                 </TableCell>
               </TableRow>
             ) : list.users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={canManage ? 6 : 5} className="py-10 text-center text-muted-foreground">
                   {hasFilters ? t("list.noResults") : t("list.empty")}
                 </TableCell>
               </TableRow>
@@ -269,9 +295,7 @@ export function UsersView() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      {user.role?.title ?? (
-                        <span className="text-muted-foreground">{t("list.noRole")}</span>
-                      )}
+                      <AccessLevelBadge level={user.access_level} />
                     </TableCell>
                     <TableCell>
                       {user.department?.name ?? (
@@ -293,6 +317,7 @@ export function UsersView() {
                     <TableCell className="text-muted-foreground">
                       {formatDate(user.created_at)}
                     </TableCell>
+                    {canManage ? (
                     <TableCell>
                       <div className="flex justify-end gap-1">
                         <Button
@@ -305,6 +330,19 @@ export function UsersView() {
                         >
                           <Pencil />
                         </Button>
+                        {/* Users who have not created their password yet can get a new link. */}
+                        {!user.is_verified ? (
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            disabled={resendingId === user.id || !user.is_active}
+                            onClick={() => handleResend(user)}
+                            aria-label={t("actions.resendInvitation")}
+                            title={t("actions.resendInvitation")}
+                          >
+                            <Mail />
+                          </Button>
+                        ) : null}
                         <Button
                           variant="ghost"
                           size="icon-sm"
@@ -335,6 +373,7 @@ export function UsersView() {
                         </Button>
                       </div>
                     </TableCell>
+                    ) : null}
                   </TableRow>
                 )
               })

@@ -2,6 +2,7 @@ import type { User } from '../../types/User'
 
 import { env } from '@/core/env'
 import type { SerializerContext } from '@/core/serializer/types/SerializerContext'
+import AccessService from '@/features/access/services/AccessService'
 import { AttachmentReferenceType } from '@/features/attachments/enums/AttachmentReferenceType'
 import AttachmentsSerializer from '@/features/attachments/serializers/dashboard/AttachmentsSerializer'
 import DepartmentsSerializer from '@/features/departments/serializers/dashboard/DepartmentsSerializer'
@@ -40,6 +41,7 @@ export default class UsersSerializer {
 			can_deactivate: user.isActive,
 			job_title: user.jobTitle,
 			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
+			access_level: AccessService.levelOf(user),
 			is_hod: (user.headOfDepartments ?? []).length > 0,
 			head_department_ids: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 		}
@@ -69,6 +71,7 @@ export default class UsersSerializer {
 			role: await new RolesSerializer(this.context).summary(user.role ?? null),
 			job_title: user.jobTitle,
 			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
+			access_level: AccessService.levelOf(user),
 			is_hod: (user.headOfDepartments ?? []).length > 0,
 			head_department_ids: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 			created_at: user.createdAt,
@@ -104,6 +107,7 @@ export default class UsersSerializer {
 			role: await new RolesSerializer(this.context).summary(user.role ?? null),
 			job_title: user.jobTitle,
 			department: await new DepartmentsSerializer(this.context).summary(user.department ?? null),
+			access_level: AccessService.levelOf(user),
 			is_hod: (user.headOfDepartments ?? []).length > 0,
 			head_department_ids: (user.headOfDepartments ?? []).map((head) => head.departmentId),
 			created_at: user.createdAt,

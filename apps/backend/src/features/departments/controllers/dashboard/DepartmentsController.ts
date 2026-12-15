@@ -12,6 +12,8 @@ import { OrderBy } from '@/core/database/enums/OrderBy'
 import type { PaginatedResults } from '@/core/drizzle/types/PaginatedResults'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
 import { LogAction } from '@/enums/Action'
+import AccessService from '@/features/access/services/AccessService'
+import DepartmentHeadsService from '@/features/departmentHeads/services/DepartmentHeadsService'
 import { LogReferenceType } from '@/features/logs/enums/LogReferenceType'
 import LogService from '@/features/logs/services/LogService'
 
@@ -34,13 +36,18 @@ export default class DepartmentsController {
 	// ----------------------------------------------------------------------------------------------------
 	// MARK: List Departments
 	// ----------------------------------------------------------------------------------------------------
-	public static async index({ response, validator, serializer, bouncer }: HTTPContext) {
+	public static async index({ response, validator, serializer, bouncer, authUser }: HTTPContext) {
 		await bouncer.authorize(DepartmentsPolicy, 'canList')
 		const query = await validator.validateQuery(DepartmentsValidator, 'list')
 		const isActive = query.is_active
+		const access = await AccessService.resolve(authUser)
 
 		const fetchedDepartments: PaginatedResults<Department> = await Departments.paginateAll({
-			filters: [isActive === undefined ? undefined : eq(departments.isActive, isActive)],
+			filters: [
+				// Super admins see every department, heads the ones they head plus their own, users their own.
+				AccessService.departmentsScope(access),
+				isActive === undefined ? undefined : eq(departments.isActive, isActive),
+			],
 			orderBy: [
 				{
 					column: query.sort_by ?? appConfig.database.sortBy,
@@ -58,11 +65,14 @@ export default class DepartmentsController {
 	// ----------------------------------------------------------------------------------------------------
 	// MARK: Show Department
 	// ----------------------------------------------------------------------------------------------------
-	public static async show({ response, validator, serializer, i18n, bouncer }: HTTPContext) {
+	public static async show({ response, validator, serializer, i18n, bouncer, authUser }: HTTPContext) {
 		await bouncer.authorize(DepartmentsPolicy, 'canShow')
 		const params = await validator.validateParam(DepartmentsValidator, 'show')
+		const access = await AccessService.resolve(authUser)
 
+		// Departments outside the caller's scope are reported as not found.
 		const department: Department = await Departments.findOrFail(params.id, {
+			filters: [AccessService.departmentsScope(access)],
 			message: i18n.t('departments.Department_Not_Found_Message'),
 		})
 
@@ -76,11 +86,15 @@ export default class DepartmentsController {
 		await bouncer.authorize(DepartmentsPolicy, 'canCreate')
 		const body = await validator.validateBody(DepartmentsValidator, 'create')
 
-		const department = await Departments.create({
+		const created = await Departments.create({
 			name: body.name,
 			isActive: body.is_active,
-			headId: body.head_id,
 		})
+
+		// Heads live in `department_heads`, the table every access check reads.
+		if (body.head_ids) await DepartmentHeadsService.syncDepartment(created.id, body.head_ids)
+
+		const department: Department = await Departments.findOrFail(created.id)
 
 		await LogService.logCreate<Department>({
 			referenceId: department.id,
@@ -105,11 +119,14 @@ export default class DepartmentsController {
 			message: i18n.t('departments.Department_Not_Found_Message'),
 		})
 
-		const department: Department = await Departments.update(params.id, {
+		await Departments.update(params.id, {
 			name: body.name,
 			isActive: body.is_active,
-			headId: body.head_id,
 		})
+
+		if (body.head_ids) await DepartmentHeadsService.syncDepartment(params.id, body.head_ids)
+
+		const department: Department = await Departments.findOrFail(params.id)
 
 		await LogService.logUpdate<Department>({
 			referenceId: department.id,

@@ -6,8 +6,10 @@ import { createHash, randomBytes } from 'node:crypto'
 import { portalConfig } from '../constants/portalConfig'
 
 import database from '@/core/database'
+import type Environment from '@/core/env'
 import BadRequestException from '@/core/exceptions/classes/BadRequestException'
 import type I18N from '@/core/i18n'
+import type Logger from '@/core/logger'
 import Users from '@/features/users/repositories/Users'
 import { users } from '@/features/users/schemas/users'
 import type { User } from '@/features/users/types/User'
@@ -15,6 +17,7 @@ import { VerificationCodePurpose } from '@/features/verificationCodes/enums/Veri
 import VerificationCodes from '@/features/verificationCodes/repositories/VerificationCodes'
 import { verificationCodes } from '@/features/verificationCodes/schemas/verificationCodes'
 import type { VerificationCode } from '@/features/verificationCodes/types/VerificationCode'
+import EmailService from '@/services/EmailService'
 
 type LinkPurpose = VerificationCodePurpose.Activation | VerificationCodePurpose.ForgotPassword
 
@@ -136,6 +139,51 @@ export default class AuthenticationService {
 		url.searchParams.set('token', token)
 
 		return url.toString()
+	}
+
+	/**
+	 * Emails the user a single-use link to verify the email and create their password (the first sign in).
+	 * `invited` uses the "an account was created for you" wording (users created from the dashboard).
+	 */
+	public static async sendActivationEmail({
+		user,
+		i18n,
+		env,
+		logger,
+		invited = false,
+	}: {
+		user: User
+		i18n: I18N
+		env: Environment
+		logger: Logger
+		invited?: boolean
+	}): Promise<void> {
+		const verificationLink = await this.createVerificationLink(user, env.variables.FRONTEND_URL)
+
+		if (!env.isProduction) {
+			// Makes local development possible without a configured email provider
+			logger.info(`Verification link for ${user.email}: ${verificationLink}`)
+		}
+
+		const keys = invited
+			? { subject: 'auth.Email.Account_Invitation_Subject', content: 'auth.Email.Account_Invitation_Content' }
+			: {
+					subject: 'auth.Email.Account_Verification_Link_Subject',
+					content: 'auth.Email.Account_Verification_Link_Content',
+				}
+
+		await EmailService.sendEmail({
+			from: env.variables.SENDER_EMAIL,
+			senderName: env.variables.SENDER_NAME,
+			to: user.email,
+			receiverName: user.fullName,
+			subject: i18n.t(keys.subject),
+			content: i18n.t(keys.content, {
+				name: user.fullName,
+				verificationLink,
+				hours: portalConfig.verificationLinkTTLHours,
+			}),
+		})
 	}
 
 	/**

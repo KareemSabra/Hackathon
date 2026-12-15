@@ -10,8 +10,8 @@ export type Department = {
   id: string
   name: string
   is_active: boolean
-  head_id: string | null
-  head: DepartmentHead | null
+  /** A department can have several heads (from `department_heads`). */
+  heads: DepartmentHead[]
   created_at: string
   updated_at: string
 }
@@ -41,7 +41,8 @@ export type DepartmentsListParams = {
 export type DepartmentPayload = {
   name: string
   is_active?: boolean
-  head_id?: string | null
+  /** The department heads; omit to keep the current ones, [] to remove them all. */
+  head_ids?: string[]
 }
 
 // Responses

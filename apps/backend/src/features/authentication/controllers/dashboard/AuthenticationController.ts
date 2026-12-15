@@ -81,25 +81,7 @@ export default class AuthenticationController {
 			})
 		}
 
-		const verificationLink = await AuthenticationService.createVerificationLink(user, env.variables.FRONTEND_URL)
-
-		if (!env.isProduction) {
-			// Makes local development possible without a configured email provider
-			logger.info(`Verification link for ${user.email}: ${verificationLink}`)
-		}
-
-		await EmailService.sendEmail({
-			from: env.variables.SENDER_EMAIL,
-			senderName: env.variables.SENDER_NAME,
-			to: user.email,
-			receiverName: user.fullName,
-			subject: i18n.t('auth.Email.Account_Verification_Link_Subject'),
-			content: i18n.t('auth.Email.Account_Verification_Link_Content', {
-				name: user.fullName,
-				verificationLink,
-				hours: portalConfig.verificationLinkTTLHours,
-			}),
-		})
+		await AuthenticationService.sendActivationEmail({ user, i18n, env, logger })
 
 		return response.ok({
 			message: i18n.t('auth.Registration_Link_Sent_Message'),

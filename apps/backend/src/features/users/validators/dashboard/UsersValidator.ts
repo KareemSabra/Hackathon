@@ -11,6 +11,7 @@ import Utilities from '@/core/utilities'
 import { exists, distinct, unique } from '@/core/validator/rules'
 import type { ValidatorContext } from '@/core/validator/types/ValidatorContext'
 import { Gender } from '@/enums/Gender'
+import { AccessLevel } from '@/features/access/enums/AccessLevel'
 import { attachments } from '@/features/attachments/schemas/attachments'
 import { departments } from '@/features/departments/schemas/departments'
 
@@ -39,6 +40,7 @@ export default class UsersValidator {
 				.check(exists({ table: departments, column: departments.id }))
 				.optional(),
 			is_verified: z.preprocess((val) => Utilities.boolean(val), z.boolean()).optional(),
+			access_level: z.enum(AccessLevel).optional(),
 			is_active: z.preprocess((val) => Utilities.boolean(val), z.boolean()).optional(),
 			from_date: z.iso.datetime().optional(),
 			to_date: z.iso.datetime().optional(),
@@ -74,12 +76,6 @@ export default class UsersValidator {
 						column: users.phone,
 					})
 				),
-			password: z
-				.string()
-				.min(8, { message: this.context.i18n.t('users.Validation.Password_Min_Length_Error') })
-				.max(32, {
-					message: this.context.i18n.t('users.Validation.Password_Max_Length_Error'),
-				}),
 			is_active: z.boolean().optional(),
 			// Super admins get the full-access role; other users get no role.
 			is_super_admin: z.boolean().optional(),
@@ -163,13 +159,6 @@ export default class UsersValidator {
 					})
 				)
 				.optional(),
-			password: z
-				.string()
-				.min(8, { message: this.context.i18n.t('users.Validation.Password_Min_Length_Error') })
-				.max(32, {
-					message: this.context.i18n.t('users.Validation.Password_Max_Length_Error'),
-				})
-				.nullish(),
 			is_active: z.boolean().optional(),
 			// Omit to keep the current role; true = full-access role, false = no role.
 			is_super_admin: z.boolean().optional(),

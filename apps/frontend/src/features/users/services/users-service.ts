@@ -4,7 +4,6 @@ import type { MessageResponse, Paginated } from "@/types/api"
 
 import type {
   CreateUserPayload,
-  RoleOption,
   UpdateUserPayload,
   UpsertedUser,
   User,
@@ -38,16 +37,16 @@ export const usersService = {
       token,
     }),
 
+  /** Emails the user a new link to create their password. */
+  resendInvitation: (token: string, id: string) =>
+    apiRequest<MessageResponse>(`/users/${id}/resend_invitation`, {
+      method: "POST",
+      token,
+    }),
+
   deactivate: (token: string, id: string) =>
     apiRequest<MessageResponse>(`/users/${id}/deactivate`, {
       method: "POST",
       token,
     }),
-
-  /** Roles for the role picker. */
-  roles: (token: string, signal?: AbortSignal) =>
-    apiRequest<Paginated<RoleOption>>(
-      `/roles${toQuery({ per_page: 100, is_active: true })}`,
-      { token, signal }
-    ),
 }

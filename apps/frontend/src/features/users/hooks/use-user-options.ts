@@ -5,8 +5,6 @@ import { useEffect, useState } from "react"
 import { departmentsService } from "@/features/departments"
 import { useAccessToken } from "@/hooks/use-access-token"
 
-import { usersService } from "../services/users-service"
-
 export type Option = { value: string; label: string }
 
 type OptionsState = {
@@ -41,13 +39,6 @@ function useOptions(
   return state
 }
 
-const loadRoles = (token: string, signal: AbortSignal) =>
-  usersService
-    .roles(token, signal)
-    .then((response) =>
-      response.data.map((role) => ({ value: role.id, label: role.title }))
-    )
-
 const loadDepartments = (token: string, signal: AbortSignal) =>
   departmentsService
     .list(token, { per_page: 100, sort_by: "name", order_by: "asc" }, signal)
@@ -57,11 +48,6 @@ const loadDepartments = (token: string, signal: AbortSignal) =>
         label: department.name,
       }))
     )
-
-/** Roles for the role picker; only loaded while `enabled`. */
-export function useRoleOptions(enabled = true) {
-  return useOptions(enabled ? loadRoles : null)
-}
 
 /** Departments for the department picker / filter; only loaded while `enabled`. */
 export function useDepartmentOptions(enabled = true) {

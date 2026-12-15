@@ -7,7 +7,7 @@ import type { PlainDepartment } from '../../types/PlainDepartment'
 
 import { OrderBy } from '@/core/database/enums/OrderBy'
 import Utilities from '@/core/utilities'
-import { exists, unique } from '@/core/validator/rules'
+import { distinct, exists, unique } from '@/core/validator/rules'
 import type { ValidatorContext } from '@/core/validator/types/ValidatorContext'
 import { users } from '@/features/users/schemas/users'
 
@@ -45,10 +45,10 @@ export default class DepartmentsValidator {
 				.max(200, { message: this.context.i18n.t('validation.string.max', { max: 200 }) })
 				.check(unique({ table: departments, column: departments.name })),
 			is_active: z.boolean().optional(),
-			head_id: z
-				.uuidv7()
-				.check(exists({ table: users, column: users.id }))
-				.nullable()
+			// The department heads (HODs); omit to keep the current ones, [] to remove them all.
+			head_ids: z
+				.array(z.uuidv7().check(exists({ table: users, column: users.id })))
+				.check(distinct({ message: this.context.i18n.t('validation.array.distinct') }))
 				.optional(),
 		})
 	}
@@ -69,10 +69,10 @@ export default class DepartmentsValidator {
 				)
 				.optional(),
 			is_active: z.boolean().optional(),
-			head_id: z
-				.uuidv7()
-				.check(exists({ table: users, column: users.id }))
-				.nullable()
+			// The department heads (HODs); omit to keep the current ones, [] to remove them all.
+			head_ids: z
+				.array(z.uuidv7().check(exists({ table: users, column: users.id })))
+				.check(distinct({ message: this.context.i18n.t('validation.array.distinct') }))
 				.optional(),
 		})
 	}

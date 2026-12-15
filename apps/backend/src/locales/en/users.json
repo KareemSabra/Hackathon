@@ -31,5 +31,7 @@
 		"Job_Title_Min_Length_Error": "Job title must be at least 2 characters long.",
 		"Job_Title_Max_Length_Error": "Job title must be less than 100 characters long.",
 		"Gender_Invalid_Error": "Gender must be a valid gender."
-	}
+	},
+	"Invitation_Sent_Message": "We emailed the user a new link to create their password",
+	"Invitation_Already_Accepted_Message": "This user has already created their password"
 }

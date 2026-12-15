@@ -8,24 +8,40 @@ import {
   ClipboardList,
   Home,
   LogOut,
+  ShieldCheck,
   Users,
   type LucideIcon,
 } from "lucide-react"
 
 import { RadarSpeedLines } from "@/components/radar-speed-lines"
+import { type AccessLevel, useAccess } from "@/features/access"
 import { cn } from "@/lib/utils"
 
 type NavItem = {
   href: string
-  label: "home" | "requests" | "users" | "departments"
+  label: "home" | "requests" | "users" | "departments" | "permissions"
   icon: LucideIcon
+  /** Levels that see the item; every level when omitted. */
+  levels?: AccessLevel[]
 }
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "home", icon: Home },
   { href: "/requests", label: "requests", icon: ClipboardList },
-  { href: "/dashboard/users", label: "users", icon: Users },
+  {
+    href: "/dashboard/users",
+    label: "users",
+    icon: Users,
+    // Regular users only see themselves, so the page is not worth a menu item.
+    levels: ["super_admin", "department_head"],
+  },
   { href: "/dashboard/departments", label: "departments", icon: Building2 },
+  {
+    href: "/dashboard/permissions",
+    label: "permissions",
+    icon: ShieldCheck,
+    levels: ["super_admin"],
+  },
 ]
 
 function initials(name: string) {
@@ -45,7 +61,13 @@ type DashboardSidebarProps = {
 /** Blue Denamo Radar brand sidebar; collapses to icons on small screens. */
 export function DashboardSidebar({ user, onLogout }: DashboardSidebarProps) {
   const t = useTranslations("dashboard.sidebar")
+  const tLevels = useTranslations("access.levels")
   const pathname = usePathname()
+  const { level } = useAccess()
+
+  const items = NAV_ITEMS.filter(
+    (item) => !item.levels || (level !== null && item.levels.includes(level))
+  )
 
   const isActive = (href: string) =>
     href === "/dashboard"
@@ -78,7 +100,7 @@ export function DashboardSidebar({ user, onLogout }: DashboardSidebarProps) {
         className="relative flex-1 overflow-y-auto p-2.5 md:p-3"
       >
         <ul className="flex flex-col gap-1">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          {items.map(({ href, label, icon: Icon }) => {
             const active = isActive(href)
 
             return (
@@ -114,8 +136,13 @@ export function DashboardSidebar({ user, onLogout }: DashboardSidebarProps) {
           >
             {initials(user.full_name)}
           </span>
-          <span className="hidden min-w-0 truncate md:inline">
-            {user.full_name}
+          <span className="hidden min-w-0 flex-col md:flex">
+            <span className="truncate">{user.full_name}</span>
+            {level ? (
+              <span className="truncate text-[11px] font-medium text-white/70">
+                {tLevels(`${level}.name`)}
+              </span>
+            ) : null}
           </span>
         </div>
         <button

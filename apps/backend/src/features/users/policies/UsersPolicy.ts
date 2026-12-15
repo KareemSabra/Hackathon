@@ -5,12 +5,13 @@ import type { BouncerContext } from '@/core/bouncer/types/BouncerContext'
 export default class UsersPolicy {
 	constructor(protected context: BouncerContext) {}
 
+	/** Every signed-in user may list / view users: the results are scoped to their access level (`AccessService`). */
 	public async canList(): Promise<boolean> {
-		return await this.context.authUser.authorize(UserPermission.List)
+		return true
 	}
 
 	public async canShow(): Promise<boolean> {
-		return await this.context.authUser.authorize(UserPermission.Show)
+		return true
 	}
 
 	public async canCreate(): Promise<boolean> {

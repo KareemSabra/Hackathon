@@ -14,14 +14,15 @@ export default class DepartmentsSerializer {
 		}
 	}
 
-	private head(department: Department) {
-		if (!department.head) return null
-
-		return {
-			id: department.head.id,
-			full_name: department.head.fullName,
-			email: department.head.email,
-		}
+	/** Heads come from `department_heads` (a department can have several). */
+	private heads(department: Department) {
+		return (department.heads ?? [])
+			.filter((head) => head.user && !head.user.deletedAt)
+			.map((head) => ({
+				id: head.user!.id,
+				full_name: head.user!.fullName,
+				email: head.user!.email,
+			}))
 	}
 
 	async brief(department: Department | null) {
@@ -31,8 +32,7 @@ export default class DepartmentsSerializer {
 			id: department.id,
 			name: department.name,
 			is_active: department.isActive,
-			head_id: department.headId,
-			head: this.head(department),
+			heads: this.heads(department),
 			created_at: department.createdAt,
 			updated_at: department.updatedAt,
 		}
@@ -45,8 +45,7 @@ export default class DepartmentsSerializer {
 			id: department.id,
 			name: department.name,
 			is_active: department.isActive,
-			head_id: department.headId,
-			head: this.head(department),
+			heads: this.heads(department),
 			created_at: department.createdAt,
 			updated_at: department.updatedAt,
 		}
@@ -59,8 +58,7 @@ export default class DepartmentsSerializer {
 			id: department.id,
 			name: department.name,
 			is_active: department.isActive,
-			head_id: department.headId,
-			head: this.head(department),
+			heads: this.heads(department),
 			created_at: department.createdAt,
 			updated_at: department.updatedAt,
 		}

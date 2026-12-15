@@ -1,0 +1,58 @@
+{
+  "loading": "Loading…",
+  "yourLevel": "Your access",
+  "levels": {
+    "super_admin": {
+      "name": "Super admin",
+      "description": "Sees and edits everything: all users, departments and requests."
+    },
+    "department_head": {
+      "name": "Department head",
+      "description": "Sees the users, requests and data of the departments they head. View only."
+    },
+    "user": {
+      "name": "User",
+      "description": "Sees only their own profile, department and requests."
+    }
+  },
+  "forbidden": {
+    "title": "Super admins only",
+    "description": "Only super admins can view and change access levels."
+  },
+  "users": {
+    "title": "Users and access levels",
+    "searchPlaceholder": "Search by name or email…",
+    "filterLevel": "Filter by access level",
+    "allLevels": "All levels",
+    "refresh": "Refresh",
+    "empty": "No users match your filters.",
+    "change": "Change level",
+    "columns": {
+      "user": "User",
+      "level": "Access level",
+      "heads": "Heads of",
+      "actions": "Actions"
+    }
+  },
+  "departments": {
+    "title": "Department heads",
+    "description": "Who heads each department. Department heads see the data of these departments.",
+    "noHead": "No head",
+    "columns": {
+      "department": "Department",
+      "heads": "Heads"
+    }
+  },
+  "change": {
+    "title": "Change access level",
+    "description": "Choose what {name} can see and do.",
+    "levelLabel": "Access level",
+    "departmentsLabel": "Departments they head",
+    "departmentsRequired": "Select at least one department.",
+    "noDepartments": "No departments yet.",
+    "selfNote": "You cannot lower your own level.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…"
+  }
+}

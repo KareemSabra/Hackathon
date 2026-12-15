@@ -32,6 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useAccess } from "@/features/access"
 import { useErrorMessage } from "@/hooks/use-error-message"
 
 import { useToggleDepartmentStatus } from "../hooks/use-department-actions"
@@ -69,6 +70,8 @@ export function DepartmentsView() {
   const t = useTranslations("departments")
   const locale = useLocale()
   const errorMessage = useErrorMessage()
+  // Department heads and users only view; super admins manage.
+  const { canManage } = useAccess()
 
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
@@ -187,10 +190,12 @@ export function DepartmentsView() {
           <RefreshCw className={list.isLoading ? "animate-spin" : undefined} />
         </Button>
 
-        <Button className={cn(primaryButtonClassName, "ms-auto")} onClick={openCreate}>
-          <Plus data-icon="inline-start" />
-          {t("list.create")}
-        </Button>
+        {canManage ? (
+          <Button className={cn(primaryButtonClassName, "ms-auto")} onClick={openCreate}>
+            <Plus data-icon="inline-start" />
+            {t("list.create")}
+          </Button>
+        ) : null}
       </div>
 
       {toggle.error ? (
@@ -216,19 +221,21 @@ export function DepartmentsView() {
               <TableHead>{t("list.columns.head")}</TableHead>
               <TableHead>{t("list.columns.status")}</TableHead>
               <TableHead>{t("list.columns.createdAt")}</TableHead>
-              <TableHead className="text-end">{t("list.columns.actions")}</TableHead>
+              {canManage ? (
+                <TableHead className="text-end">{t("list.columns.actions")}</TableHead>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody>
             {list.isLoading && list.departments.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={canManage ? 5 : 4} className="py-10 text-center text-muted-foreground">
                   {t("list.loading")}
                 </TableCell>
               </TableRow>
             ) : list.departments.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={canManage ? 5 : 4} className="py-10 text-center text-muted-foreground">
                   {search || status !== "all" ? t("list.noResults") : t("list.empty")}
                 </TableCell>
               </TableRow>
@@ -237,12 +244,16 @@ export function DepartmentsView() {
                 <TableRow key={department.id}>
                   <TableCell className="font-medium">{department.name}</TableCell>
                   <TableCell>
-                    {department.head ? (
-                      <div className="flex flex-col">
-                        <span>{department.head.full_name}</span>
-                        <span dir="ltr" className="text-start text-xs text-muted-foreground">
-                          {department.head.email}
-                        </span>
+                    {department.heads.length > 0 ? (
+                      <div className="flex flex-col gap-1">
+                        {department.heads.map((head) => (
+                          <div key={head.id} className="flex flex-col">
+                            <span>{head.full_name}</span>
+                            <span dir="ltr" className="text-start text-xs text-muted-foreground">
+                              {head.email}
+                            </span>
+                          </div>
+                        ))}
                       </div>
                     ) : (
                       <span className="text-muted-foreground">{t("list.noHead")}</span>
@@ -256,6 +267,7 @@ export function DepartmentsView() {
                   <TableCell className="text-muted-foreground">
                     {formatDate(department.created_at)}
                   </TableCell>
+                  {canManage ? (
                   <TableCell>
                     <div className="flex justify-end gap-1">
                       <Button
@@ -293,6 +305,7 @@ export function DepartmentsView() {
                       </Button>
                     </div>
                   </TableCell>
+                  ) : null}
                 </TableRow>
               ))
             )}

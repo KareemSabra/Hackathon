@@ -5,11 +5,13 @@
     "requests": "Requests",
     "users": "Users",
     "departments": "Departments",
+    "permissions": "Permissions",
     "logout": "Logout"
   },
   "metadata": {
     "users": "Users | Portal",
-    "departments": "Departments | Portal"
+    "departments": "Departments | Portal",
+    "permissions": "Permissions | Portal"
   },
   "users": {
     "title": "Users",
@@ -18,6 +20,10 @@
   "departments": {
     "title": "Departments",
     "description": "Manage the departments of the company."
+  },
+  "permissions": {
+    "title": "Permissions",
+    "description": "Who can see and change what: super admins, department heads and users."
   },
   "newRequest": "New request"
 }

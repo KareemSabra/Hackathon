@@ -5,11 +5,13 @@
     "requests": "الطلبات",
     "users": "المستخدمون",
     "departments": "الأقسام",
+    "permissions": "الصلاحيات",
     "logout": "تسجيل الخروج"
   },
   "metadata": {
     "users": "المستخدمون | البوابة",
-    "departments": "الأقسام | البوابة"
+    "departments": "الأقسام | البوابة",
+    "permissions": "الصلاحيات | البوابة"
   },
   "users": {
     "title": "المستخدمون",
@@ -18,6 +20,10 @@
   "departments": {
     "title": "الأقسام",
     "description": "إدارة أقسام الشركة."
+  },
+  "permissions": {
+    "title": "الصلاحيات",
+    "description": "من يمكنه رؤية وتعديل ماذا: المسؤولون العامون ورؤساء الأقسام والمستخدمون."
   },
   "newRequest": "طلب جديد"
 }

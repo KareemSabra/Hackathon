@@ -17,6 +17,7 @@ import database from '@/core/database'
 import { OrderBy } from '@/core/database/enums/OrderBy'
 import BadRequestException from '@/core/exceptions/classes/BadRequestException'
 import type I18N from '@/core/i18n'
+import AccessService from '@/features/access/services/AccessService'
 import type { AttachmentReferenceType } from '@/features/attachments/enums/AttachmentReferenceType'
 import Attachments from '@/features/attachments/repositories/Attachments'
 import { attachments } from '@/features/attachments/schemas/attachments'
@@ -35,31 +36,14 @@ type RequestFilterOptions = {
 	scope?: RequestScope
 }
 
-const accessCache = new WeakMap<UserAuthentication, Promise<RequestAccess>>()
-
 export default class RequestsService {
 	// ----------------------------------------------------------------------------------------------------
 	// MARK: Access
 	// ----------------------------------------------------------------------------------------------------
 	/** Resolves who the authenticated user is for requests (owner, HOD of which departments, full access). Cached per request. */
 	static getAccess(authUser: UserAuthentication): Promise<RequestAccess> {
-		let access = accessCache.get(authUser)
-
-		if (!access) {
-			access = (async () => {
-				const user = (await authUser.getUser()) as User
-
-				return {
-					user,
-					isFullAccess: Boolean(user.role?.hasFullAccess),
-					headedDepartmentIds: (user.headOfDepartments ?? []).map((head) => head.departmentId),
-				}
-			})()
-
-			accessCache.set(authUser, access)
-		}
-
-		return access
+		// One source of truth for access levels, shared with users, departments and analytics.
+		return AccessService.resolve(authUser)
 	}
 
 	/** Which requests the user may see: their own (including drafts), and their team's submitted ones when HOD. */

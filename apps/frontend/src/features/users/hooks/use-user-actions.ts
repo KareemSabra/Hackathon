@@ -52,6 +52,18 @@ export function useDeleteUser() {
   return useAction(remove)
 }
 
+/** Re-sends the "create your password" email to a user who has not signed in yet. */
+export function useResendInvitation() {
+  const getToken = useTokenGetter()
+
+  const resend = useCallback(
+    (id: string) => usersService.resendInvitation(getToken(), id),
+    [getToken]
+  )
+
+  return useAction(resend)
+}
+
 /** Activates an inactive user or deactivates an active one. */
 export function useToggleUserStatus() {
   const getToken = useTokenGetter()

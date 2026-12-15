@@ -1,0 +1,9 @@
+{
+	"Level_Updated_Successfully_Message": "The access level has been updated successfully",
+	"Cannot_Lower_Own_Level_Message": "You cannot lower your own access level",
+	"Super_Admin_Role_Not_Found_Message": "No active super admin role exists. Please create one first.",
+	"Validation": {
+		"Level_Invalid_Error": "The access level must be super_admin, department_head or user",
+		"Head_Departments_Required_Error": "Select at least one department for a department head"
+	}
+}

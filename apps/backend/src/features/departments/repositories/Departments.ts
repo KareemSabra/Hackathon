@@ -8,7 +8,7 @@ export default class Departments extends BaseRepository {
 	static table = departments
 	static get basePreload(): DBQueryConfig['with'] {
 		return {
-			head: true,
+			heads: { with: { user: true } },
 		}
 	}
 }

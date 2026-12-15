@@ -1,5 +1,7 @@
 import analyticsAr from "@/features/analytics/locales/ar.json"
 import analyticsEn from "@/features/analytics/locales/en.json"
+import accessAr from "@/features/access/locales/ar.json"
+import accessEn from "@/features/access/locales/en.json"
 import authAr from "@/features/auth/locales/ar.json"
 import authEn from "@/features/auth/locales/en.json"
 import dashboardAr from "@/features/dashboard/locales/ar.json"
@@ -22,6 +24,7 @@ import commonEn from "./messages/en.json"
  */
 const en = {
   ...commonEn,
+  access: accessEn,
   analytics: analyticsEn,
   auth: authEn,
   dashboard: dashboardEn,
@@ -34,6 +37,7 @@ export type Messages = typeof en
 
 const ar: Messages = {
   ...commonAr,
+  access: accessAr,
   analytics: analyticsAr,
   auth: authAr,
   dashboard: dashboardAr,

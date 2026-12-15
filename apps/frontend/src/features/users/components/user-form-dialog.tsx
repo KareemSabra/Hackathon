@@ -6,6 +6,10 @@ import { useTranslations } from "next-intl"
 import { Controller, useForm, type Resolver } from "react-hook-form"
 
 import { InlineAlert } from "@/components/inline-alert"
+import {
+  EGYPT_COUNTRY_CODE,
+  EgyptPhoneInput,
+} from "@/components/egypt-phone-input"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -24,7 +28,12 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
-import { useAuthSession } from "@/features/auth"
+import {
+  COMPANY_EMAIL_DOMAIN,
+  CompanyEmailInput,
+  stripEmailDomain,
+  useAuthSession,
+} from "@/features/auth"
 import { useErrorMessage } from "@/hooks/use-error-message"
 import { cn } from "@/lib/utils"
 import {
@@ -50,7 +59,7 @@ type UserFormDialogProps = {
   onOpenChange: (open: boolean) => void
   /** The user to edit, or `null` to create a new one. */
   user: User | null
-  onSaved: () => void
+  onSaved: (result: { invitationSent?: boolean }) => void
 }
 
 export function UserFormDialog({
@@ -88,7 +97,6 @@ const FIELDS: (keyof UserFormValues)[] = [
   "full_name",
   "email",
   "phone",
-  "password",
   "gender",
   "is_super_admin",
   "department_id",
@@ -97,7 +105,7 @@ const FIELDS: (keyof UserFormValues)[] = [
 type UserFormProps = {
   user: User | null
   onCancel: () => void
-  onSaved: () => void
+  onSaved: (result: { invitationSent?: boolean }) => void
 }
 
 function UserForm({ user, onCancel, onSaved }: UserFormProps) {
@@ -109,9 +117,20 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
   const { session } = useAuthSession()
   const isSelf = !!user && user.id === session?.user.id
 
+  // New users always get a company email; existing users keep the fixed domain only if they already use it.
+  const companyEmail =
+    !user || user.email.toLowerCase().endsWith(COMPANY_EMAIL_DOMAIN)
+
+  // Same for the phone: a fixed +20, unless an existing number has another country code.
+  const egyptPhone = !user?.phone || user.phone.startsWith(EGYPT_COUNTRY_CODE)
+
   const schema = useMemo(
-    () => createUserSchema(tValidation, isEdit ? "edit" : "create"),
-    [tValidation, isEdit]
+    () =>
+      createUserSchema(tValidation, isEdit ? "edit" : "create", {
+        companyEmail,
+        egyptPhone,
+      }),
+    [tValidation, isEdit, companyEmail, egyptPhone]
   )
   const createUser = useCreateUser()
   const updateUser = useUpdateUser()
@@ -124,14 +143,21 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, dirtyFields },
   } = useForm<UserFormValues>({
     resolver: zodResolver(schema) as unknown as Resolver<UserFormValues>,
     defaultValues: {
       full_name: user?.full_name ?? "",
-      email: user?.email ?? "",
-      phone: user?.phone ?? "",
-      password: "",
+      email: user
+        ? companyEmail
+          ? user.email.slice(0, -COMPANY_EMAIL_DOMAIN.length)
+          : user.email
+        : "",
+      phone:
+        user?.phone && egyptPhone
+          ? user.phone.slice(EGYPT_COUNTRY_CODE.length)
+          : (user?.phone ?? ""),
       gender: (user?.gender?.id as Gender | undefined) ?? "",
       is_super_admin: user?.role?.has_full_access ?? false,
       department_id: user?.department?.id ?? "",
@@ -165,10 +191,15 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
     { value: "female", label: tGender("female") },
   ]
 
+  const toFullPhone = (phone: string) =>
+    egyptPhone ? `${EGYPT_COUNTRY_CODE}${phone}` : phone
+
   const onSubmit = handleSubmit(async (values) => {
     const common = {
       full_name: values.full_name,
-      email: values.email,
+      email: companyEmail
+        ? `${values.email.toLowerCase()}${COMPANY_EMAIL_DOMAIN}`
+        : values.email,
       department_id: values.department_id || null,
     }
 
@@ -176,8 +207,7 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
       // Empty optional fields are left out so they keep their current value.
       const payload: UpdateUserPayload = {
         ...common,
-        ...(values.phone ? { phone: values.phone } : {}),
-        ...(values.password ? { password: values.password } : {}),
+        ...(values.phone ? { phone: toFullPhone(values.phone) } : {}),
         ...(values.gender ? { gender: values.gender } : {}),
         // Only sent when toggled, so a user's other (non super admin) role is kept otherwise.
         ...(dirtyFields.is_super_admin
@@ -185,20 +215,20 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
           : {}),
       }
 
-      if (await updateUser.run(user.id, payload)) onSaved()
+      if (await updateUser.run(user.id, payload)) onSaved({})
       return
     }
 
     const payload: CreateUserPayload = {
       ...common,
-      phone: values.phone,
-      password: values.password,
+      phone: toFullPhone(values.phone),
       gender: values.gender as Gender,
       is_super_admin: values.is_super_admin,
       is_active: values.is_active,
     }
 
-    if (await createUser.run(payload)) onSaved()
+    const created = await createUser.run(payload)
+    if (created) onSaved({ invitationSent: created.invitation_sent })
   })
 
   return (
@@ -222,45 +252,55 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
 
           <Field data-invalid={!!errors.email}>
             <FieldLabel htmlFor="user-email">{t("email")}</FieldLabel>
-            <Input
-              id="user-email"
-              type="email"
-              dir="ltr"
-              className={cn(inputClassName, "text-start")}
-              autoComplete="off"
-              aria-invalid={!!errors.email}
-              {...register("email")}
-            />
+            {companyEmail ? (
+              <CompanyEmailInput
+                id="user-email"
+                className="h-[41px] px-3.5 text-sm md:text-sm"
+                autoComplete="off"
+                aria-invalid={!!errors.email}
+                {...register("email", {
+                  // Pasting a full email keeps only the part before the fixed domain.
+                  onChange: (event) => {
+                    const local = stripEmailDomain(event.target.value)
+                    if (local !== null) setValue("email", local, { shouldValidate: true })
+                  },
+                })}
+              />
+            ) : (
+              <Input
+                id="user-email"
+                type="email"
+                dir="ltr"
+                className={cn(inputClassName, "text-start")}
+                autoComplete="off"
+                aria-invalid={!!errors.email}
+                {...register("email")}
+              />
+            )}
             <FieldError errors={[errors.email]} />
           </Field>
 
           <Field data-invalid={!!errors.phone}>
             <FieldLabel htmlFor="user-phone">{t("phone")}</FieldLabel>
-            <Input
-              id="user-phone"
-              type="tel"
-              dir="ltr"
-              className={cn(inputClassName, "text-start")}
-              placeholder="+201234567890"
-              aria-invalid={!!errors.phone}
-              {...register("phone")}
-            />
+            {egyptPhone ? (
+              <EgyptPhoneInput
+                id="user-phone"
+                placeholder="1012345678"
+                aria-invalid={!!errors.phone}
+                {...register("phone")}
+              />
+            ) : (
+              <Input
+                id="user-phone"
+                type="tel"
+                dir="ltr"
+                className={cn(inputClassName, "text-start")}
+                placeholder="+201234567890"
+                aria-invalid={!!errors.phone}
+                {...register("phone")}
+              />
+            )}
             <FieldError errors={[errors.phone]} />
-          </Field>
-
-          <Field data-invalid={!!errors.password}>
-            <FieldLabel htmlFor="user-password">{t("password")}</FieldLabel>
-            <Input className={inputClassName}
-              id="user-password"
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={!!errors.password}
-              {...register("password")}
-            />
-            {isEdit ? (
-              <FieldDescription>{t("passwordKeep")}</FieldDescription>
-            ) : null}
-            <FieldError errors={[errors.password]} />
           </Field>
 
           <Field data-invalid={!!errors.gender}>
@@ -295,9 +335,8 @@ function UserForm({ user, onCancel, onSaved }: UserFormProps) {
                   value={field.value}
                   onChange={field.onChange}
                   options={departmentOptions}
-                  emptyLabel={t("noDepartment")}
                   placeholder={
-                    departments.isLoading ? t("loading") : t("noDepartment")
+                    departments.isLoading ? t("loading") : t("departmentPlaceholder")
                   }
                   invalid={!!errors.department_id}
                 />

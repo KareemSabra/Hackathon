@@ -17,7 +17,7 @@
     "next": "Next",
     "columns": {
       "name": "Name",
-      "head": "Head",
+      "head": "Heads",
       "status": "Status",
       "createdAt": "Created",
       "actions": "Actions"
@@ -44,7 +44,8 @@
     "editDescription": "Update the department details.",
     "nameLabel": "Name",
     "namePlaceholder": "e.g. Engineering",
-    "headLabel": "Department head",
+    "headLabel": "Department heads",
+    "headHint": "Heads see the users and requests of this department.",
     "headLoading": "Loading users…",
     "headLoadError": "Could not load the users list.",
     "noHead": "No head",

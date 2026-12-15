@@ -1,4 +1,5 @@
 // Shapes mirror the backend `UsersSerializer` and `UsersValidator` (dashboard).
+import type { AccessLevel } from "@/features/access"
 import type { SortDirection } from "@/types/api"
 
 export type Gender = "male" | "female"
@@ -41,6 +42,10 @@ export type User = {
   role: UserRole | null
   job_title: string | null
   department: UserDepartment | null
+  /** super_admin, department_head or user (see the access feature). */
+  access_level: AccessLevel
+  is_hod: boolean
+  head_department_ids: string[]
   created_at: string
   updated_at: string
   is_editable: boolean
@@ -64,6 +69,8 @@ export type UpsertedUser = {
   job_title: string | null
   created_at: string
   updated_at: string
+  /** Create only: whether the "create your password" email went out. */
+  invitation_sent?: boolean
 }
 
 // Requests
@@ -76,6 +83,7 @@ export type UsersListParams = {
   department_id?: string
   /** Comma separated role ids. */
   role_ids?: string
+  access_level?: AccessLevel
   from_date?: string
   to_date?: string
   sort_by?: "full_name" | "email" | "created_at" | "updated_at"
@@ -86,7 +94,6 @@ export type CreateUserPayload = {
   full_name: string
   email: string
   phone: string
-  password: string
   gender: Gender
   /** true = the full-access (super admin) role, false = no role. */
   is_super_admin?: boolean
@@ -94,14 +101,5 @@ export type CreateUserPayload = {
   is_active?: boolean
 }
 
-export type UpdateUserPayload = Partial<Omit<CreateUserPayload, "password">> & {
-  /** Leave out (or null) to keep the current password. */
-  password?: string | null
-}
-
-/** Minimal role shape for the role picker (from `GET /roles`). */
-export type RoleOption = {
-  id: string
-  title: string
-  is_active: boolean
-}
+/** The password is never set by an admin: users create it from the emailed link. */
+export type UpdateUserPayload = Partial<CreateUserPayload>

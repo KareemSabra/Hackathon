@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { Controller, useForm } from "react-hook-form"
 
+import { CheckboxList } from "@/components/checkbox-list"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -22,13 +23,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { useErrorMessage } from "@/hooks/use-error-message"
 
 import { useSaveDepartment } from "../hooks/use-department-actions"
@@ -40,16 +34,11 @@ import {
 } from "../types/schemas"
 
 import { InlineAlert } from "@/components/inline-alert"
-import { cn } from "@/lib/utils"
 import {
   inputClassName,
   outlineButtonClassName,
   primaryButtonClassName,
-  selectPopupClassName,
-  selectTriggerClassName,
 } from "@/lib/radar-styles"
-
-const NO_HEAD = "__none__"
 
 type DepartmentFormDialogProps = {
   open: boolean
@@ -116,7 +105,7 @@ function DepartmentForm({ department, onCancel, onSaved }: DepartmentFormProps) 
     resolver: zodResolver(schema),
     defaultValues: {
       name: department?.name ?? "",
-      head_id: department?.head_id ?? "",
+      head_ids: department?.heads.map((head) => head.id) ?? [],
       is_active: department?.is_active ?? true,
     },
   })
@@ -126,33 +115,38 @@ function DepartmentForm({ department, onCancel, onSaved }: DepartmentFormProps) 
     if (!error) return
 
     for (const fieldError of error.fieldErrors) {
-      if (fieldError.field === "name" || fieldError.field === "head_id") {
-        setError(fieldError.field, { message: fieldError.message })
+      if (fieldError.field === "name") {
+        setError("name", { message: fieldError.message })
+      } else if (fieldError.field.startsWith("head_ids")) {
+        setError("head_ids", { message: fieldError.message })
       }
     }
   }, [error, setError])
 
   const hasFieldErrors = (error?.fieldErrors.length ?? 0) > 0
 
-  // The current head stays selectable even if the users list cannot be loaded.
-  const headItems = useMemo(() => {
-    const items = heads.candidates.map((user) => ({
+  // Current heads stay selectable even if the users list cannot be loaded.
+  const headOptions = useMemo(() => {
+    const options = heads.candidates.map((user) => ({
       value: user.id,
       label: user.full_name,
+      description: user.email,
     }))
 
-    if (department?.head && !items.some((item) => item.value === department.head!.id)) {
-      items.unshift({ value: department.head.id, label: department.head.full_name })
+    for (const head of department?.heads ?? []) {
+      if (!options.some((option) => option.value === head.id)) {
+        options.unshift({ value: head.id, label: head.full_name, description: head.email })
+      }
     }
 
-    return [{ value: NO_HEAD, label: t("noHead") }, ...items]
-  }, [heads.candidates, department, t])
+    return options
+  }, [heads.candidates, department])
 
   const onSubmit = handleSubmit(async (values) => {
     const response = await run(
       {
         name: values.name,
-        head_id: values.head_id || null,
+        head_ids: values.head_ids,
         is_active: values.is_active,
       },
       department?.id
@@ -180,44 +174,26 @@ function DepartmentForm({ department, onCancel, onSaved }: DepartmentFormProps) 
           <FieldError errors={[errors.name]} />
         </Field>
 
-        <Field data-invalid={!!errors.head_id}>
-          <FieldLabel htmlFor="department-head">{t("headLabel")}</FieldLabel>
+        <Field data-invalid={!!errors.head_ids}>
+          <FieldLabel htmlFor="department-heads">{t("headLabel")}</FieldLabel>
           <Controller
-            name="head_id"
+            name="head_ids"
             control={control}
             render={({ field }) => (
-              <Select
-                name={field.name}
-                value={field.value || NO_HEAD}
-                onValueChange={(value) =>
-                  field.onChange(!value || value === NO_HEAD ? "" : value)
-                }
-                items={headItems}
-                disabled={heads.isLoading && !department?.head}
-              >
-                <SelectTrigger
-                  id="department-head"
-                  className={cn(selectTriggerClassName, "w-full")}
-                  aria-invalid={!!errors.head_id}
-                >
-                  <SelectValue
-                    placeholder={heads.isLoading ? t("headLoading") : t("noHead")}
-                  />
-                </SelectTrigger>
-                <SelectContent alignItemWithTrigger={false} className={selectPopupClassName}>
-                  {headItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <CheckboxList
+                id="department-heads"
+                options={headOptions}
+                value={field.value}
+                onChange={field.onChange}
+                invalid={!!errors.head_ids}
+                emptyText={heads.isLoading ? t("headLoading") : t("noHead")}
+              />
             )}
           />
-          {heads.error ? (
-            <FieldDescription>{t("headLoadError")}</FieldDescription>
-          ) : null}
-          <FieldError errors={[errors.head_id]} />
+          <FieldDescription>
+            {heads.error ? t("headLoadError") : t("headHint")}
+          </FieldDescription>
+          <FieldError errors={[errors.head_ids]} />
         </Field>
 
         <Field orientation="horizontal">

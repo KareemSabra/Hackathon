@@ -1,0 +1,9 @@
+{
+	"Level_Updated_Successfully_Message": "تم تحديث مستوى الصلاحية بنجاح",
+	"Cannot_Lower_Own_Level_Message": "لا يمكنك تخفيض مستوى صلاحيتك بنفسك",
+	"Super_Admin_Role_Not_Found_Message": "لا يوجد دور مسؤول عام مفعّل. يرجى إنشاؤه أولاً.",
+	"Validation": {
+		"Level_Invalid_Error": "مستوى الصلاحية يجب أن يكون مسؤول عام أو رئيس قسم أو مستخدم",
+		"Head_Departments_Required_Error": "اختر قسمًا واحدًا على الأقل لرئيس القسم"
+	}
+}

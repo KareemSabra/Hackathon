@@ -12,25 +12,30 @@ import type { PaginatedResults } from '@/core/drizzle/types/PaginatedResults'
 import BadRequestException from '@/core/exceptions/classes/BadRequestException'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
 import { LogAction } from '@/enums/Action'
+import AccessService from '@/features/access/services/AccessService'
 import { AttachmentReferenceType } from '@/features/attachments/enums/AttachmentReferenceType'
 import Attachments from '@/features/attachments/repositories/Attachments'
+import AuthenticationService from '@/features/authentication/services/AuthenticationService'
 import DepartmentHeadsService from '@/features/departmentHeads/services/DepartmentHeadsService'
 import { LogReferenceType } from '@/features/logs/enums/LogReferenceType'
 import LogService from '@/features/logs/services/LogService'
-import Roles from '@/features/roles/repositories/Roles'
 import { roles } from '@/features/roles/schemas/roles'
 
 export default class UsersController {
 	// ------------------------------------------------------------
 	// MARK: List Users
 	// ------------------------------------------------------------
-	public static async index({ response, validator, serializer, bouncer }: HTTPContext) {
+	public static async index({ response, validator, serializer, bouncer, authUser }: HTTPContext) {
 		await bouncer.authorize(UsersPolicy, 'canList')
 
 		const query = await validator.validateQuery(UsersValidator, 'list')
+		const access = await AccessService.resolve(authUser)
 
 		const fetchedUsers: PaginatedResults<User> = await Users.paginateAll({
 			filters: [
+				// Super admins see everyone, department heads their departments, users only themselves.
+				AccessService.usersScope(access),
+				AccessService.levelFilter(query.access_level),
 				query.role_ids ? inArray(users.roleId, query.role_ids) : undefined,
 				query.department_id ? eq(users.departmentId, query.department_id) : undefined,
 				query.is_active === undefined ? undefined : eq(users.isActive, query.is_active),
@@ -64,12 +69,15 @@ export default class UsersController {
 	// ------------------------------------------------------------
 	// MARK: Fetch User
 	// ------------------------------------------------------------
-	public static async show({ response, validator, serializer, i18n, bouncer }: HTTPContext) {
+	public static async show({ response, validator, serializer, i18n, bouncer, authUser }: HTTPContext) {
 		await bouncer.authorize(UsersPolicy, 'canShow')
 
 		const params = await validator.validateParam(UsersValidator, 'show')
+		const access = await AccessService.resolve(authUser)
 
+		// Users outside the caller's scope are reported as not found.
 		const user: User = await Users.findOrFail(params.id, {
+			filters: [AccessService.usersScope(access)],
 			message: i18n.t('users.User_Not_Found_Message'),
 		})
 
@@ -79,19 +87,18 @@ export default class UsersController {
 	// ------------------------------------------------------------
 	// MARK: Create User
 	// ------------------------------------------------------------
-	public static async create({ response, validator, serializer, authUser, bouncer, i18n }: HTTPContext) {
+	public static async create({ response, validator, serializer, authUser, bouncer, i18n, env, logger }: HTTPContext) {
 		await bouncer.authorize(UsersPolicy, 'canCreate')
 
 		const body = await validator.validateBody(UsersValidator, 'create')
 
-		const hashedPassword = await Bun.password.hash(body.password)
-		const roleId = await UsersController.resolveRoleId(body.is_super_admin ?? false, i18n)
+		const roleId = body.is_super_admin ? await AccessService.superAdminRoleId(i18n) : null
 
 		const user = await Users.create({
 			fullName: body.full_name,
 			email: body.email,
 			phone: body.phone,
-			password: hashedPassword,
+			// No password: the user creates it from the emailed link on their first sign in.
 			isActive: body.is_active,
 			roleId,
 			departmentId: body.department_id,
@@ -117,7 +124,12 @@ export default class UsersController {
 			newValue: user,
 		})
 
-		return response.created(await serializer.serializeOne(UsersSerializer, 'upserted', user))
+		const invitationSent = await UsersController.sendInvitation(user, { i18n, env, logger })
+
+		return response.created({
+			...(await serializer.serializeOne(UsersSerializer, 'upserted', user)),
+			invitation_sent: invitationSent,
+		})
 	}
 
 	// ------------------------------------------------------------
@@ -129,8 +141,6 @@ export default class UsersController {
 		const params = await validator.validateParam(UsersValidator, 'show')
 		const body = await validator.validateBody(UsersValidator, 'update')
 
-		const hashedPassword = body.password ? await Bun.password.hash(body.password) : undefined
-
 		const oldUser = await Users.findOrFail(params.id)
 
 		// Admins cannot remove their own full access and lock themselves out.
@@ -138,16 +148,16 @@ export default class UsersController {
 			return response.badRequest({ message: i18n.t('users.You_Cannot_Remove_Your_Own_Admin_Access_Message') })
 		}
 
-		const roleId =
-			body.is_super_admin === undefined
-				? undefined
-				: await UsersController.resolveRoleId(body.is_super_admin, i18n)
+		// Omitted: keep the current role; true: the full-access role; false: no role.
+		let roleId: string | null | undefined
+		if (body.is_super_admin !== undefined) {
+			roleId = body.is_super_admin ? await AccessService.superAdminRoleId(i18n) : null
+		}
 
 		const user = await Users.update(params.id, {
 			fullName: body.full_name,
 			email: body.email,
 			phone: body.phone,
-			password: hashedPassword,
 			roleId,
 			departmentId: body.department_id,
 			gender: body.gender,
@@ -260,21 +270,48 @@ export default class UsersController {
 	}
 
 	// ------------------------------------------------------------
-	// MARK: Helpers
+	// MARK: Resend Invitation (the link to create the password)
 	// ------------------------------------------------------------
-	/** The full-access (super admin) role for super admins, `null` (no role) for everyone else. */
-	private static async resolveRoleId(isSuperAdmin: boolean, i18n: HTTPContext['i18n']): Promise<string | null> {
-		if (!isSuperAdmin) return null
+	public static async resendInvitation({ response, validator, i18n, bouncer, authUser, env, logger }: HTTPContext) {
+		await bouncer.authorize(UsersPolicy, 'canCreate')
 
-		const superAdminRole = await Roles.findFirst({
-			filters: [eq(roles.hasFullAccess, true), eq(roles.isActive, true)],
-			withBasePreload: false,
+		const params = await validator.validateParam(UsersValidator, 'show')
+		const access = await AccessService.resolve(authUser)
+
+		const user: User = await Users.findOrFail(params.id, {
+			filters: [AccessService.usersScope(access)],
+			message: i18n.t('users.User_Not_Found_Message'),
 		})
 
-		if (!superAdminRole) {
-			throw new BadRequestException({ message: i18n.t('users.Super_Admin_Role_Not_Found_Message'), error: undefined })
+		if (user.password && user.verifiedAt) {
+			throw new BadRequestException({ message: i18n.t('users.Invitation_Already_Accepted_Message'), error: undefined })
 		}
 
-		return superAdminRole.id
+		if (!user.isActive) {
+			throw new BadRequestException({ message: i18n.t('auth.User_Deactivated_Message'), error: undefined })
+		}
+
+		// Refuses a new link while the previous one was sent less than a minute ago.
+		await AuthenticationService.assertCanSendVerificationLink(user, i18n)
+		await AuthenticationService.sendActivationEmail({ user, i18n, env, logger, invited: true })
+
+		return response.ok({ message: i18n.t('users.Invitation_Sent_Message') })
+	}
+
+	// ------------------------------------------------------------
+	// MARK: Helpers
+	// ------------------------------------------------------------
+	/** Emails the new user the link to create their password. A mail failure does not undo the creation. */
+	private static async sendInvitation(
+		user: User,
+		{ i18n, env, logger }: Pick<HTTPContext, 'i18n' | 'env' | 'logger'>
+	): Promise<boolean> {
+		try {
+			await AuthenticationService.sendActivationEmail({ user, i18n, env, logger, invited: true })
+			return true
+		} catch (error) {
+			logger.error(`Could not send the invitation to ${user.email}: ${String(error)}`)
+			return false
+		}
 	}
 }
