@@ -1,13 +1,11 @@
 import { DashboardShell } from "@/features/dashboard"
-import { RequestsHeader } from "@/features/requests"
 
 export default function RequestsLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <DashboardShell>
-      <RequestsHeader />
-      <main className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col px-4 pt-6 pb-10 sm:px-6 lg:px-8">
+      <main className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col p-4 pt-16 pb-24 sm:p-6 sm:pt-16 sm:pb-24 lg:p-8 lg:pt-16 lg:pb-24">
         {children}
       </main>
     </DashboardShell>

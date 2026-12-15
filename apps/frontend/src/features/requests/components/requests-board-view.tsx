@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { Columns3Icon, TableIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -24,9 +25,12 @@ import {
   pageTitleClassName,
 } from "./radar-styles"
 import { RequestQuickView } from "./request-quick-view"
+import { RequestsTable } from "./requests-table"
 import { STATUS_DOT_STYLES } from "./request-badges"
 
 export type BoardTab = "board" | "drafts"
+
+type BoardView = "kanban" | "table"
 
 export function RequestsBoardView({ tab }: { tab: BoardTab }) {
   const t = useTranslations("requests.board")
@@ -80,6 +84,7 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
   const errorMessage = useErrorMessage()
   const [filters, setFilters] = useState<RequestFilters>({})
   const [selected, setSelected] = useState<RequestBrief | null>(null)
+  const [view, setView] = useState<BoardView>("kanban")
   const [mobileStatus, setMobileStatus] = useState<RequestStatus>(
     REQUEST_STATUSES[0]
   )
@@ -90,7 +95,12 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
 
   return (
     <>
-      <BoardFilters filters={filters} onChange={setFilters} showScope={showScope} />
+      <BoardFilters
+        filters={filters}
+        onChange={setFilters}
+        showScope={showScope}
+        actions={<ViewSwitcher value={view} onChange={setView} />}
+      />
 
       {error ? (
         <div role="alert" className={cn(errorAlertClassName, "flex-col items-start")}>
@@ -106,7 +116,14 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
           </Button>
         </div>
       ) : isLoading || columns.length === 0 ? (
-        <BoardSkeleton />
+        view === "table" ? <TableSkeleton /> : <BoardSkeleton />
+      ) : view === "table" ? (
+        <RequestsTable
+          columns={columns}
+          activeId={selected?.id ?? null}
+          onOpen={setSelected}
+          onLoadMore={loadMore}
+        />
       ) : (
         <>
           <div
@@ -168,6 +185,57 @@ function Board({ token, showScope }: { token: string | null; showScope: boolean 
         onClose={() => setSelected(null)}
       />
     </>
+  )
+}
+
+function ViewSwitcher({
+  value,
+  onChange,
+}: {
+  value: BoardView
+  onChange: (view: BoardView) => void
+}) {
+  const t = useTranslations("requests.board")
+
+  const items = [
+    { value: "kanban", label: t("viewKanban"), Icon: Columns3Icon },
+    { value: "table", label: t("viewTable"), Icon: TableIcon },
+  ] as const
+
+  return (
+    <div
+      role="group"
+      aria-label={t("viewLabel")}
+      className="flex h-10 items-center gap-1 rounded-xl border border-border bg-(--radar-card) p-1"
+    >
+      {items.map(({ value: item, label, Icon }) => (
+        <button
+          key={item}
+          type="button"
+          aria-pressed={value === item}
+          onClick={() => onChange(item)}
+          className={cn(
+            "flex h-full items-center gap-1.5 rounded-lg px-3 text-[13px] font-bold transition-colors outline-none focus-visible:ring-4 focus-visible:ring-(--radar-red)/20",
+            value === item
+              ? "bg-(--radar-blue) text-white shadow-sm"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          <Icon aria-hidden className="size-4" />
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function TableSkeleton() {
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl border border-border bg-(--radar-card) p-3">
+      {[0, 1, 2, 3, 4, 5].map((row) => (
+        <Skeleton key={row} className="h-12 w-full rounded-lg" />
+      ))}
+    </div>
   )
 }
 

@@ -1,147 +1,81 @@
 "use client"
 
-import { useEffect, type ReactNode } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import {
-  ArrowRightIcon,
-  BuildingIcon,
-  LogOutIcon,
-  MailIcon,
-  PlusIcon,
-  ShieldCheckIcon,
-} from "lucide-react"
+import { ArrowRightIcon, PlusIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 
+import { RadarSpeedLines } from "@/components/radar-speed-lines"
 import { Button } from "@/components/ui/button"
 
 import { useAuthSession } from "../hooks/use-auth-session"
 
-import {
-  RadarAuthLayout,
-  RadarCard,
-  RadarCardTitle,
-  radarSubmitClassName,
-} from "./radar-auth-layout"
-
-/** Landing screen after login; redirects to the login page when there is no session. */
+/** Compact blue welcome banner at the top of the home page: who you are and the two main actions. */
 export function AccountSummary() {
   const t = useTranslations("auth.dashboard")
-  const router = useRouter()
-  const { session, isLoading, logout } = useAuthSession()
+  // The dashboard shell redirects to the login page when there is no session.
+  const { session } = useAuthSession()
 
-  useEffect(() => {
-    if (!isLoading && !session) router.replace("/login")
-  }, [isLoading, session, router])
-
-  if (!session) {
-    return (
-      <RadarAuthLayout>
-        <RadarCard>
-          <div role="status" aria-label={t("loading")} className="flex flex-col gap-4">
-            <div className="flex items-center gap-4">
-              <div className="size-16 animate-pulse rounded-full bg-muted" />
-              <div className="h-8 flex-1 animate-pulse rounded-lg bg-muted" />
-            </div>
-            <div className="h-32 animate-pulse rounded-2xl bg-muted" />
-            <div className="h-[54px] animate-pulse rounded-xl bg-muted" />
-          </div>
-        </RadarCard>
-      </RadarAuthLayout>
-    )
-  }
+  if (!session) return null
 
   const { user } = session
+  const role = user.is_hod ? t("roleHod") : t("roleMember")
 
   return (
-    <RadarAuthLayout>
-      <RadarCard
-        footer={
-          <button
-            type="button"
-            onClick={logout}
-            className="inline-flex items-center gap-1.5 font-bold text-(--radar-heading) underline-offset-3 hover:underline"
-          >
-            <LogOutIcon aria-hidden className="size-4 rtl:rotate-180" />
-            {t("logout")}
-          </button>
-        }
+    <section className="relative flex flex-wrap items-center gap-x-6 gap-y-5 overflow-hidden rounded-[22px] bg-(--radar-blue) px-6 py-6 text-white shadow-(--radar-shadow) sm:px-8">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -end-20 -top-32 size-72 rounded-full border border-white/10 bg-white/[.03]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -end-4 -top-20 size-48 rounded-full border border-white/10"
+      />
+
+      <span
+        aria-hidden
+        className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-white font-(family-name:--font-display) text-xl font-black text-(--radar-blue) uppercase ltr:italic"
       >
-        <div className="flex items-center gap-4">
-          <span
-            aria-hidden
-            className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-(--radar-blue) font-(family-name:--font-display) text-xl font-black text-white uppercase ltr:italic"
-          >
-            {initials(user.full_name)}
-            <span className="absolute -end-0.5 bottom-0.5 size-4 rounded-full border-[3px] border-(--radar-card) bg-(--radar-red)" />
-          </span>
-          <div className="flex min-w-0 flex-col gap-1">
-            <RadarCardTitle>{t("welcome", { name: firstName(user.full_name) })}</RadarCardTitle>
-            <p className="text-[15px] leading-[1.55] text-muted-foreground">
-              {t("subtitle")}
-            </p>
-          </div>
-        </div>
-
-        <dl className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-(--radar-footer)">
-          <SummaryRow icon={MailIcon} label={t("email")}>
-            <bdi dir="ltr">{user.email}</bdi>
-          </SummaryRow>
-          <SummaryRow icon={BuildingIcon} label={t("department")}>
-            {user.department?.name ?? "-"}
-          </SummaryRow>
-          <SummaryRow icon={ShieldCheckIcon} label={t("role")}>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-(--radar-chip) px-2.5 py-0.5 text-xs font-bold text-(--radar-chip-foreground)">
-              {user.is_hod ? t("roleHod") : t("roleMember")}
-            </span>
-          </SummaryRow>
-        </dl>
-
-        <div className="flex flex-col gap-2.5">
-          <Button
-            size="lg"
-            nativeButton={false}
-            render={<Link href="/requests" />}
-            className={radarSubmitClassName}
-          >
-            {t("openRequests")}
-            <ArrowRightIcon aria-hidden className="size-[18px] rtl:-scale-x-100" />
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            nativeButton={false}
-            render={<Link href="/requests/new" />}
-            className="h-[50px] gap-2 rounded-xl border-[1.5px] border-(--radar-heading) bg-transparent text-[15px] font-bold text-(--radar-heading) hover:bg-(--radar-chip) hover:text-(--radar-heading) dark:border-(--radar-heading) dark:bg-transparent dark:hover:bg-(--radar-chip)"
-          >
-            <PlusIcon aria-hidden className="size-[18px]" />
-            {t("newRequest")}
-          </Button>
-        </div>
-      </RadarCard>
-    </RadarAuthLayout>
-  )
-}
-
-function SummaryRow({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: typeof MailIcon
-  label: string
-  children: ReactNode
-}) {
-  return (
-    <div className="flex items-center gap-3 px-4 py-3.5 text-sm">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--radar-card) text-(--radar-heading)">
-        <Icon aria-hidden className="size-4" />
+        {initials(user.full_name)}
       </span>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="ms-auto min-w-0 truncate text-end font-semibold text-foreground">
-        {children}
-      </dd>
-    </div>
+
+      <div className="relative flex min-w-0 flex-1 basis-60 flex-col gap-1.5">
+        <RadarSpeedLines className="h-2.5" />
+        <h1 className="truncate text-[clamp(24px,3vw,32px)] leading-[1.1] font-extrabold ltr:italic">
+          {t("welcome", { name: firstName(user.full_name) })}
+        </h1>
+        <p className="flex flex-wrap items-center gap-x-2 text-[15px] text-white/80">
+          {user.department?.name ? (
+            <>
+              <span>{user.department.name}</span>
+              <span aria-hidden className="size-1 rounded-full bg-white/50" />
+            </>
+          ) : null}
+          <span>{role}</span>
+        </p>
+      </div>
+
+      <div className="relative flex flex-wrap gap-2.5">
+        <Button
+          size="lg"
+          nativeButton={false}
+          render={<Link href="/requests" />}
+          className="h-11 gap-2 rounded-xl bg-(--radar-red) px-5 text-sm font-bold text-white hover:bg-(--radar-red-hover)"
+        >
+          {t("openRequests")}
+          <ArrowRightIcon aria-hidden className="size-4 rtl:-scale-x-100" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="lg"
+          nativeButton={false}
+          render={<Link href="/requests/new" />}
+          className="h-11 gap-2 rounded-xl border border-white/30 px-5 text-sm font-bold text-white hover:bg-white/10 hover:text-white dark:hover:bg-white/10"
+        >
+          <PlusIcon aria-hidden className="size-4" />
+          {t("newRequest")}
+        </Button>
+      </div>
+    </section>
   )
 }
 

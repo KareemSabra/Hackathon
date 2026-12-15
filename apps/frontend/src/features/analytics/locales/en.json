@@ -1,0 +1,118 @@
+{
+  "title": "Analytics",
+  "description": "Numbers and charts for your requests.",
+  "rangeLabel": "Time range",
+  "refresh": "Refresh",
+  "retry": "Retry",
+  "empty": "No data for this period yet.",
+  "scope": {
+    "all": "Showing every submitted request in the company.",
+    "team": "Showing your requests and your department's requests.",
+    "mine": "Showing your own requests."
+  },
+  "ranges": {
+    "7d": "7 days",
+    "30d": "30 days",
+    "90d": "90 days",
+    "365d": "1 year",
+    "all": "All time"
+  },
+  "queue": {
+    "title": "Your queue",
+    "openBoard": "Open board",
+    "awaitingApproval": "Waiting for your approval",
+    "awaitingUat": "Waiting for your UAT",
+    "myOpen": "My open requests",
+    "myTotal": "My requests",
+    "drafts": "My drafts"
+  },
+  "kpis": {
+    "total": "Requests",
+    "noComparison": "No previous period to compare",
+    "vsPrevious": "{delta} vs previous period",
+    "open": "Open",
+    "openHint": "Still being worked on",
+    "completed": "Completed",
+    "completionRate": "{rate}% completion rate",
+    "declined": "Declined",
+    "declinedHint": "Rejected or deferred",
+    "critical": "Critical open",
+    "criticalHint": "Operations blocked",
+    "expedited": "Expedited",
+    "expeditedHint": "Marked as urgent",
+    "avgResolution": "Avg. time to ship",
+    "avgResolutionHint": "Submission to released or closed",
+    "avgApproval": "Avg. HOD response",
+    "avgApprovalHint": "Submission to first decision",
+    "comments": "Comments",
+    "commentsHint": "Discussion on requests",
+    "days": "{value} days",
+    "hours": "{value} h"
+  },
+  "charts": {
+    "requests": "requests",
+    "trend": {
+      "title": "Requests over time",
+      "description": "Submitted defects and features, and requests that were finished.",
+      "defects": "Defects",
+      "features": "Features",
+      "completed": "Completed"
+    },
+    "type": {
+      "title": "Defects vs features",
+      "description": "What people ask for."
+    },
+    "status": {
+      "title": "Pipeline",
+      "description": "Where requests are right now."
+    },
+    "impact": {
+      "title": "Business impact",
+      "description": "How serious the requests are."
+    },
+    "module": {
+      "title": "By module",
+      "description": "Which parts of the product need the most attention."
+    },
+    "aging": {
+      "title": "Open request age",
+      "description": "How long open requests have been waiting.",
+      "week": "Under 1 week",
+      "two_weeks": "1 to 2 weeks",
+      "month": "2 to 4 weeks",
+      "older": "Over 4 weeks"
+    },
+    "department": {
+      "title": "By department",
+      "description": "Requests raised and finished per department.",
+      "total": "Requests",
+      "completed": "Completed"
+    },
+    "requesters": {
+      "title": "Top requesters",
+      "description": "Who raises the most requests."
+    },
+    "defects": {
+      "title": "Defect insights",
+      "frequency": "How often it happens",
+      "scope": "Who is affected",
+      "workaround": "Workaround available",
+      "browser": "Device / browser"
+    }
+  },
+  "activity": {
+    "title": "Recent activity",
+    "description": "Latest status changes.",
+    "untitled": "Untitled request",
+    "by": "by {name}"
+  },
+  "organization": {
+    "title": "Organization",
+    "users": "Users",
+    "active": "Active users",
+    "verified": "Verified users",
+    "joined": "New in this period",
+    "departments": "Departments",
+    "byDepartment": "Users per department"
+  }
+}

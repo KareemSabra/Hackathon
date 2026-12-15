@@ -18,5 +18,6 @@
   "departments": {
     "title": "الأقسام",
     "description": "إدارة أقسام الشركة."
-  }
+  },
+  "newRequest": "طلب جديد"
 }

@@ -126,21 +126,21 @@
     --radar-blue: #111675;
     --radar-red: #c63627;
     --radar-red-hover: #a92b1e;
-    --radar-page: #e4e9ec;
+    --radar-page: #ffffff;
     --radar-card: #ffffff;
     --radar-heading: #111675;
     --radar-step-active: #111675;
-    --radar-chip: #e4e9ec;
+    --radar-chip: #f1f1f2;
     --radar-chip-foreground: #111675;
-    --radar-footer: #f4f6f8;
+    --radar-footer: #fafafa;
     --radar-field: #ffffff;
-    --radar-field-border: #c9d0d6;
-    --radar-shadow: 0 24px 60px rgb(17 22 117 / 14%);
+    --radar-field-border: #d4d4d6;
+    --radar-shadow: 0 24px 60px rgb(0 0 0 / 10%);
     --foreground: #414042;
     --card-foreground: #414042;
     --muted-foreground: #5b5a5d;
-    --border: #d3d9de;
-    --input: #c9d0d6;
+    --border: #e5e5e7;
+    --input: #d4d4d6;
     --primary: #c63627;
     --primary-foreground: #ffffff;
     --ring: #c63627;
@@ -154,14 +154,14 @@
  * screens; the auth pages themselves are not affected.
  */
 .radar-app {
-    --radar-column: #dae0e6;
+    --radar-column: #f5f5f6;
     --background: #ffffff;
     --card: #ffffff;
     --popover: #ffffff;
-    --muted: #eef1f4;
-    --accent: #eef1f4;
+    --muted: #f4f4f5;
+    --accent: #f4f4f5;
     --accent-foreground: #111675;
-    --secondary: #e4e9ec;
+    --secondary: #f1f1f2;
     --secondary-foreground: #111675;
 }
 
@@ -217,4 +217,18 @@ html[lang="ar"] .radar {
   html[lang="ar"] body {
     font-family: var(--font-arabic), var(--font-sans), sans-serif;
     }
+}
+/* Chart palette (analytics dashboard). Lighter blues in dark mode so they stay readable. */
+.radar {
+    --radar-chart-blue: #111675;
+    --radar-chart-blue-soft: #8d94e8;
+    --radar-chart-grid: #e1e6ea;
+    --radar-chart-text: #5b5a5d;
+}
+
+.dark .radar {
+    --radar-chart-blue: #8b93ff;
+    --radar-chart-blue-soft: #4a52c9;
+    --radar-chart-grid: #333335;
+    --radar-chart-text: #adadb0;
 }

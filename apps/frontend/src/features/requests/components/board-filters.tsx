@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import { SearchIcon, XIcon } from "lucide-react"
 
@@ -27,7 +27,6 @@ import {
   inputClassName,
   selectPopupClassName,
   selectTriggerClassName,
-  surfaceClassName,
 } from "./radar-styles"
 
 const ALL = "all"
@@ -36,9 +35,16 @@ type BoardFiltersProps = {
   filters: RequestFilters
   onChange: (filters: RequestFilters) => void
   showScope: boolean
+  /** Rendered at the end of the bar (e.g. the view switcher). */
+  actions?: ReactNode
 }
 
-export function BoardFilters({ filters, onChange, showScope }: BoardFiltersProps) {
+export function BoardFilters({
+  filters,
+  onChange,
+  showScope,
+  actions,
+}: BoardFiltersProps) {
   const t = useTranslations("requests.board")
   const tOptions = useTranslations("requests.options")
   const [search, setSearch] = useState(filters.search ?? "")
@@ -91,20 +97,15 @@ export function BoardFilters({ filters, onChange, showScope }: BoardFiltersProps
   ]
 
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center gap-2.5 p-3",
-        surfaceClassName
-      )}
-    >
-      <div className="relative w-full sm:w-72">
-        <SearchIcon className="pointer-events-none absolute start-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" />
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="relative min-w-56 flex-1 sm:max-w-xs">
+        <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t("searchPlaceholder")}
           aria-label={t("searchPlaceholder")}
-          className={cn(inputClassName, "ps-10")}
+          className={cn(inputClassName, "ps-8")}
         />
       </div>
 
@@ -144,6 +145,8 @@ export function BoardFilters({ filters, onChange, showScope }: BoardFiltersProps
           {t("clearFilters")}
         </Button>
       ) : null}
+
+      {actions ? <div className="ms-auto">{actions}</div> : null}
     </div>
   )
 }

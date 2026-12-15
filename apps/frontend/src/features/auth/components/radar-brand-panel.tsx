@@ -72,7 +72,7 @@ export function RadarBrandPanel() {
 }
 
 /** Decorative radar: rings, a rotating red sweep and pulsing blips. */
-function RadarScope() {
+export function RadarScope() {
   return (
     <div
       aria-hidden

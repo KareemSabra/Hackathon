@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useAuthSession } from "@/features/auth"
 
 import { DashboardSidebar } from "./dashboard-sidebar"
+import { NewRequestFab } from "./new-request-fab"
 
 /**
  * Authenticated layout in the Denamo Radar look: brand sidebar plus page content.
@@ -23,8 +24,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="radar radar-app flex min-h-svh bg-(--radar-page) text-foreground">
-      <DashboardSidebar onLogout={logout} />
+      <DashboardSidebar user={session.user} onLogout={logout} />
       <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      <NewRequestFab />
     </div>
   )
 }

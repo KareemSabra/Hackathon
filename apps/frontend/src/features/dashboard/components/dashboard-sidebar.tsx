@@ -28,12 +28,22 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard/departments", label: "departments", icon: Building2 },
 ]
 
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0])
+    .join("")
+}
+
 type DashboardSidebarProps = {
+  user: { full_name: string; email?: string }
   onLogout: () => void
 }
 
 /** Blue Denamo Radar brand sidebar; collapses to icons on small screens. */
-export function DashboardSidebar({ onLogout }: DashboardSidebarProps) {
+export function DashboardSidebar({ user, onLogout }: DashboardSidebarProps) {
   const t = useTranslations("dashboard.sidebar")
   const pathname = usePathname()
 
@@ -43,7 +53,7 @@ export function DashboardSidebar({ onLogout }: DashboardSidebarProps) {
       : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <aside className="sticky top-0 flex h-svh w-16 shrink-0 flex-col overflow-hidden bg-(--radar-blue) text-white md:w-60">
+    <aside className="sticky top-0 flex h-svh w-16 shrink-0 flex-col overflow-hidden border-e border-white/15 bg-(--radar-blue) text-white md:w-60">
       <div
         aria-hidden
         className="pointer-events-none absolute -start-24 -bottom-32 size-72 rounded-full border border-white/10 bg-white/[.03]"
@@ -93,7 +103,21 @@ export function DashboardSidebar({ onLogout }: DashboardSidebarProps) {
         </ul>
       </nav>
 
-      <div className="relative border-t border-white/15 p-2.5 md:p-3">
+      <div className="relative flex flex-col gap-1 border-t border-white/15 p-2.5 md:p-3">
+        <div
+          title={user.full_name}
+          className="flex items-center justify-center gap-2.5 rounded-full border border-white/20 bg-white/10 p-1 text-[13px] font-semibold md:justify-start md:pe-3.5"
+        >
+          <span
+            aria-hidden
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-bold uppercase"
+          >
+            {initials(user.full_name)}
+          </span>
+          <span className="hidden min-w-0 truncate md:inline">
+            {user.full_name}
+          </span>
+        </div>
         <button
           type="button"
           onClick={onLogout}

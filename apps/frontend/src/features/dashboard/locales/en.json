@@ -18,5 +18,6 @@
   "departments": {
     "title": "Departments",
     "description": "Manage the departments of the company."
-  }
+  },
+  "newRequest": "New request"
 }
