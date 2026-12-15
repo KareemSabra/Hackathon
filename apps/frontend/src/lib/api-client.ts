@@ -1,4 +1,4 @@
-const API_URL =
+export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api/v1/dashboard"
 
 export type ApiFieldError = {
@@ -34,7 +34,7 @@ export class ApiError extends Error {
 }
 
 /** The backend localizes its messages from this header, so it follows the active UI language. */
-function getLanguage() {
+export function getLanguage() {
   return typeof document === "undefined"
     ? "en"
     : document.documentElement.lang || "en"

@@ -1,0 +1,4 @@
+{
+	"Not_Configured_Message": "The assistant is not set up yet. Add AI_GATEWAY_API_KEY to the backend environment.",
+	"Failed_Message": "The assistant could not answer right now. Please try again."
+}

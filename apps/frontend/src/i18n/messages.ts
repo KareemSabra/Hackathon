@@ -2,6 +2,8 @@ import analyticsAr from "@/features/analytics/locales/ar.json"
 import analyticsEn from "@/features/analytics/locales/en.json"
 import accessAr from "@/features/access/locales/ar.json"
 import accessEn from "@/features/access/locales/en.json"
+import assistantAr from "@/features/assistant/locales/ar.json"
+import assistantEn from "@/features/assistant/locales/en.json"
 import authAr from "@/features/auth/locales/ar.json"
 import authEn from "@/features/auth/locales/en.json"
 import dashboardAr from "@/features/dashboard/locales/ar.json"
@@ -30,6 +32,7 @@ const en = {
   ...commonEn,
   access: accessEn,
   analytics: analyticsEn,
+  assistant: assistantEn,
   auth: authEn,
   dashboard: dashboardEn,
   departments: departmentsEn,
@@ -45,6 +48,7 @@ const ar: Messages = {
   ...commonAr,
   access: accessAr,
   analytics: analyticsAr,
+  assistant: assistantAr,
   auth: authAr,
   dashboard: dashboardAr,
   departments: departmentsAr,
