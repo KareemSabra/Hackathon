@@ -68,55 +68,55 @@ export default class AttachmentsServices {
 	// 	return uploadResponse
 	// }
 
-	static async uploadFile(file: File, referenceType: string): Promise<UploadApiResponse> {
+	static async uploadFile(file: File, referenceType: string): Promise<void> {
 		const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyz0123456789', 21)
 
-		// Configuration
-		cloudinary.config({
-			cloud_name: env.variables.CLOUDINARY_CLOUD_NAME,
-			api_key: env.variables.CLOUDINARY_API_KEY,
-			api_secret: env.variables.CLOUDINARY_API_SECRET,
-		})
+		// 	// Configuration
+		// 	cloudinary.config({
+		// 		cloud_name: env.variables.CLOUDINARY_CLOUD_NAME,
+		// 		api_key: env.variables.CLOUDINARY_API_KEY,
+		// 		api_secret: env.variables.CLOUDINARY_API_SECRET,
+		// 	})
 
-		const currentEnvironment = env.currentEnv
-		const filePath = `${currentEnvironment}/${referenceType}`
+		// 	const currentEnvironment = env.currentEnv
+		// 	const filePath = `${currentEnvironment}/${referenceType}`
 
-		const contentType = file.type.includes('vnd.openxmlformats-officedocument')
-			? `application/${file.name.split('.').pop()}`
-			: file.type
-		const fileType = contentType.split('/')[1]
-		const fileName = `${nanoid()}.${fileType}`
+		// 	const contentType = file.type.includes('vnd.openxmlformats-officedocument')
+		// 		? `application/${file.name.split('.').pop()}`
+		// 		: file.type
+		// 	const fileType = contentType.split('/')[1]
+		// 	const fileName = `${nanoid()}.${fileType}`
 
-		// Convert file to buffer properly
-		const fileBuffer = await file.arrayBuffer()
-		const buffer = Buffer.from(fileBuffer)
+		// 	// Convert file to buffer properly
+		// 	const fileBuffer = await file.arrayBuffer()
+		// 	const buffer = Buffer.from(fileBuffer)
 
-		// Convert to base64 for Cloudinary upload
-		const base64Data = `data:${contentType};base64,${buffer.toString('base64')}`
+		// 	// Convert to base64 for Cloudinary upload
+		// 	const base64Data = `data:${contentType};base64,${buffer.toString('base64')}`
 
-		logger.info('File Name:', fileName)
-		logger.info('File Type:', fileType)
-		logger.info('File Path:', filePath)
-		logger.info('File Content Type:', contentType)
-		logger.info('File Reference Type:', referenceType)
-		logger.info('File Current Environment:', currentEnvironment)
-		logger.info('Uploading File to Cloudinary...')
+		// 	logger.info('File Name:', fileName)
+		// 	logger.info('File Type:', fileType)
+		// 	logger.info('File Path:', filePath)
+		// 	logger.info('File Content Type:', contentType)
+		// 	logger.info('File Reference Type:', referenceType)
+		// 	logger.info('File Current Environment:', currentEnvironment)
+		// 	logger.info('Uploading File to Cloudinary...')
 
-		try {
-			const uploadResult = await cloudinary.uploader.upload(base64Data, {
-				public_id: fileName,
-				folder: filePath,
-				use_filename: false,
-				unique_filename: false,
-				overwrite: true,
-				resource_type: 'auto', // Auto-detect if it's image, video, or raw file
-			})
+		// 	try {
+		// 		const uploadResult = await cloudinary.uploader.upload(base64Data, {
+		// 			public_id: fileName,
+		// 			folder: filePath,
+		// 			use_filename: false,
+		// 			unique_filename: false,
+		// 			overwrite: true,
+		// 			resource_type: 'auto', // Auto-detect if it's image, video, or raw file
+		// 		})
 
-			logger.info('Upload Response:', uploadResult)
-			return uploadResult
-		} catch (error) {
-			logger.error('Cloudinary upload error:', error)
-			throw new Error(`Failed to upload file to Cloudinary: ${error}`)
-		}
+		// 		logger.info('Upload Response:', uploadResult)
+		// 		return uploadResult
+		// 	} catch (error) {
+		// 		logger.error('Cloudinary upload error:', error)
+		// 		throw new Error(`Failed to upload file to Cloudinary: ${error}`)
+		// 	}
 	}
 }

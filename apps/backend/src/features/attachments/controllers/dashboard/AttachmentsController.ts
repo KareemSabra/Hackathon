@@ -75,18 +75,18 @@ export default class AttachmentsController {
 		try {
 			const uploadResponse = await AttachmentsServices.uploadFile(body.file, referenceType)
 
-			const attachment = await Attachments.create({
-				referenceType,
-				fileName: uploadResponse.display_name,
-				originalFileName,
-				contentType,
-				fileType,
-				fileSize,
-				fileUrl: uploadResponse.url,
-				// metadata: uploadResponse,
-			})
+			// const attachment = await Attachments.create({
+			// 	referenceType,
+			// 	fileName: uploadResponse.display_name,
+			// 	originalFileName,
+			// 	contentType,
+			// 	fileType,
+			// 	fileSize,
+			// 	fileUrl: uploadResponse.url,
+			// 	// metadata: uploadResponse,
+			// })
 
-			return response.created(await serializer.serializeOne(AttachmentsSerializer, 'upserted', attachment))
+			// return response.created(await serializer.serializeOne(AttachmentsSerializer, 'upserted', attachment))
 		} catch (error: any) {
 			logger.error('ImageKit upload error:', error)
 
