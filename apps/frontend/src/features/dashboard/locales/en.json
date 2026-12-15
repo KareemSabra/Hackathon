@@ -5,11 +5,13 @@
     "requests": "Requests",
     "users": "Users",
     "departments": "Departments",
+    "logs": "Audit logs",
     "logout": "Logout"
   },
   "metadata": {
     "users": "Users | Portal",
-    "departments": "Departments | Portal"
+    "departments": "Departments | Portal",
+    "logs": "Audit logs | Portal"
   },
   "users": {
     "title": "Users",
@@ -18,6 +20,10 @@
   "departments": {
     "title": "Departments",
     "description": "Manage the departments of the company."
+  },
+  "logs": {
+    "title": "Audit logs",
+    "description": "See who created, updated, or deleted records."
   },
   "newRequest": "New request"
 }

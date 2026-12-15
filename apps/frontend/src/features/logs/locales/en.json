@@ -1,0 +1,79 @@
+{
+  "list": {
+    "searchPlaceholder": "Search by person or id…",
+    "filterAction": "Filter by action",
+    "filterType": "Filter by record type",
+    "allActions": "All actions",
+    "allTypes": "All record types",
+    "refresh": "Refresh",
+    "retry": "Try again",
+    "loading": "Loading audit logs…",
+    "empty": "No audit logs yet.",
+    "noResults": "No audit logs match your filters.",
+    "view": "View details",
+    "unknownActor": "Unknown user",
+    "columns": {
+      "when": "When",
+      "actor": "Who",
+      "action": "Action",
+      "record": "Record",
+      "subject": "Subject"
+    }
+  },
+  "actions": {
+    "create": "Create",
+    "update": "Update",
+    "delete": "Delete",
+    "assign": "Assign",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "close": "Close",
+    "reopen": "Reopen"
+  },
+  "types": {
+    "user": "User",
+    "role": "Role",
+    "role_permission": "Role permission",
+    "department": "Department",
+    "request": "Request",
+    "request_comment": "Request comment"
+  },
+  "details": {
+    "title": "Audit log",
+    "description": "What changed in this record.",
+    "loading": "Loading changes…",
+    "noChanges": "No field changes were recorded.",
+    "from": "From",
+    "to": "To",
+    "openRecord": "Open record"
+  },
+  "fields": {
+    "full_name": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "username": "Username",
+    "gender": "Gender",
+    "is_active": "Active",
+    "job_title": "Job title",
+    "title": "Title",
+    "name": "Name",
+    "has_full_access": "Full access",
+    "can_deactivate": "Can deactivate",
+    "status": "Status",
+    "type": "Type",
+    "code": "Code",
+    "is_draft": "Draft",
+    "is_expedited": "Expedited",
+    "module": "Module",
+    "module_other": "Other module",
+    "business_impact": "Business impact",
+    "body": "Comment",
+    "kind": "Kind",
+    "submitted_at": "Submitted"
+  },
+  "boolean": {
+    "true": "Yes",
+    "false": "No"
+  },
+  "emptyValue": "—"
+}

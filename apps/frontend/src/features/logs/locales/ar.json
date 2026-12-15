@@ -1,0 +1,79 @@
+{
+  "list": {
+    "searchPlaceholder": "ابحث بالشخص أو المعرّف…",
+    "filterAction": "تصفية حسب الإجراء",
+    "filterType": "تصفية حسب نوع السجل",
+    "allActions": "كل الإجراءات",
+    "allTypes": "كل أنواع السجلات",
+    "refresh": "تحديث",
+    "retry": "حاول مرة أخرى",
+    "loading": "جارٍ تحميل سجل التدقيق…",
+    "empty": "لا توجد سجلات تدقيق بعد.",
+    "noResults": "لا توجد سجلات تطابق التصفية.",
+    "view": "عرض التفاصيل",
+    "unknownActor": "مستخدم غير معروف",
+    "columns": {
+      "when": "الوقت",
+      "actor": "من",
+      "action": "الإجراء",
+      "record": "السجل",
+      "subject": "الموضوع"
+    }
+  },
+  "actions": {
+    "create": "إنشاء",
+    "update": "تحديث",
+    "delete": "حذف",
+    "assign": "تعيين",
+    "activate": "تفعيل",
+    "deactivate": "تعطيل",
+    "close": "إغلاق",
+    "reopen": "إعادة فتح"
+  },
+  "types": {
+    "user": "مستخدم",
+    "role": "دور",
+    "role_permission": "صلاحية الدور",
+    "department": "قسم",
+    "request": "طلب",
+    "request_comment": "تعليق الطلب"
+  },
+  "details": {
+    "title": "سجل التدقيق",
+    "description": "ما الذي تغيّر في هذا السجل.",
+    "loading": "جارٍ تحميل التغييرات…",
+    "noChanges": "لم يُسجَّل أي تغيير في الحقول.",
+    "from": "من",
+    "to": "إلى",
+    "openRecord": "فتح السجل"
+  },
+  "fields": {
+    "full_name": "الاسم الكامل",
+    "email": "البريد الإلكتروني",
+    "phone": "الهاتف",
+    "username": "اسم المستخدم",
+    "gender": "النوع",
+    "is_active": "نشط",
+    "job_title": "المسمى الوظيفي",
+    "title": "العنوان",
+    "name": "الاسم",
+    "has_full_access": "صلاحية كاملة",
+    "can_deactivate": "يمكن التعطيل",
+    "status": "الحالة",
+    "type": "النوع",
+    "code": "الرمز",
+    "is_draft": "مسودة",
+    "is_expedited": "مستعجل",
+    "module": "الوحدة",
+    "module_other": "وحدة أخرى",
+    "business_impact": "الأثر على العمل",
+    "body": "التعليق",
+    "kind": "النوع",
+    "submitted_at": "تاريخ الإرسال"
+  },
+  "boolean": {
+    "true": "نعم",
+    "false": "لا"
+  },
+  "emptyValue": "—"
+}

@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Home,
   LogOut,
+  ScrollText,
   Users,
   type LucideIcon,
 } from "lucide-react"
@@ -17,7 +18,7 @@ import { cn } from "@/lib/utils"
 
 type NavItem = {
   href: string
-  label: "home" | "requests" | "users" | "departments"
+  label: "home" | "requests" | "users" | "departments" | "logs"
   icon: LucideIcon
 }
 
@@ -26,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/requests", label: "requests", icon: ClipboardList },
   { href: "/dashboard/users", label: "users", icon: Users },
   { href: "/dashboard/departments", label: "departments", icon: Building2 },
+  { href: "/dashboard/logs", label: "logs", icon: ScrollText },
 ]
 
 function initials(name: string) {

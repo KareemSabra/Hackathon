@@ -10,6 +10,7 @@ import LogsValidator from '../../validators/dashboard/LogsValidator'
 import { appConfig } from '@/config/appConfig'
 import type { PaginatedResults } from '@/core/drizzle/types/PaginatedResults'
 import type { HTTPContext } from '@/core/http/types/HTTPContext'
+import { users } from '@/features/users/schemas/users'
 
 export default class LogsController {
 	// ----------------------------------------------------------------------------------------------------
@@ -21,12 +22,14 @@ export default class LogsController {
 		const userId = query.user_id
 		const referenceId = query.reference_id
 		const referenceType = query.reference_type
+		const action = query.action
 
 		const fetchedLogs: PaginatedResults<Log> = await Logs.paginateAll({
 			filters: [
 				referenceId ? eq(logs.referenceId, referenceId) : undefined,
 				referenceType ? eq(logs.referenceType, referenceType) : undefined,
 				userId ? eq(logs.userId, userId) : undefined,
+				action ? eq(logs.action, action) : undefined,
 			],
 			orderBy: [
 				{
@@ -35,7 +38,12 @@ export default class LogsController {
 				},
 			],
 			search: {
-				columns: [{ column: logs.id }, { column: logs.referenceId }],
+				columns: [
+					{ column: logs.id },
+					{ column: logs.referenceId },
+					{ column: users.fullName, relation: { table: users, foreignKey: logs.userId } },
+					{ column: users.email, relation: { table: users, foreignKey: logs.userId } },
+				],
 				value: query.search,
 			},
 			page: query.page,
